@@ -1,0 +1,80 @@
+import React, { useState } from 'react';
+import { Maximize2 } from 'lucide-react';
+import { projectData } from '../data/projectData';
+
+interface EntryGateProps {
+  onEnter: () => void;
+}
+
+export const EntryGate: React.FC<EntryGateProps> = ({ onEnter }) => {
+  const [leaving, setLeaving] = useState(false);
+
+  const handleTrigger = async (e?: React.MouseEvent) => {
+    if (e) e.stopPropagation();
+    if (leaving) return;
+    setLeaving(true);
+
+    try {
+      if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
+        await document.documentElement.requestFullscreen();
+      }
+    } catch {
+      // Sandboxed previews or restricted devices may block fullscreen; proceed smoothly anyway
+    }
+
+    window.setTimeout(() => {
+      onEnter();
+    }, 450);
+  };
+
+  return (
+    <div
+      id="entry-gate"
+      className={`entry-gate ${leaving ? 'leaving' : ''}`}
+      onClick={() => void handleTrigger()}
+      role="button"
+      tabIndex={0}
+      aria-label="Click anywhere to enter Salasar Ekaanta presentation"
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          void handleTrigger();
+        }
+      }}
+    >
+      <div className="entry-gate__content">
+        <div className="entry-gate__logos">
+          <img
+            src={projectData.branding.projectLogoPng}
+            alt="Salasar Ekaanta"
+            className="entry-gate__project-logo"
+          />
+          <div className="entry-gate__divider" aria-hidden="true" />
+          <div className="entry-gate__dev-mark">
+            <span className="entry-gate__dev-eyebrow">A Signature Development By</span>
+            <span className="entry-gate__dev-name">{projectData.project.developer}</span>
+          </div>
+        </div>
+
+        <p className="entry-gate__prompt">CLICK ANYWHERE TO ENTER</p>
+        <p className="entry-gate__subtitle">
+          Fullscreen mode recommended for the best architectural experience
+        </p>
+
+        <button
+          id="enter-fullscreen-btn"
+          type="button"
+          className="entry-gate__btn"
+          onClick={(e) => void handleTrigger(e)}
+        >
+          <Maximize2 size={18} strokeWidth={1.75} />
+          <span>Enter Fullscreen</span>
+        </button>
+
+        <p className="entry-gate__hint">
+          Press F11 or click the button above · {projectData.project.taglineReveal}
+        </p>
+      </div>
+    </div>
+  );
+};
