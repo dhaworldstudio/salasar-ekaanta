@@ -9,21 +9,21 @@ interface CinematicIntroProps {
 const SCENES = [
   {
     id: 'scene-1',
-    image: '/assets/02_Exterior/EKAANTA_TOWER_HERO.jpg',
+    image: './assets/02_Exterior/EKAANTA_TOWER_HERO.jpg',
     eyebrow: 'Salasar Group & Maxus Realty',
     title: 'Ekānte sukham āsyate',
     subtitle: 'A quiet luxury — 35 storeys rising where serenity meets the skyline.',
   },
   {
     id: 'scene-2',
-    image: '/assets/02_Exterior/EKAANTA_RETAIL_04.jpg',
+    image: './assets/02_Exterior/EKAANTA_RETAIL_04.jpg',
     eyebrow: '40 Years of Partnership · Since 1982',
     title: 'Opp. Traffic Garden, Kanakia',
     subtitle: 'Mira Road (East) · 30+ amenities crafted for wholeness, balance, and quiet presence.',
   },
   {
     id: 'scene-3',
-    image: '/assets/05_360_Photos/site-360.jpg',
+    image: './assets/05_360_Photos/site-360.jpg',
     eyebrow: 'Grham Śānte Nivāsa',
     title: 'Residences of Ekaanta',
     subtitle: 'Expansive 2 & 3 BHK homes opening onto creek, hill, and skyline horizons.',

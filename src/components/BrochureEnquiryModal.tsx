@@ -126,7 +126,7 @@ export const BrochureEnquiryModal: React.FC<BrochureEnquiryModalProps> = ({
                   }}
                 >
                   <img
-                    src="/assets/02_Exterior/EKAANTA_TOWER_HERO.jpg"
+                    src="./assets/02_Exterior/EKAANTA_TOWER_HERO.jpg"
                     alt="Salasar Ekaanta Official Brochure Cover"
                     style={{ width: '100%', height: '100%', objectFit: 'cover' }}
                   />

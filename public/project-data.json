@@ -20,14 +20,14 @@
     "possessionDate": "Under Development · Enquire for Schedule"
   },
   "branding": {
-    "projectLogoPng": "/assets/01_Logo_and_Branding/EKAANTA logo.png",
-    "projectLogoAltJpg": "/assets/01_Logo_and_Branding/Ekaanta Logo New.jpg",
-    "developerLogoPng": "/assets/01_Logo_and_Branding/logo.png",
-    "developerLogoJpg": "/assets/01_Logo_and_Branding/logo.jpg"
+    "projectLogoPng": "./assets/01_Logo_and_Branding/EKAANTA logo.png",
+    "projectLogoAltJpg": "./assets/01_Logo_and_Branding/Ekaanta Logo New.jpg",
+    "developerLogoPng": "./assets/01_Logo_and_Branding/logo.png",
+    "developerLogoJpg": "./assets/01_Logo_and_Branding/logo.jpg"
   },
   "brochure": {
     "title": "Salasar Ekaanta — Official E-Brochure",
-    "file": "/assets/06_Videos_and_Brochure/EKAANTA brochure FF.pdf"
+    "file": "./assets/06_Videos_and_Brochure/EKAANTA brochure FF.pdf"
   },
   "sanctuaries": [
     {
@@ -114,7 +114,7 @@
       "label": "2 BHK Residence",
       "carpetAreaSqFt": "500+ sq.ft. Carpet*",
       "tagline": "A home designed around the art of comfortable living, where every space has a purpose and every detail adds to the experience.",
-      "image": "/assets/04_Floor_Plans/2 BHK PLAN.jpg",
+      "image": "./assets/04_Floor_Plans/2 BHK PLAN.jpg",
       "rooms": [
         { "name": "Living & Dining", "dimensions": "10'0\" × 18'4\"", "zone": "Living", "renderCategory": "Living" },
         { "name": "Living Deck (A.P.)", "dimensions": "10'0\" × 3'9\"", "zone": "Deck" },
@@ -136,7 +136,7 @@
       "label": "3 BHK Residence",
       "carpetAreaSqFt": "825+ sq.ft. Carpet*",
       "tagline": "A generous canvas for a life well lived, designed to bring space, comfort and togetherness into perfect balance.",
-      "image": "/assets/04_Floor_Plans/3 BHK PLAN.jpg",
+      "image": "./assets/04_Floor_Plans/3 BHK PLAN.jpg",
       "rooms": [
         { "name": "Living Room", "dimensions": "18'1\" × 14'5\"", "zone": "Living" },
         { "name": "Living Deck (A.P.)", "dimensions": "18'1\" × 3'9\"", "zone": "Deck" },
@@ -161,56 +161,56 @@
     }
   ],
   "exteriorAndTerraceGallery": [
-    { "title": "Salasar Ekaanta — Signature Elevation", "category": "Architecture", "sanctuary": "Drstih", "src": "/assets/02_Exterior/EKAANTA_TOWER_HERO.jpg" },
-    { "title": "Retail Plaza & Arrival Portico", "category": "Retail", "sanctuary": "Podium", "src": "/assets/02_Exterior/EKAANTA_RETAIL_04.jpg" },
-    { "title": "Balcony & Glass Facade Detail", "category": "Architecture", "sanctuary": "Sutra", "src": "/assets/02_Exterior/Balcony CLoseup.jpg" },
-    { "title": "Swimming Pool & Sun Deck", "category": "Outdoor Amenities", "sanctuary": "Aqua", "src": "/assets/02_Exterior/EKANTA_01_POOL01.jpg" },
-    { "title": "Open-Air Amphitheatre", "category": "Outdoor Amenities", "sanctuary": "Sama", "src": "/assets/02_Exterior/EKANTA_02_THEATRE.jpg" },
-    { "title": "Outdoor Yoga & Meditation Deck", "category": "Wellness", "sanctuary": "Prana", "src": "/assets/02_Exterior/EKANTA_03_YOGA.jpg" },
-    { "title": "Multi-Sport Play Court", "category": "Sports", "sanctuary": "Kreeda", "src": "/assets/02_Exterior/EKANTA_04_SPORTS.jpg" },
-    { "title": "Podium Recreation & Lounge", "category": "Outdoor Amenities", "sanctuary": "Vana", "src": "/assets/02_Exterior/EKANTA_05_RECREATION AREA.jpg" },
-    { "title": "Podium Fitness Center", "category": "Wellness", "sanctuary": "Prana", "src": "/assets/02_Exterior/FITNESS CENTER.jpg" },
-    { "title": "Kids Play Zone", "category": "Family", "sanctuary": "Ullasa", "src": "/assets/02_Exterior/KIDS PLAY AREA.jpg" },
-    { "title": "Toddlers Space 'Shishu'", "category": "Family", "sanctuary": "Ullasa", "src": "/assets/02_Exterior/TODDLERS PLAY AREA.jpg" },
-    { "title": "Multi-Purpose Banquet Hall", "category": "Social", "sanctuary": "Sama", "src": "/assets/02_Exterior/Multi Purpose Hall_02.jpeg" },
-    { "title": "Gagana Sky Lounge — Al Fresco Deck", "category": "Terrace", "sanctuary": "Gagana", "src": "/assets/02_Exterior/TERRACE_AMENITIES_01.jpg" },
-    { "title": "Fireside Sunken Pit Lounge", "category": "Terrace", "sanctuary": "Gagana", "src": "/assets/02_Exterior/TERRACE_AMENITIES_02.jpg" },
-    { "title": "Sky Terrace & Herb Pavilion", "category": "Terrace", "sanctuary": "Vana", "src": "/assets/02_Exterior/TERRACE_AMENITIES_03.jpg" },
-    { "title": "Horizon Stargazing Deck", "category": "Terrace", "sanctuary": "Gagana", "src": "/assets/02_Exterior/TERRACE_AMENITIES_04.jpg" }
+    { "title": "Salasar Ekaanta — Signature Elevation", "category": "Architecture", "sanctuary": "Drstih", "src": "./assets/02_Exterior/EKAANTA_TOWER_HERO.jpg" },
+    { "title": "Retail Plaza & Arrival Portico", "category": "Retail", "sanctuary": "Podium", "src": "./assets/02_Exterior/EKAANTA_RETAIL_04.jpg" },
+    { "title": "Balcony & Glass Facade Detail", "category": "Architecture", "sanctuary": "Sutra", "src": "./assets/02_Exterior/Balcony CLoseup.jpg" },
+    { "title": "Swimming Pool & Sun Deck", "category": "Outdoor Amenities", "sanctuary": "Aqua", "src": "./assets/02_Exterior/EKANTA_01_POOL01.jpg" },
+    { "title": "Open-Air Amphitheatre", "category": "Outdoor Amenities", "sanctuary": "Sama", "src": "./assets/02_Exterior/EKANTA_02_THEATRE.jpg" },
+    { "title": "Outdoor Yoga & Meditation Deck", "category": "Wellness", "sanctuary": "Prana", "src": "./assets/02_Exterior/EKANTA_03_YOGA.jpg" },
+    { "title": "Multi-Sport Play Court", "category": "Sports", "sanctuary": "Kreeda", "src": "./assets/02_Exterior/EKANTA_04_SPORTS.jpg" },
+    { "title": "Podium Recreation & Lounge", "category": "Outdoor Amenities", "sanctuary": "Vana", "src": "./assets/02_Exterior/EKANTA_05_RECREATION AREA.jpg" },
+    { "title": "Podium Fitness Center", "category": "Wellness", "sanctuary": "Prana", "src": "./assets/02_Exterior/FITNESS CENTER.jpg" },
+    { "title": "Kids Play Zone", "category": "Family", "sanctuary": "Ullasa", "src": "./assets/02_Exterior/KIDS PLAY AREA.jpg" },
+    { "title": "Toddlers Space 'Shishu'", "category": "Family", "sanctuary": "Ullasa", "src": "./assets/02_Exterior/TODDLERS PLAY AREA.jpg" },
+    { "title": "Multi-Purpose Banquet Hall", "category": "Social", "sanctuary": "Sama", "src": "./assets/02_Exterior/Multi Purpose Hall_02.jpeg" },
+    { "title": "Gagana Sky Lounge — Al Fresco Deck", "category": "Terrace", "sanctuary": "Gagana", "src": "./assets/02_Exterior/TERRACE_AMENITIES_01.jpg" },
+    { "title": "Fireside Sunken Pit Lounge", "category": "Terrace", "sanctuary": "Gagana", "src": "./assets/02_Exterior/TERRACE_AMENITIES_02.jpg" },
+    { "title": "Sky Terrace & Herb Pavilion", "category": "Terrace", "sanctuary": "Vana", "src": "./assets/02_Exterior/TERRACE_AMENITIES_03.jpg" },
+    { "title": "Horizon Stargazing Deck", "category": "Terrace", "sanctuary": "Gagana", "src": "./assets/02_Exterior/TERRACE_AMENITIES_04.jpg" }
   ],
   "topFloorIndoorAmenities": [
-    { "title": "Fitness Center", "sanctuary": "Prana — The Wellness Atelier", "src": "/assets/08_Indoor_Amenities_Top_Floor/FTINESS CENTER.jpg" },
-    { "title": "Spa & Sauna Retreat", "sanctuary": "Prana — The Wellness Atelier", "src": "/assets/08_Indoor_Amenities_Top_Floor/Spa01A.jpg" },
-    { "title": "Yoga & Pilates Studio", "sanctuary": "Prana — The Wellness Atelier", "src": "/assets/08_Indoor_Amenities_Top_Floor/YOGA & PILATE.jpeg" },
-    { "title": "Private Mini Theatre", "sanctuary": "Ananda — The Recreation Studio", "src": "/assets/08_Indoor_Amenities_Top_Floor/MINI THEATRE_01.jpg" },
-    { "title": "Karaoke Lounge", "sanctuary": "Ananda — The Recreation Studio", "src": "/assets/08_Indoor_Amenities_Top_Floor/KARAOKE ROOM_01.jpg" },
-    { "title": "Music & Dance Studio", "sanctuary": "Ananda — The Recreation Studio", "src": "/assets/08_Indoor_Amenities_Top_Floor/Music & Dance Room_02.jpg" },
-    { "title": "Gaming Arcade", "sanctuary": "Kreeda — The Active Court", "src": "/assets/08_Indoor_Amenities_Top_Floor/GAMING ARCADE_02.jpg" },
-    { "title": "Indoor Games Salon", "sanctuary": "Sama — The Gathering Salon", "src": "/assets/08_Indoor_Amenities_Top_Floor/INDOOR GAMES_01.jpg" },
-    { "title": "Reading Lounge & Cocoon Nooks", "sanctuary": "Antara — The Solitude Retreat", "src": "/assets/08_Indoor_Amenities_Top_Floor/READING LOUNGE_01.jpg" },
-    { "title": "Toddlers Indoor Studio", "sanctuary": "Ullasa — The Children's Grove", "src": "/assets/08_Indoor_Amenities_Top_Floor/TODDLERS AREA_02.jpg" }
+    { "title": "Fitness Center", "sanctuary": "Prana — The Wellness Atelier", "src": "./assets/08_Indoor_Amenities_Top_Floor/FTINESS CENTER.jpg" },
+    { "title": "Spa & Sauna Retreat", "sanctuary": "Prana — The Wellness Atelier", "src": "./assets/08_Indoor_Amenities_Top_Floor/Spa01A.jpg" },
+    { "title": "Yoga & Pilates Studio", "sanctuary": "Prana — The Wellness Atelier", "src": "./assets/08_Indoor_Amenities_Top_Floor/YOGA & PILATE.jpeg" },
+    { "title": "Private Mini Theatre", "sanctuary": "Ananda — The Recreation Studio", "src": "./assets/08_Indoor_Amenities_Top_Floor/MINI THEATRE_01.jpg" },
+    { "title": "Karaoke Lounge", "sanctuary": "Ananda — The Recreation Studio", "src": "./assets/08_Indoor_Amenities_Top_Floor/KARAOKE ROOM_01.jpg" },
+    { "title": "Music & Dance Studio", "sanctuary": "Ananda — The Recreation Studio", "src": "./assets/08_Indoor_Amenities_Top_Floor/Music & Dance Room_02.jpg" },
+    { "title": "Gaming Arcade", "sanctuary": "Kreeda — The Active Court", "src": "./assets/08_Indoor_Amenities_Top_Floor/GAMING ARCADE_02.jpg" },
+    { "title": "Indoor Games Salon", "sanctuary": "Sama — The Gathering Salon", "src": "./assets/08_Indoor_Amenities_Top_Floor/INDOOR GAMES_01.jpg" },
+    { "title": "Reading Lounge & Cocoon Nooks", "sanctuary": "Antara — The Solitude Retreat", "src": "./assets/08_Indoor_Amenities_Top_Floor/READING LOUNGE_01.jpg" },
+    { "title": "Toddlers Indoor Studio", "sanctuary": "Ullasa — The Children's Grove", "src": "./assets/08_Indoor_Amenities_Top_Floor/TODDLERS AREA_02.jpg" }
   ],
   "interiors": {
     "2bhk": [
-      { "title": "2 BHK Living & Dining Room", "roomType": "Living", "src": "/assets/03_Interior/2BHK/Ekaanta_2BHK_Living RM.jpg" },
-      { "title": "2 BHK Modular Kitchen", "roomType": "Kitchen", "src": "/assets/03_Interior/2BHK/Ekaanta_2BHK_Kitchen.jpg" },
-      { "title": "2 BHK Master Bedroom — View I", "roomType": "Master Bedroom", "src": "/assets/03_Interior/2BHK/Ekaanta_2BHK_Bedroom_01_01.jpg" },
-      { "title": "2 BHK Master Bedroom — View II", "roomType": "Master Bedroom", "src": "/assets/03_Interior/2BHK/Ekaanta_2BHK_Bedroom_01_02.jpg" },
-      { "title": "2 BHK Bedroom 02 — View I", "roomType": "Bedroom 02", "src": "/assets/03_Interior/2BHK/Ekaanta_2BHK_Bedroom_02_01.jpg" },
-      { "title": "2 BHK Bedroom 02 — View II", "roomType": "Bedroom 02", "src": "/assets/03_Interior/2BHK/Ekaanta_2BHK_Bedroom_02_02.jpg" },
-      { "title": "2 BHK Designer Bath — Suite", "roomType": "Bath", "src": "/assets/03_Interior/2BHK/Ekaanta_2BHK_Toilet 01.jpg" },
-      { "title": "2 BHK Common Bath", "roomType": "Bath", "src": "/assets/03_Interior/2BHK/Ekaanta_2BHK_Comman Toilet.jpg" }
+      { "title": "2 BHK Living & Dining Room", "roomType": "Living", "src": "./assets/03_Interior/2BHK/Ekaanta_2BHK_Living RM.jpg" },
+      { "title": "2 BHK Modular Kitchen", "roomType": "Kitchen", "src": "./assets/03_Interior/2BHK/Ekaanta_2BHK_Kitchen.jpg" },
+      { "title": "2 BHK Master Bedroom — View I", "roomType": "Master Bedroom", "src": "./assets/03_Interior/2BHK/Ekaanta_2BHK_Bedroom_01_01.jpg" },
+      { "title": "2 BHK Master Bedroom — View II", "roomType": "Master Bedroom", "src": "./assets/03_Interior/2BHK/Ekaanta_2BHK_Bedroom_01_02.jpg" },
+      { "title": "2 BHK Bedroom 02 — View I", "roomType": "Bedroom 02", "src": "./assets/03_Interior/2BHK/Ekaanta_2BHK_Bedroom_02_01.jpg" },
+      { "title": "2 BHK Bedroom 02 — View II", "roomType": "Bedroom 02", "src": "./assets/03_Interior/2BHK/Ekaanta_2BHK_Bedroom_02_02.jpg" },
+      { "title": "2 BHK Designer Bath — Suite", "roomType": "Bath", "src": "./assets/03_Interior/2BHK/Ekaanta_2BHK_Toilet 01.jpg" },
+      { "title": "2 BHK Common Bath", "roomType": "Bath", "src": "./assets/03_Interior/2BHK/Ekaanta_2BHK_Comman Toilet.jpg" }
     ],
     "3bhk": [
-      { "title": "3 BHK Master Bedroom — Suite I", "roomType": "Master Bedroom", "src": "/assets/03_Interior/3BHK/Ekaanta_3BHK_Master Bedroom_01.jpg" },
-      { "title": "3 BHK Master Bedroom — Suite II", "roomType": "Master Bedroom", "src": "/assets/03_Interior/3BHK/Ekaanta_3BHK_Master Bedroom_02.jpg" },
-      { "title": "3 BHK Master Bedroom — Suite III", "roomType": "Master Bedroom", "src": "/assets/03_Interior/3BHK/Ekaanta_3BHK_Master Bedroom_03.jpg" },
-      { "title": "3 BHK Bedroom 02 — View I", "roomType": "Bedroom 02", "src": "/assets/03_Interior/3BHK/Ekaanta_3BHK_Bedroom_02_01.jpeg" },
-      { "title": "3 BHK Bedroom 02 — View II", "roomType": "Bedroom 02", "src": "/assets/03_Interior/3BHK/Ekaanta_3BHK_Bedroom_02_02.jpg" },
-      { "title": "3 BHK Bedroom 03 — View I", "roomType": "Bedroom 03", "src": "/assets/03_Interior/3BHK/Ekaanta_3BHK_Bedroom_03_01.jpg" },
-      { "title": "3 BHK Bedroom 03 — View II", "roomType": "Bedroom 03", "src": "/assets/03_Interior/3BHK/Ekaanta_3BHK_Bedroom_03_02.jpg" },
-      { "title": "3 BHK Contemporary Kitchen", "roomType": "Kitchen", "src": "/assets/03_Interior/3BHK/Ekaanta_3BHK_Kitchen.jpg" },
-      { "title": "3 BHK Signature Powder Room", "roomType": "Powder Room", "src": "/assets/03_Interior/3BHK/Ekaanta_3BHK_Powder RM.jpg" }
+      { "title": "3 BHK Master Bedroom — Suite I", "roomType": "Master Bedroom", "src": "./assets/03_Interior/3BHK/Ekaanta_3BHK_Master Bedroom_01.jpg" },
+      { "title": "3 BHK Master Bedroom — Suite II", "roomType": "Master Bedroom", "src": "./assets/03_Interior/3BHK/Ekaanta_3BHK_Master Bedroom_02.jpg" },
+      { "title": "3 BHK Master Bedroom — Suite III", "roomType": "Master Bedroom", "src": "./assets/03_Interior/3BHK/Ekaanta_3BHK_Master Bedroom_03.jpg" },
+      { "title": "3 BHK Bedroom 02 — View I", "roomType": "Bedroom 02", "src": "./assets/03_Interior/3BHK/Ekaanta_3BHK_Bedroom_02_01.jpeg" },
+      { "title": "3 BHK Bedroom 02 — View II", "roomType": "Bedroom 02", "src": "./assets/03_Interior/3BHK/Ekaanta_3BHK_Bedroom_02_02.jpg" },
+      { "title": "3 BHK Bedroom 03 — View I", "roomType": "Bedroom 03", "src": "./assets/03_Interior/3BHK/Ekaanta_3BHK_Bedroom_03_01.jpg" },
+      { "title": "3 BHK Bedroom 03 — View II", "roomType": "Bedroom 03", "src": "./assets/03_Interior/3BHK/Ekaanta_3BHK_Bedroom_03_02.jpg" },
+      { "title": "3 BHK Contemporary Kitchen", "roomType": "Kitchen", "src": "./assets/03_Interior/3BHK/Ekaanta_3BHK_Kitchen.jpg" },
+      { "title": "3 BHK Signature Powder Room", "roomType": "Powder Room", "src": "./assets/03_Interior/3BHK/Ekaanta_3BHK_Powder RM.jpg" }
     ]
   },
   "panoramas360": [
@@ -218,7 +218,7 @@
       "id": "drstih-aerial",
       "title": "Drstih — Vasai Creek & Sanjay Gandhi Hills Horizon",
       "elevation": "Skyline Level (~350 ft)",
-      "src": "/assets/05_360_Photos/site-360.jpg",
+      "src": "./assets/05_360_Photos/site-360.jpg",
       "note": "Aerial horizon vista from the Kanakia skyline looking toward Vasai Creek & Yeoor Hills. Drop additional equirectangular 360° renders into /assets/05_360_Photos/."
     }
   ],
