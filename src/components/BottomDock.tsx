@@ -7,17 +7,19 @@ import {
   Sofa,
   LayoutGrid,
   Compass,
+  MapPin,
   FileText,
 } from 'lucide-react';
 
 export type DockTab =
   | 'home'
   | 'overview'
+  | 'views360'
   | 'exterior'
+  | 'floorplans'
   | 'topfloor'
   | 'interiors'
-  | 'floorplans'
-  | 'views360'
+  | 'location'
   | 'brochure';
 
 interface BottomDockProps {
@@ -28,18 +30,19 @@ interface BottomDockProps {
 const DOCK_ITEMS: { id: DockTab; label: string; icon: React.ComponentType<{ size?: number; strokeWidth?: number }> }[] = [
   { id: 'home', label: 'Home', icon: Home },
   { id: 'overview', label: 'Overview', icon: Building2 },
-  { id: 'exterior', label: 'Exterior', icon: Trees },
+  { id: 'views360', label: '360° & Film', icon: Compass },
+  { id: 'exterior', label: 'Amenities', icon: Trees },
+  { id: 'floorplans', label: 'Plans & Iso', icon: LayoutGrid },
   { id: 'topfloor', label: 'Sky Club', icon: Sparkles },
   { id: 'interiors', label: 'Interiors', icon: Sofa },
-  { id: 'floorplans', label: 'Plans & Iso', icon: LayoutGrid },
-  { id: 'views360', label: '360° & Film', icon: Compass },
-  { id: 'brochure', label: 'Brochure', icon: FileText },
+  { id: 'location', label: 'Location', icon: MapPin },
+  { id: 'brochure', label: 'Documents', icon: FileText },
 ];
 
 export const BottomDock: React.FC<BottomDockProps> = ({ activeTab, onSelect }) => {
   return (
     <nav className="bottom-dock-wrap" aria-label="Primary architectural navigation">
-      <div className="bottom-dock glass-panel no-scrollbar">
+      <div className="bottom-dock no-scrollbar">
         {DOCK_ITEMS.map(({ id, label, icon: Icon }) => {
           const active = activeTab === id;
           return (
@@ -50,8 +53,9 @@ export const BottomDock: React.FC<BottomDockProps> = ({ activeTab, onSelect }) =
               className={`dock-item ${active ? 'active' : ''}`}
               onClick={() => onSelect(id)}
               aria-pressed={active}
+              title={label}
             >
-              <Icon size={18} strokeWidth={1.75} />
+              <Icon size={17} strokeWidth={1.75} />
               <span className="dock-item__label">{label}</span>
             </button>
           );

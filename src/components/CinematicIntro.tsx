@@ -9,7 +9,7 @@ interface CinematicIntroProps {
 const SCENES = [
   {
     id: 'scene-1',
-    image: './assets/02_Exterior/EKAANTA_TOWER_HERO.jpg',
+    image: './assets/02_Exterior/EKAANTA_LONGSHOT_LANDSCAPE.jpg',
     eyebrow: 'Salasar Group & Maxus Realty',
     title: 'Ekānte sukham āsyate',
     subtitle: 'A quiet luxury — 35 storeys rising where serenity meets the skyline.',
@@ -23,7 +23,7 @@ const SCENES = [
   },
   {
     id: 'scene-3',
-    image: './assets/05_360_Photos/site-360.jpg',
+    image: './assets/05_360_Photos/ekaanta-360-sunset.jpg',
     eyebrow: 'Grham Śānte Nivāsa',
     title: 'Residences of Ekaanta',
     subtitle: 'Expansive 2 & 3 BHK homes opening onto creek, hill, and skyline horizons.',

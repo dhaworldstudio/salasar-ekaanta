@@ -2,21 +2,19 @@ import React, { useCallback, useState } from 'react';
 import {
   Sun,
   Sunset,
-  Volume2,
-  VolumeX,
   Maximize2,
   Minimize2,
-  X,
-  ArrowUpRight,
-  Layers,
-  Sparkles,
-  Box,
 } from 'lucide-react';
-import { projectData, type FloorMetadata } from './data/projectData';
+import { projectData } from './data/projectData';
+import { BUILDING_ZONES, type BuildingZone } from './data/buildingZones';
 import { ambientAudio } from './utils/ambientAudio';
 import { EntryGate } from './components/EntryGate';
 import { CinematicIntro } from './components/CinematicIntro';
-import { Tower3DStage, type CameraPreset, type LightingMode } from './components/Tower3DStage';
+import {
+  TowerElevationStage,
+  type LightingMode,
+  type ZoneFilterMode,
+} from './components/TowerElevationStage';
 import { BottomDock, type DockTab } from './components/BottomDock';
 import { OverviewDrawer } from './components/OverviewDrawer';
 import { ExteriorGalleryModal } from './components/ExteriorGalleryModal';
@@ -24,10 +22,11 @@ import { TopFloorModal } from './components/TopFloorModal';
 import { InteriorsModal } from './components/InteriorsModal';
 import {
   FloorPlansModal,
+  type LinkedRenderDeck,
   type PlanModalMode,
   type UnitRenderStyle,
 } from './components/FloorPlansModal';
-import { ViewsConnectivityModal } from './components/ViewsConnectivityModal';
+import { ViewsConnectivityModal, type ViewsModalTab } from './components/ViewsConnectivityModal';
 import { BrochureEnquiryModal } from './components/BrochureEnquiryModal';
 
 type StagePhase = 'gate' | 'intro' | 'main';
@@ -35,10 +34,9 @@ type StagePhase = 'gate' | 'intro' | 'main';
 export function App() {
   const [phase, setPhase] = useState<StagePhase>('gate');
   const [lighting, setLighting] = useState<LightingMode>('daylight');
-  const [cameraPreset, setCameraPreset] = useState<CameraPreset>('hero');
-  const [resetSignal, setResetSignal] = useState(0);
+  const [zoneFilter, setZoneFilter] = useState<ZoneFilterMode>('none');
   const [activeTab, setActiveTab] = useState<DockTab>('home');
-  const [selectedFloor, setSelectedFloor] = useState<FloorMetadata | null>(null);
+  const [selectedZone, setSelectedZone] = useState<BuildingZone | null>(null);
   const [audioOn, setAudioOn] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
 
@@ -48,13 +46,25 @@ export function App() {
     room: 'All',
   });
   const [floorPlanInit, setFloorPlanInit] = useState<{
+    key: number;
+    zone: BuildingZone | null;
     config: '2bhk' | '3bhk';
     mode: PlanModalMode;
     unitStyle: UnitRenderStyle;
+    masterId: 'typical' | 'ground' | 'podium' | 'terrace';
+    renderDeck: LinkedRenderDeck;
   }>({
+    key: 0,
+    zone: null,
     config: '2bhk',
     mode: 'unit',
     unitStyle: 'plan2d',
+    masterId: 'typical',
+    renderDeck: 'podium',
+  });
+  const [viewsTabInit, setViewsTabInit] = useState<{ key: number; tab: ViewsModalTab }>({
+    key: 0,
+    tab: 'drone360',
   });
   const [enquiryFloorNote, setEnquiryFloorNote] = useState('');
 
@@ -63,7 +73,6 @@ export function App() {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         setActiveTab('home');
-        setSelectedFloor(null);
       }
     };
     document.addEventListener('fullscreenchange', onFsChange);
@@ -76,15 +85,94 @@ export function App() {
 
   const handleResetHome = useCallback(() => {
     setActiveTab('home');
-    setSelectedFloor(null);
-    setCameraPreset('hero');
-    setResetSignal((n) => n + 1);
+    setSelectedZone(null);
+    setZoneFilter('none');
+  }, []);
+
+  const handleSelectZone = useCallback((zone: BuildingZone) => {
+    setSelectedZone(zone);
+    if (zone.kind === 'podium') {
+      setFloorPlanInit((prev) => ({
+        key: prev.key + 1,
+        zone,
+        config: '2bhk',
+        mode: 'master',
+        unitStyle: 'plan2d',
+        masterId: 'podium',
+        renderDeck: 'podium',
+      }));
+    } else if (zone.kind === 'terrace') {
+      setFloorPlanInit((prev) => ({
+        key: prev.key + 1,
+        zone,
+        config: '3bhk',
+        mode: 'master',
+        unitStyle: 'plan2d',
+        masterId: 'terrace',
+        renderDeck: 'terrace',
+      }));
+    } else if (zone.kind === 'topfloor') {
+      setFloorPlanInit((prev) => ({
+        key: prev.key + 1,
+        zone,
+        config: '3bhk',
+        mode: 'renders',
+        unitStyle: 'plan2d',
+        masterId: 'terrace',
+        renderDeck: 'topfloor',
+      }));
+    } else if (zone.kind === 'retail') {
+      setFloorPlanInit((prev) => ({
+        key: prev.key + 1,
+        zone,
+        config: '2bhk',
+        mode: 'renders',
+        unitStyle: 'plan2d',
+        masterId: 'ground',
+        renderDeck: 'retail',
+      }));
+    } else if (zone.kind === 'ground') {
+      setFloorPlanInit((prev) => ({
+        key: prev.key + 1,
+        zone,
+        config: '2bhk',
+        mode: 'master',
+        unitStyle: 'plan2d',
+        masterId: 'ground',
+        renderDeck: 'retail',
+      }));
+    } else {
+      setFloorPlanInit((prev) => ({
+        key: prev.key + 1,
+        zone,
+        config: prev.config,
+        mode: 'unit',
+        unitStyle: 'plan2d',
+        masterId: 'typical',
+        renderDeck: 'podium',
+      }));
+    }
+    setActiveTab('floorplans');
   }, []);
 
   const handleDockSelect = (tab: DockTab) => {
     if (tab === 'home') {
       handleResetHome();
       return;
+    }
+    if (tab === 'views360') {
+      setViewsTabInit((v) => ({ key: v.key + 1, tab: 'drone360' }));
+    }
+    if (tab === 'location') {
+      setViewsTabInit((v) => ({ key: v.key + 1, tab: 'connectivity' }));
+    }
+    if (tab === 'floorplans' && !floorPlanInit.zone) {
+      const def = BUILDING_ZONES.find((z) => z.id === 'floor-17') ?? BUILDING_ZONES[0];
+      setFloorPlanInit((prev) => ({
+        ...prev,
+        key: prev.key + 1,
+        zone: def,
+      }));
     }
     setActiveTab(tab);
   };
@@ -108,6 +196,8 @@ export function App() {
 
   const closeOverlay = () => setActiveTab('home');
 
+  const isViewsOpen = activeTab === 'views360' || activeTab === 'location';
+
   return (
     <main className="stage-shell">
       {/* Phase 1: Fullscreen Entry Gate */}
@@ -116,30 +206,24 @@ export function App() {
       {/* Phase 2: 3-Scene Cinematic Intro */}
       {phase === 'intro' && <CinematicIntro onComplete={() => setPhase('main')} />}
 
-      {/* Phase 3: Interactive 3D Stage (Pauses WebGL loop behind overlays) */}
-      <Tower3DStage
+      {/* Phase 3: Still-Image Full Project Elevation + Highlighted Floors / Zones */}
+      <TowerElevationStage
         lighting={lighting}
-        cameraPreset={cameraPreset}
-        resetSignal={resetSignal}
-        selectedFloor={selectedFloor}
-        paused={phase !== 'main' || activeTab !== 'home'}
-        onSelectFloor={setSelectedFloor}
+        activeZone={selectedZone}
+        zoneFilter={zoneFilter}
+        onSelectZone={handleSelectZone}
       />
 
-      {/* Top-Left HUD: Logo + Lighting Toggle + Camera Presets */}
+      {/* Top-Left HUD: Emblem Mark + Atmospheric Mood Toggle */}
       <div className="hud-top-left">
         <button
           id="hud-brand-reset"
           type="button"
           className="hud-brand-btn glass-pill"
           onClick={handleResetHome}
-          title="Reset 3D View"
+          title="Reset Elevation View"
         >
           <img src={projectData.branding.projectLogoPng} alt="Salasar Ekaanta" />
-          <div className="hud-brand-text">
-            <span className="hud-brand-title">SALASAR EKAANTA</span>
-            <span className="hud-brand-sub">Kanakia · Mira Road (E)</span>
-          </div>
         </button>
 
         <div className="lighting-toggle glass-pill" role="group" aria-label="Lighting mood">
@@ -149,8 +233,8 @@ export function App() {
             className={`lighting-toggle__opt ${lighting === 'daylight' ? 'active' : ''}`}
             onClick={() => setLighting('daylight')}
           >
-            <Sun size={13} />
-            <span>Daylight</span>
+            <Sun size={12} />
+            <span>Morning</span>
           </button>
           <button
             id="lighting-golden"
@@ -158,51 +242,41 @@ export function App() {
             className={`lighting-toggle__opt ${lighting === 'golden' ? 'active' : ''}`}
             onClick={() => setLighting('golden')}
           >
-            <Sunset size={13} />
-            <span>Golden Hour</span>
+            <Sunset size={12} />
+            <span>Sunset</span>
           </button>
-        </div>
-
-        <div className="camera-presets glass-pill" role="group" aria-label="Camera angles">
-          {(
-            [
-              { id: 'hero', label: 'Tower' },
-              { id: 'podium', label: 'Podium' },
-              { id: 'crown', label: 'Sky Club' },
-              { id: 'aerial', label: 'Aerial' },
-            ] as const
-          ).map((p) => (
-            <button
-              key={p.id}
-              type="button"
-              className={`camera-presets__btn ${cameraPreset === p.id ? 'active' : ''}`}
-              onClick={() => {
-                setSelectedFloor(null);
-                setCameraPreset(p.id);
-                setResetSignal((n) => n + 1);
-              }}
-            >
-              {p.label}
-            </button>
-          ))}
         </div>
       </div>
 
-      {/* Top-Right HUD: MahaRERA Badge + QR + Fullscreen Toggle */}
+      {/* Top-Center HUD: Rustomjee-style Masthead Centered Above Spire */}
+      <div className="hud-top-center">
+        <button
+          type="button"
+          className="hud-masthead-btn"
+          onClick={handleResetHome}
+          title="Salasar Ekaanta — Return to Home View"
+        >
+          <span className="hud-masthead__dev">Salasar Group &amp; Maxus Realty</span>
+          <span className="hud-masthead__title">SALASAR EKAANTA</span>
+          <span className="hud-masthead__sub">Kanakia, Mira Road (East)</span>
+        </button>
+      </div>
+
+      {/* Top-Right HUD: Compact MahaRERA Strip + Fullscreen Toggle */}
       <div className="hud-top-right">
         <a
           href={projectData.project.reraPortalUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="rera-badge glass-pill"
+          className="rera-compact"
           title={projectData.project.reraDisclaimer}
         >
-          <div className="rera-badge__info">
-            <span className="rera-badge__label">{projectData.project.launchTimeline}</span>
-            <span className="rera-badge__number">{projectData.project.reraNumber}</span>
+          <div className="rera-compact__text">
+            <span className="rera-compact__launch">{projectData.project.launchTimeline}</span>
+            <span className="rera-compact__num">{projectData.project.reraNumber}</span>
           </div>
-          <div className="rera-badge__qr" aria-label="MahaRERA QR Placeholder">
-            <svg viewBox="0 0 24 24" width="26" height="26" fill="#141414" aria-hidden="true">
+          <div className="rera-compact__qr" aria-label="MahaRERA QR Placeholder">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="#141414" aria-hidden="true">
               <path d="M3 3h7v7H3V3zm2 2v3h3V5H5zm9-2h7v7h-7V3zm2 2v3h3V5h-3zM3 14h7v7H3v-7zm2 2v3h3v-3H5zm10-2h2v2h-2v-2zm3 0h3v2h-3v-2zm-3 3h2v4h-2v-4zm3 2h3v2h-3v-2zm-1-2h2v2h-2v-2z" />
             </svg>
           </div>
@@ -216,157 +290,40 @@ export function App() {
           aria-label={isFullscreen ? 'Exit fullscreen' : 'Enter fullscreen'}
           title={isFullscreen ? 'Exit fullscreen' : 'Enter fullscreen'}
         >
-          {isFullscreen ? <Minimize2 size={16} /> : <Maximize2 size={16} />}
+          {isFullscreen ? <Minimize2 size={15} /> : <Maximize2 size={15} />}
         </button>
       </div>
 
-      {/* Bottom-Left Subtle Stage Guide */}
+      {/* Bottom-Left Subtle Zone Quick-Highlight Filters (Supports Touch + Desktop) */}
       <div className="hud-bottom-left">
-        <div className="stage-caption glass-pill">
-          <div className="eyebrow" style={{ fontSize: 9.5 }}>
-            Interactive 35-Storey Elevation
-          </div>
-          <div className="stage-caption__title">Ekānte sukham āsyate</div>
-          <p className="stage-caption__desc">
-            Drag to orbit · Scroll to zoom · Click any floor to explore unit plans, 3D isometric cutaways &amp; master plates.
-          </p>
+        <div className="zone-filter-dock glass-panel no-scrollbar" role="group" aria-label="Highlight tower tiers">
+          {(
+            [
+              { id: 'none', label: 'Explore' },
+              { id: 'residential', label: 'Floors' },
+              { id: 'podium', label: 'Podium' },
+              { id: 'retail', label: 'Retails' },
+              { id: 'ground', label: 'Ground' },
+              { id: 'topfloor', label: 'Sky Club' },
+              { id: 'terrace', label: 'Terrace' },
+            ] as const
+          ).map((item) => (
+            <button
+              key={item.id}
+              id={`zone-filter-${item.id}`}
+              type="button"
+              className={`zone-filter-btn ${zoneFilter === item.id ? 'active' : ''}`}
+              onClick={() => setZoneFilter((prev) => (prev === item.id ? 'none' : item.id))}
+            >
+              {item.label}
+            </button>
+          ))}
         </div>
       </div>
 
-      {/* Selected Floor Inspector Card */}
-      {selectedFloor && activeTab === 'home' && (
-        <aside id="floor-inspector-card" className="floor-inspector glass-panel" aria-label="Selected Floor Details">
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 10 }}>
-            <div>
-              <span className="eyebrow" style={{ fontSize: 10 }}>{selectedFloor.zone}</span>
-              <h3 className="font-display" style={{ fontSize: 24, fontWeight: 500, marginTop: 2 }}>
-                {selectedFloor.label}
-              </h3>
-            </div>
-            <button
-              type="button"
-              className="close-btn"
-              style={{ width: 30, height: 30 }}
-              onClick={() => setSelectedFloor(null)}
-              aria-label="Close floor details"
-            >
-              <X size={14} />
-            </button>
-          </div>
-
-          <p style={{ fontSize: 12.5, color: 'var(--text-secondary)', marginTop: 10, lineHeight: 1.55 }}>
-            {selectedFloor.highlights}
-          </p>
-
-          <div style={{ marginTop: 12, display: 'flex', flexWrap: 'wrap', gap: 6 }}>
-            {selectedFloor.configs.map((cfg) => (
-              <span
-                key={cfg}
-                style={{
-                  fontSize: 11,
-                  padding: '4px 10px',
-                  borderRadius: 999,
-                  background: 'var(--accent-gold-soft)',
-                  border: '1px solid var(--border-gold)',
-                  color: 'var(--accent-gold)',
-                }}
-              >
-                {cfg}
-              </span>
-            ))}
-          </div>
-
-          <div style={{ marginTop: 12, fontSize: 11.5, color: 'var(--text-muted)' }}>
-            Orientation: <span style={{ color: 'var(--text-primary)' }}>{selectedFloor.exposure}</span>
-          </div>
-
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, marginTop: 16 }}>
-            {selectedFloor.zone === 'Residential Residences' ? (
-              <>
-                <button
-                  type="button"
-                  className="cta-secondary"
-                  style={{ padding: '9px 10px', fontSize: 12 }}
-                  onClick={() => {
-                    setFloorPlanInit({ config: '2bhk', mode: 'unit', unitStyle: 'plan2d' });
-                    setActiveTab('floorplans');
-                  }}
-                >
-                  <Layers size={13} />
-                  <span>2 BHK Plan</span>
-                </button>
-                <button
-                  type="button"
-                  className="cta-secondary"
-                  style={{ padding: '9px 10px', fontSize: 12 }}
-                  onClick={() => {
-                    setFloorPlanInit({ config: '3bhk', mode: 'unit', unitStyle: 'plan2d' });
-                    setActiveTab('floorplans');
-                  }}
-                >
-                  <Layers size={13} />
-                  <span>3 BHK Plan</span>
-                </button>
-                <button
-                  type="button"
-                  className="cta-secondary"
-                  style={{ padding: '9px 10px', fontSize: 12 }}
-                  onClick={() => {
-                    setFloorPlanInit({ config: '3bhk', mode: 'unit', unitStyle: 'isometric' });
-                    setActiveTab('floorplans');
-                  }}
-                >
-                  <Box size={13} />
-                  <span>3D Isometric</span>
-                </button>
-                <button
-                  type="button"
-                  className="cta-secondary"
-                  style={{ padding: '9px 10px', fontSize: 12 }}
-                  onClick={() => {
-                    setFloorPlanInit({ config: '2bhk', mode: 'master', unitStyle: 'plan2d' });
-                    setActiveTab('floorplans');
-                  }}
-                >
-                  <Layers size={13} />
-                  <span>Floor Plate</span>
-                </button>
-              </>
-            ) : (
-              <button
-                type="button"
-                className="cta-secondary"
-                style={{ gridColumn: 'span 2', padding: '9px 12px', fontSize: 12 }}
-                onClick={() =>
-                  setActiveTab(
-                    selectedFloor.zone === 'Top-Floor Indoor Club' ? 'topfloor' : 'exterior'
-                  )
-                }
-              >
-                <Sparkles size={13} />
-                <span>Explore {selectedFloor.zone} Renders</span>
-              </button>
-            )}
-
-            <button
-              type="button"
-              className="cta-primary"
-              style={{ gridColumn: 'span 2', padding: '10px 14px', fontSize: 12.5 }}
-              onClick={() => {
-                setEnquiryFloorNote(`Interested in ${selectedFloor.label} (${selectedFloor.configs.join(', ')})`);
-                setActiveTab('brochure');
-              }}
-            >
-              <span>Enquire About Level {selectedFloor.level}</span>
-              <ArrowUpRight size={14} />
-            </button>
-          </div>
-        </aside>
-      )}
-
-      {/* Bottom-Right HUD: Dhaworld Studio Credit + Ambient Audio Toggle */}
+      {/* Bottom-Right HUD: Dhaworld Credit + Equalizer Audio Button */}
       <div className="hud-bottom-right">
-        <div className="credit-pill glass-pill">
+        <div className="credit-minimal">
           <span>Visualized by</span>
           <strong>Dhaworld Studio</strong>
         </div>
@@ -374,7 +331,7 @@ export function App() {
         <button
           id="toggle-audio-btn"
           type="button"
-          className="hud-icon-btn glass-pill"
+          className="audio-wave-btn"
           onClick={handleToggleAudio}
           aria-label={audioOn ? 'Mute ambient soundscape' : 'Play ambient soundscape'}
           title={audioOn ? 'Mute ambient soundscape' : 'Play ambient soundscape'}
@@ -383,14 +340,19 @@ export function App() {
             color: audioOn ? 'var(--accent-gold)' : undefined,
           }}
         >
-          {audioOn ? <Volume2 size={16} /> : <VolumeX size={16} />}
+          <span className={`eq-bars ${audioOn ? 'playing' : ''}`} aria-hidden="true">
+            <span />
+            <span />
+            <span />
+            <span />
+          </span>
         </button>
       </div>
 
       {/* Bottom-Center Floating Glassmorphic Navigation Dock */}
       <BottomDock activeTab={activeTab} onSelect={handleDockSelect} />
 
-      {/* Active Feature Panels / Overlays */}
+      {/* Full-Screen Feature Popups (100vw x 100vh) */}
       {activeTab === 'overview' && (
         <OverviewDrawer onClose={closeOverlay} onNavigate={handleDockSelect} />
       )}
@@ -402,24 +364,48 @@ export function App() {
           initialRoomFilter={interiorInit.room}
           onClose={closeOverlay}
           onOpenFloorPlan={(cfg) => {
-            setFloorPlanInit({ config: cfg, mode: 'unit', unitStyle: 'plan2d' });
+            setFloorPlanInit((prev) => ({
+              ...prev,
+              key: prev.key + 1,
+              config: cfg,
+              mode: 'unit',
+              unitStyle: 'plan2d',
+            }));
             setActiveTab('floorplans');
           }}
         />
       )}
       {activeTab === 'floorplans' && (
         <FloorPlansModal
+          key={floorPlanInit.key}
+          initialZone={floorPlanInit.zone}
           initialConfig={floorPlanInit.config}
           initialMode={floorPlanInit.mode}
           initialUnitStyle={floorPlanInit.unitStyle}
+          initialMasterId={floorPlanInit.masterId}
+          initialRenderDeck={floorPlanInit.renderDeck}
           onClose={closeOverlay}
           onInspectRoomRender={(cfg, roomCat) => {
             setInteriorInit({ config: cfg, room: roomCat });
             setActiveTab('interiors');
           }}
+          onOpenViews360={() => {
+            setViewsTabInit((v) => ({ key: v.key + 1, tab: 'drone360' }));
+            setActiveTab('views360');
+          }}
+          onEnquireZone={(zoneLabel) => {
+            setEnquiryFloorNote(`Interested in ${zoneLabel} (Salasar Ekaanta)`);
+            setActiveTab('brochure');
+          }}
         />
       )}
-      {activeTab === 'views360' && <ViewsConnectivityModal onClose={closeOverlay} />}
+      {isViewsOpen && (
+        <ViewsConnectivityModal
+          key={viewsTabInit.key}
+          initialTab={viewsTabInit.tab}
+          onClose={closeOverlay}
+        />
+      )}
       {activeTab === 'brochure' && (
         <BrochureEnquiryModal
           initialFloorNote={enquiryFloorNote}

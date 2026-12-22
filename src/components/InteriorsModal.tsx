@@ -41,164 +41,196 @@ export const InteriorsModal: React.FC<InteriorsModalProps> = ({
     setSelectedIdx(0);
   }, [roomFilter]);
 
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+      if (e.key === 'ArrowRight' && filtered.length > 0) setSelectedIdx((i) => (i + 1) % filtered.length);
+      if (e.key === 'ArrowLeft' && filtered.length > 0) setSelectedIdx((i) => (i - 1 + filtered.length) % filtered.length);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [filtered.length, onClose]);
+
   const active = filtered[selectedIdx] ?? filtered[0] ?? items[0];
 
   return (
     <div className="overlay-backdrop" onClick={onClose}>
       <section
         id="interiors-modal"
-        className="modal-shell glass-panel"
+        className="fullscreen-modal dark-modal"
         onClick={(e) => e.stopPropagation()}
-        aria-label="2 BHK and 3 BHK Interior Renders"
+        aria-label="2 BHK and 3 BHK Residence Interior Renders"
       >
-        <header className="modal-header">
-          <div>
-            <span className="eyebrow">Sutra — The Signature Finish</span>
-            <h2 className="modal-title">Residence Interiors</h2>
-          </div>
-
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
-            <div className="lighting-toggle glass-pill">
-              <button
-                type="button"
-                className={`lighting-toggle__opt ${config === '2bhk' ? 'active' : ''}`}
-                onClick={() => setConfig('2bhk')}
-              >
-                2 BHK ({projectData.interiors['2bhk'].length})
-              </button>
-              <button
-                type="button"
-                className={`lighting-toggle__opt ${config === '3bhk' ? 'active' : ''}`}
-                onClick={() => setConfig('3bhk')}
-              >
-                3 BHK ({projectData.interiors['3bhk'].length})
-              </button>
-            </div>
-            <button
-              type="button"
-              className="cta-secondary"
-              style={{ padding: '8px 14px', fontSize: 12 }}
-              onClick={() => onOpenFloorPlan(config)}
-            >
-              <LayoutGrid size={14} />
-              <span>View {config.toUpperCase()} Plan</span>
-            </button>
-            <button type="button" className="close-btn" onClick={onClose} aria-label="Close interiors gallery">
-              <X size={18} />
-            </button>
-          </div>
-        </header>
-
-        {/* Room Filter Chips */}
-        <div
-          className="no-scrollbar"
-          style={{
-            display: 'flex',
-            gap: 8,
-            padding: '12px 24px',
-            borderBottom: '1px solid var(--border-subtle)',
-            overflowX: 'auto',
-            flexShrink: 0,
-          }}
-        >
-          {roomTypes.map((rt) => (
-            <button
-              key={rt}
-              type="button"
-              className={`chip ${roomFilter === rt ? 'active' : ''}`}
-              onClick={() => setRoomFilter(rt)}
-            >
-              {rt}
-            </button>
-          ))}
-        </div>
-
-        <div className="modal-body thin-scrollbar" style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+        <div style={{ position: 'relative', width: '100%', height: '100%', overflow: 'hidden', background: '#050608' }}>
           {active && (
-            <div
-              style={{
-                position: 'relative',
-                flex: 1,
-                minHeight: 340,
-                borderRadius: 18,
-                overflow: 'hidden',
-                background: '#050608',
-                border: '1px solid var(--border-subtle)',
-              }}
-            >
-              <img
-                src={active.src}
-                alt={active.title}
-                style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
-              />
-              <div
+            <img
+              src={active.src}
+              alt={active.title}
+              style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
+            />
+          )}
+
+          {/* Top Floating Header */}
+          <div
+            style={{
+              position: 'absolute',
+              top: 0,
+              left: 0,
+              right: 0,
+              padding: '18px 24px 36px',
+              background: 'linear-gradient(to bottom, rgba(4,5,8,0.84) 0%, rgba(4,5,8,0.38) 68%, transparent 100%)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              gap: 12,
+              flexWrap: 'wrap',
+            }}
+          >
+            <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+              <span
+                className="glass-pill font-geometric"
                 style={{
-                  position: 'absolute',
-                  inset: 'auto 0 0 0',
-                  padding: '44px 24px 18px',
-                  background: 'linear-gradient(to top, rgba(4,5,8,0.88) 0%, rgba(4,5,8,0.4) 55%, transparent 100%)',
-                  display: 'flex',
-                  justifyContent: 'space-between',
-                  alignItems: 'flex-end',
+                  padding: '7px 14px',
+                  borderRadius: 6,
+                  fontSize: 11,
+                  letterSpacing: '0.16em',
+                  textTransform: 'uppercase',
+                  color: '#fff',
                 }}
               >
+                SUTRA INTERIORS
+              </span>
+
+              <div className="lighting-toggle glass-pill">
+                <button
+                  type="button"
+                  className={`lighting-toggle__opt ${config === '2bhk' ? 'active' : ''}`}
+                  onClick={() => setConfig('2bhk')}
+                >
+                  2 BHK ({projectData.interiors['2bhk'].length})
+                </button>
+                <button
+                  type="button"
+                  className={`lighting-toggle__opt ${config === '3bhk' ? 'active' : ''}`}
+                  onClick={() => setConfig('3bhk')}
+                >
+                  3 BHK ({projectData.interiors['3bhk'].length})
+                </button>
+              </div>
+
+              <div className="no-scrollbar" style={{ display: 'flex', gap: 6, overflowX: 'auto' }}>
+                {roomTypes.map((rt) => (
+                  <button
+                    key={rt}
+                    type="button"
+                    className={`chip ${roomFilter === rt ? 'active' : ''}`}
+                    onClick={() => setRoomFilter(rt)}
+                  >
+                    {rt}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+              <button
+                type="button"
+                className="cta-secondary glass-pill"
+                style={{ padding: '7px 14px', fontSize: 11.5 }}
+                onClick={() => onOpenFloorPlan(config)}
+              >
+                <LayoutGrid size={14} />
+                <span>View {config.toUpperCase()} Plan &amp; Iso</span>
+              </button>
+              <button type="button" className="close-btn" onClick={onClose} aria-label="Close interiors gallery">
+                <X size={18} />
+              </button>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            aria-label="Previous interior render"
+            onClick={() => setSelectedIdx((i) => (i - 1 + filtered.length) % filtered.length)}
+            className="close-btn glass-pill"
+            style={{ position: 'absolute', left: 20, top: '50%', transform: 'translateY(-50%)', width: 46, height: 46 }}
+          >
+            <ChevronLeft size={22} />
+          </button>
+          <button
+            type="button"
+            aria-label="Next interior render"
+            onClick={() => setSelectedIdx((i) => (i + 1) % filtered.length)}
+            className="close-btn glass-pill"
+            style={{ position: 'absolute', right: 20, top: '50%', transform: 'translateY(-50%)', width: 46, height: 46 }}
+          >
+            <ChevronRight size={22} />
+          </button>
+
+          {/* Bottom Editorial Caption + Thumbnail Filmstrip */}
+          <div
+            style={{
+              position: 'absolute',
+              left: 0,
+              right: 0,
+              bottom: 0,
+              padding: '48px 24px 18px',
+              background: 'linear-gradient(to top, rgba(4,5,8,0.92) 0%, rgba(4,5,8,0.5) 60%, transparent 100%)',
+              display: 'flex',
+              flexDirection: 'column',
+              gap: 12,
+            }}
+          >
+            {active && (
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', gap: 16 }}>
                 <div>
                   <span className="eyebrow" style={{ fontSize: 10 }}>
                     {config.toUpperCase()} Residence · {active.roomType}
                   </span>
-                  <h3 className="font-display" style={{ fontSize: 28, fontWeight: 500, marginTop: 2 }}>
+                  <h2
+                    className="font-geometric"
+                    style={{
+                      fontSize: 'clamp(20px, 2.2vw, 30px)',
+                      fontWeight: 500,
+                      letterSpacing: '0.1em',
+                      textTransform: 'uppercase',
+                      marginTop: 2,
+                    }}
+                  >
                     {active.title}
-                  </h3>
+                  </h2>
                 </div>
-                <span style={{ fontSize: 12, color: 'var(--text-secondary)' }}>
+                <span style={{ fontSize: 12.5, color: 'var(--text-secondary)' }}>
                   {selectedIdx + 1} / {filtered.length}
                 </span>
               </div>
+            )}
 
-              <button
-                type="button"
-                aria-label="Previous interior render"
-                onClick={() => setSelectedIdx((i) => (i - 1 + filtered.length) % filtered.length)}
-                className="close-btn glass-pill"
-                style={{ position: 'absolute', left: 16, top: '50%', transform: 'translateY(-50%)', width: 42, height: 42 }}
-              >
-                <ChevronLeft size={20} />
-              </button>
-              <button
-                type="button"
-                aria-label="Next interior render"
-                onClick={() => setSelectedIdx((i) => (i + 1) % filtered.length)}
-                className="close-btn glass-pill"
-                style={{ position: 'absolute', right: 16, top: '50%', transform: 'translateY(-50%)', width: 42, height: 42 }}
-              >
-                <ChevronRight size={20} />
-              </button>
+            <div className="no-scrollbar" style={{ display: 'flex', gap: 8, overflowX: 'auto', paddingBottom: 2 }}>
+              {filtered.map((item, idx) => (
+                <button
+                  key={item.src}
+                  type="button"
+                  onClick={() => setSelectedIdx(idx)}
+                  style={{
+                    width: 128,
+                    height: 74,
+                    borderRadius: 8,
+                    overflow: 'hidden',
+                    flexShrink: 0,
+                    border: `2px solid ${idx === selectedIdx ? 'var(--accent-gold)' : 'rgba(255,255,255,0.18)'}`,
+                    opacity: idx === selectedIdx ? 1 : 0.62,
+                    transition: 'all 0.2s ease',
+                  }}
+                >
+                  <img
+                    src={item.src}
+                    alt={item.title}
+                    style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
+                  />
+                </button>
+              ))}
             </div>
-          )}
-
-          <div className="no-scrollbar" style={{ display: 'flex', gap: 10, overflowX: 'auto', flexShrink: 0 }}>
-            {filtered.map((item, idx) => (
-              <button
-                key={item.src}
-                type="button"
-                onClick={() => setSelectedIdx(idx)}
-                style={{
-                  width: 134,
-                  height: 80,
-                  borderRadius: 12,
-                  overflow: 'hidden',
-                  flexShrink: 0,
-                  border: `2px solid ${idx === selectedIdx ? 'var(--accent-gold)' : 'rgba(255,255,255,0.12)'}`,
-                  opacity: idx === selectedIdx ? 1 : 0.62,
-                }}
-              >
-                <img
-                  src={item.src}
-                  alt={item.title}
-                  style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
-                />
-              </button>
-            ))}
           </div>
         </div>
       </section>

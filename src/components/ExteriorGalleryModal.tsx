@@ -44,139 +44,150 @@ export const ExteriorGalleryModal: React.FC<ExteriorGalleryModalProps> = ({ onCl
     <div className="overlay-backdrop" onClick={onClose}>
       <section
         id="exterior-gallery-modal"
-        className="modal-shell glass-panel"
+        className="fullscreen-modal dark-modal"
         onClick={(e) => e.stopPropagation()}
-        aria-label="Exterior and Terrace Amenities Gallery"
+        aria-label="Exterior, Podium, Retail and Terrace Amenities Gallery"
       >
-        <header className="modal-header">
-          <div>
-            <span className="eyebrow">Podium, Retail &amp; Sky Terrace</span>
-            <h2 className="modal-title">Exterior &amp; Terrace Amenities</h2>
-          </div>
+        {viewMode === 'lightbox' && current ? (
+          <div style={{ position: 'relative', width: '100%', height: '100%', overflow: 'hidden', background: '#050608' }}>
+            <img
+              src={current.src}
+              alt={current.title}
+              style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
+            />
 
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-            <button
-              type="button"
-              className="cta-secondary"
-              style={{ padding: '8px 13px', fontSize: 12 }}
-              onClick={() => setViewMode((m) => (m === 'lightbox' ? 'grid' : 'lightbox'))}
+            {/* Top Floating Bar (Rustomjee full-bleed pattern) */}
+            <div
+              style={{
+                position: 'absolute',
+                top: 0,
+                left: 0,
+                right: 0,
+                padding: '18px 24px 36px',
+                background: 'linear-gradient(to bottom, rgba(4,5,8,0.82) 0%, rgba(4,5,8,0.38) 65%, transparent 100%)',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                gap: 14,
+                flexWrap: 'wrap',
+              }}
             >
-              {viewMode === 'lightbox' ? <Grid size={14} /> : <Maximize size={14} />}
-              <span>{viewMode === 'lightbox' ? 'Grid View' : 'Stage View'}</span>
-            </button>
-            <button type="button" className="close-btn" onClick={onClose} aria-label="Close exterior gallery">
-              <X size={18} />
-            </button>
-          </div>
-        </header>
-
-        {/* Category Filters */}
-        <div
-          className="no-scrollbar"
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: 8,
-            padding: '12px 24px',
-            borderBottom: '1px solid var(--border-subtle)',
-            overflowX: 'auto',
-            flexShrink: 0,
-          }}
-        >
-          {categories.map((cat) => (
-            <button
-              key={cat}
-              type="button"
-              className={`chip ${category === cat ? 'active' : ''}`}
-              onClick={() => setCategory(cat)}
-            >
-              {cat}
-            </button>
-          ))}
-        </div>
-
-        <div className="modal-body thin-scrollbar" style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-          {viewMode === 'lightbox' && current ? (
-            <>
-              <div
-                style={{
-                  position: 'relative',
-                  flex: 1,
-                  minHeight: 340,
-                  borderRadius: 18,
-                  overflow: 'hidden',
-                  background: '#050608',
-                  border: '1px solid var(--border-subtle)',
-                }}
-              >
-                <img
-                  src={current.src}
-                  alt={current.title}
-                  style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
-                />
-
-                <div
+              <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
+                <span
+                  className="glass-pill font-geometric"
                   style={{
-                    position: 'absolute',
-                    inset: 'auto 0 0 0',
-                    padding: '44px 24px 18px',
-                    background: 'linear-gradient(to top, rgba(4,5,8,0.88) 0%, rgba(4,5,8,0.45) 55%, transparent 100%)',
-                    display: 'flex',
-                    alignItems: 'flex-end',
-                    justifyContent: 'space-between',
-                    gap: 16,
+                    padding: '7px 14px',
+                    borderRadius: 6,
+                    fontSize: 11,
+                    letterSpacing: '0.16em',
+                    textTransform: 'uppercase',
+                    color: '#fff',
                   }}
                 >
-                  <div>
-                    <span className="eyebrow" style={{ fontSize: 10 }}>
-                      {current.sanctuary ? `${current.sanctuary} · ` : ''}{current.category}
-                    </span>
-                    <h3 className="font-display" style={{ fontSize: 28, fontWeight: 500, marginTop: 2 }}>
-                      {current.title}
-                    </h3>
-                  </div>
-                  <div style={{ fontSize: 12, color: 'var(--text-secondary)', fontVariantNumeric: 'tabular-nums' }}>
-                    {selectedIdx + 1} / {filtered.length}
-                  </div>
-                </div>
+                  EXTERIOR, PODIUM &amp; TERRACE
+                </span>
 
-                <button
-                  type="button"
-                  aria-label="Previous render"
-                  onClick={() => setSelectedIdx((i) => (i - 1 + filtered.length) % filtered.length)}
-                  className="close-btn glass-pill"
-                  style={{ position: 'absolute', left: 16, top: '50%', transform: 'translateY(-50%)', width: 42, height: 42 }}
-                >
-                  <ChevronLeft size={20} />
-                </button>
-                <button
-                  type="button"
-                  aria-label="Next render"
-                  onClick={() => setSelectedIdx((i) => (i + 1) % filtered.length)}
-                  className="close-btn glass-pill"
-                  style={{ position: 'absolute', right: 16, top: '50%', transform: 'translateY(-50%)', width: 42, height: 42 }}
-                >
-                  <ChevronRight size={20} />
-                </button>
+                <div className="no-scrollbar" style={{ display: 'flex', gap: 6, overflowX: 'auto' }}>
+                  {categories.map((cat) => (
+                    <button
+                      key={cat}
+                      type="button"
+                      className={`chip ${category === cat ? 'active' : ''}`}
+                      onClick={() => setCategory(cat)}
+                    >
+                      {cat}
+                    </button>
+                  ))}
+                </div>
               </div>
 
-              {/* Thumbnail Strip */}
-              <div
-                className="no-scrollbar"
-                style={{ display: 'flex', gap: 10, overflowX: 'auto', paddingBottom: 4, flexShrink: 0 }}
-              >
+              <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                <button
+                  type="button"
+                  className="cta-secondary glass-pill"
+                  style={{ padding: '7px 13px', fontSize: 11.5 }}
+                  onClick={() => setViewMode('grid')}
+                >
+                  <Grid size={14} />
+                  <span>All ({filtered.length})</span>
+                </button>
+                <button type="button" className="close-btn" onClick={onClose} aria-label="Close exterior gallery">
+                  <X size={18} />
+                </button>
+              </div>
+            </div>
+
+            {/* Prev / Next Navigation */}
+            <button
+              type="button"
+              aria-label="Previous render"
+              onClick={() => setSelectedIdx((i) => (i - 1 + filtered.length) % filtered.length)}
+              className="close-btn glass-pill"
+              style={{ position: 'absolute', left: 20, top: '50%', transform: 'translateY(-50%)', width: 46, height: 46 }}
+            >
+              <ChevronLeft size={22} />
+            </button>
+            <button
+              type="button"
+              aria-label="Next render"
+              onClick={() => setSelectedIdx((i) => (i + 1) % filtered.length)}
+              className="close-btn glass-pill"
+              style={{ position: 'absolute', right: 20, top: '50%', transform: 'translateY(-50%)', width: 46, height: 46 }}
+            >
+              <ChevronRight size={22} />
+            </button>
+
+            {/* Bottom Caption & Filmstrip */}
+            <div
+              style={{
+                position: 'absolute',
+                left: 0,
+                right: 0,
+                bottom: 0,
+                padding: '48px 24px 18px',
+                background: 'linear-gradient(to top, rgba(4,5,8,0.92) 0%, rgba(4,5,8,0.52) 60%, transparent 100%)',
+                display: 'flex',
+                flexDirection: 'column',
+                gap: 12,
+              }}
+            >
+              <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', gap: 16 }}>
+                <div>
+                  <span className="eyebrow" style={{ fontSize: 10 }}>
+                    {current.sanctuary ? `${current.sanctuary} · ` : ''}
+                    {current.category}
+                  </span>
+                  <h2
+                    className="font-geometric"
+                    style={{
+                      fontSize: 'clamp(20px, 2.2vw, 30px)',
+                      fontWeight: 500,
+                      letterSpacing: '0.1em',
+                      textTransform: 'uppercase',
+                      marginTop: 2,
+                    }}
+                  >
+                    {current.title}
+                  </h2>
+                </div>
+                <div style={{ fontSize: 12.5, color: 'var(--text-secondary)', fontVariantNumeric: 'tabular-nums' }}>
+                  {selectedIdx + 1} / {filtered.length}
+                </div>
+              </div>
+
+              <div className="no-scrollbar" style={{ display: 'flex', gap: 8, overflowX: 'auto', paddingBottom: 2 }}>
                 {filtered.map((item, idx) => (
                   <button
                     key={item.src}
                     type="button"
                     onClick={() => setSelectedIdx(idx)}
                     style={{
-                      width: 128,
-                      height: 76,
-                      borderRadius: 12,
+                      width: 124,
+                      height: 70,
+                      borderRadius: 8,
                       overflow: 'hidden',
                       flexShrink: 0,
-                      border: `2px solid ${idx === selectedIdx ? 'var(--accent-gold)' : 'rgba(255,255,255,0.12)'}`,
+                      border: `2px solid ${idx === selectedIdx ? 'var(--accent-gold)' : 'rgba(255,255,255,0.18)'}`,
                       opacity: idx === selectedIdx ? 1 : 0.62,
                       transition: 'all 0.2s ease',
                     }}
@@ -189,47 +200,96 @@ export const ExteriorGalleryModal: React.FC<ExteriorGalleryModalProps> = ({ onCl
                   </button>
                 ))}
               </div>
-            </>
-          ) : (
+            </div>
+          </div>
+        ) : (
+          <>
+            <header className="modal-header">
+              <div>
+                <span className="eyebrow">Podium, Retail &amp; Sky Terrace</span>
+                <h2 className="modal-title">Exterior &amp; Terrace Amenities</h2>
+              </div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                <button
+                  type="button"
+                  className="cta-secondary"
+                  style={{ padding: '8px 13px', fontSize: 12 }}
+                  onClick={() => setViewMode('lightbox')}
+                >
+                  <Maximize size={14} />
+                  <span>Full-Bleed View</span>
+                </button>
+                <button type="button" className="close-btn" onClick={onClose} aria-label="Close exterior gallery">
+                  <X size={18} />
+                </button>
+              </div>
+            </header>
+
             <div
+              className="no-scrollbar"
               style={{
-                display: 'grid',
-                gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))',
-                gap: 14,
+                display: 'flex',
+                alignItems: 'center',
+                gap: 8,
+                padding: '12px 28px',
+                borderBottom: '1px solid var(--border-subtle)',
+                overflowX: 'auto',
+                flexShrink: 0,
               }}
             >
-              {filtered.map((item, idx) => (
+              {categories.map((cat) => (
                 <button
-                  key={item.src}
+                  key={cat}
                   type="button"
-                  onClick={() => {
-                    setSelectedIdx(idx);
-                    setViewMode('lightbox');
-                  }}
-                  style={{
-                    textAlign: 'left',
-                    borderRadius: 16,
-                    overflow: 'hidden',
-                    background: 'rgba(255,255,255,0.04)',
-                    border: '1px solid var(--border-subtle)',
-                  }}
+                  className={`chip ${category === cat ? 'active' : ''}`}
+                  onClick={() => setCategory(cat)}
                 >
-                  <div style={{ aspectRatio: '16 / 10', overflow: 'hidden' }}>
-                    <img
-                      src={item.src}
-                      alt={item.title}
-                      style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
-                    />
-                  </div>
-                  <div style={{ padding: '12px 14px' }}>
-                    <div className="eyebrow" style={{ fontSize: 9.5 }}>{item.category}</div>
-                    <div style={{ fontSize: 14, fontWeight: 500, marginTop: 3 }}>{item.title}</div>
-                  </div>
+                  {cat}
                 </button>
               ))}
             </div>
-          )}
-        </div>
+
+            <div className="modal-body thin-scrollbar">
+              <div
+                style={{
+                  display: 'grid',
+                  gridTemplateColumns: 'repeat(auto-fill, minmax(290px, 1fr))',
+                  gap: 16,
+                }}
+              >
+                {filtered.map((item, idx) => (
+                  <button
+                    key={item.src}
+                    type="button"
+                    onClick={() => {
+                      setSelectedIdx(idx);
+                      setViewMode('lightbox');
+                    }}
+                    style={{
+                      textAlign: 'left',
+                      borderRadius: 12,
+                      overflow: 'hidden',
+                      background: 'rgba(255,255,255,0.04)',
+                      border: '1px solid var(--border-subtle)',
+                    }}
+                  >
+                    <div style={{ aspectRatio: '16 / 10', overflow: 'hidden' }}>
+                      <img
+                        src={item.src}
+                        alt={item.title}
+                        style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
+                      />
+                    </div>
+                    <div style={{ padding: '12px 14px' }}>
+                      <div className="eyebrow" style={{ fontSize: 9.5 }}>{item.category}</div>
+                      <div style={{ fontSize: 14, fontWeight: 500, marginTop: 3 }}>{item.title}</div>
+                    </div>
+                  </button>
+                ))}
+              </div>
+            </div>
+          </>
+        )}
       </section>
     </div>
   );
