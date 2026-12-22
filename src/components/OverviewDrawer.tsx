@@ -1,5 +1,18 @@
 import React, { useState } from 'react';
-import { X, MapPin, Building2, Layers, Award, Sparkles, ArrowUpRight, Phone } from 'lucide-react';
+import {
+  X,
+  MapPin,
+  Building2,
+  Layers,
+  Award,
+  Sparkles,
+  ArrowUpRight,
+  Phone,
+  Calendar,
+  ExternalLink,
+  Copy,
+  Check,
+} from 'lucide-react';
 import { projectData } from '../data/projectData';
 import type { DockTab } from './BottomDock';
 
@@ -10,6 +23,17 @@ interface OverviewDrawerProps {
 
 export const OverviewDrawer: React.FC<OverviewDrawerProps> = ({ onClose, onNavigate }) => {
   const [activeSanctuary, setActiveSanctuary] = useState<string>(projectData.sanctuaries[0].id);
+  const [copiedAddr, setCopiedAddr] = useState(false);
+
+  const handleCopyAddress = async () => {
+    try {
+      await navigator.clipboard.writeText(`Salasar Ekaanta, ${projectData.project.location}`);
+      setCopiedAddr(true);
+      window.setTimeout(() => setCopiedAddr(false), 2000);
+    } catch {
+      // ignore clipboard block
+    }
+  };
 
   return (
     <div className="drawer-backdrop" onClick={onClose}>
@@ -21,7 +45,7 @@ export const OverviewDrawer: React.FC<OverviewDrawerProps> = ({ onClose, onNavig
       >
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 16 }}>
           <div>
-            <span className="eyebrow">Grham Śānte Nivāsa</span>
+            <span className="eyebrow">Grham Śānte Nivāsa · {projectData.project.launchTimeline}</span>
             <h2 className="font-display" style={{ fontSize: 34, fontWeight: 500, marginTop: 4 }}>
               {projectData.project.name}
             </h2>
@@ -29,6 +53,27 @@ export const OverviewDrawer: React.FC<OverviewDrawerProps> = ({ onClose, onNavig
               <MapPin size={14} style={{ color: 'var(--accent-gold)', flexShrink: 0 }} />
               <span>{projectData.project.location}</span>
             </p>
+            <div style={{ display: 'flex', gap: 8, marginTop: 8, flexWrap: 'wrap' }}>
+              <a
+                href={projectData.project.googleMapsUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="cta-secondary"
+                style={{ padding: '5px 10px', fontSize: 11 }}
+              >
+                <ExternalLink size={11} />
+                <span>Google Maps Pin</span>
+              </a>
+              <button
+                type="button"
+                className="cta-secondary"
+                style={{ padding: '5px 10px', fontSize: 11 }}
+                onClick={() => void handleCopyAddress()}
+              >
+                {copiedAddr ? <Check size={11} style={{ color: 'var(--accent-gold)' }} /> : <Copy size={11} />}
+                <span>{copiedAddr ? 'Address Copied' : 'Copy Address'}</span>
+              </button>
+            </div>
           </div>
           <button
             id="close-overview-btn"
@@ -48,7 +93,7 @@ export const OverviewDrawer: React.FC<OverviewDrawerProps> = ({ onClose, onNavig
         {/* Philosophy Banner */}
         <div
           style={{
-            marginTop: 22,
+            marginTop: 20,
             padding: 18,
             borderRadius: 16,
             background: 'linear-gradient(135deg, rgba(84,52,39,0.52), rgba(20,16,14,0.85))',
@@ -59,7 +104,7 @@ export const OverviewDrawer: React.FC<OverviewDrawerProps> = ({ onClose, onNavig
             &ldquo;Ekānte sukham āsyate&rdquo;
           </p>
           <p style={{ fontSize: 13, color: 'var(--text-primary)', marginTop: 6, lineHeight: 1.6 }}>
-            Not a home of excess, but of space, clarity, and quiet luxury. Conceived as a tranquil response to the pace of Mumbai, bringing together a boutique retail promenade, podium water sanctuaries, and a skyward rooftop club.
+            Not a home of excess, but of space, clarity, and quiet luxury. A 35-storey signature tower featuring just 4 residences per floor (2 × 2 BHK &amp; 2 × 3 BHK), a 6-bay high-street retail boulevard, podium water sanctuaries, and a skyward rooftop club.
           </p>
         </div>
 
@@ -74,14 +119,16 @@ export const OverviewDrawer: React.FC<OverviewDrawerProps> = ({ onClose, onNavig
         >
           {[
             { icon: Building2, label: 'Elevation', value: '35 Storeys + Crown' },
-            { icon: Layers, label: 'Residences', value: '2 BHK & 3 BHK' },
+            { icon: Layers, label: 'Floor Plate', value: '4 Residences / Floor' },
             { icon: Sparkles, label: 'Lifestyle', value: '30+ Curated Amenities' },
-            { icon: Award, label: 'Legacy', value: '40 Years Partnership' },
+            { icon: Calendar, label: 'Timeline', value: projectData.project.launchTimeline },
+            { icon: Award, label: 'Residences', value: '2 BHK (500+) & 3 BHK (825+)' },
+            { icon: Building2, label: 'Vertical Core', value: '3 Passenger + 1 Service Lift' },
           ].map(({ icon: Icon, label, value }) => (
             <div
               key={label}
               style={{
-                padding: '13px 14px',
+                padding: '12px 13px',
                 borderRadius: 14,
                 background: 'rgba(255,255,255,0.04)',
                 border: '1px solid var(--border-subtle)',
@@ -91,12 +138,12 @@ export const OverviewDrawer: React.FC<OverviewDrawerProps> = ({ onClose, onNavig
                 <Icon size={13} />
                 <span>{label}</span>
               </div>
-              <div style={{ fontSize: 14, fontWeight: 600, marginTop: 5 }}>{value}</div>
+              <div style={{ fontSize: 13.5, fontWeight: 600, marginTop: 5 }}>{value}</div>
             </div>
           ))}
         </div>
 
-        {/* Developer & Partners */}
+        {/* Developer, Partners & MahaRERA */}
         <div
           style={{
             marginTop: 18,
@@ -121,10 +168,22 @@ export const OverviewDrawer: React.FC<OverviewDrawerProps> = ({ onClose, onNavig
               <Phone size={12} /> {projectData.project.enquiryPhones[0]}
             </span>
           </div>
+          <div style={{ marginTop: 10, paddingTop: 10, borderTop: '1px solid var(--border-subtle)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+            <span style={{ fontSize: 11.5, color: 'var(--text-secondary)' }}>{projectData.project.reraNumber}</span>
+            <a
+              href={projectData.project.reraPortalUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              style={{ fontSize: 11.5, color: 'var(--accent-gold)', display: 'inline-flex', alignItems: 'center', gap: 4 }}
+            >
+              <span>MahaRERA Portal</span>
+              <ExternalLink size={11} />
+            </a>
+          </div>
         </div>
 
         {/* 11 Amenity Sanctuaries Accordion */}
-        <div style={{ marginTop: 24 }}>
+        <div style={{ marginTop: 22 }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 12 }}>
             <span className="eyebrow">Pūrnatvāya Kalpitam · 11 Sanctuaries</span>
             <span style={{ fontSize: 11, color: 'var(--text-muted)' }}>30+ Amenities</span>
@@ -205,7 +264,7 @@ export const OverviewDrawer: React.FC<OverviewDrawerProps> = ({ onClose, onNavig
               onNavigate('floorplans');
             }}
           >
-            <span>Explore Floor Plans</span>
+            <span>Plans &amp; Isometric</span>
             <ArrowUpRight size={15} />
           </button>
           <button
@@ -213,10 +272,10 @@ export const OverviewDrawer: React.FC<OverviewDrawerProps> = ({ onClose, onNavig
             className="cta-secondary"
             onClick={() => {
               onClose();
-              onNavigate('brochure');
+              onNavigate('views360');
             }}
           >
-            <span>Book Site Visit</span>
+            <span>360° &amp; Walkthrough</span>
           </button>
         </div>
       </aside>

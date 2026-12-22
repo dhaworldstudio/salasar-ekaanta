@@ -31,8 +31,8 @@ const DOCK_ITEMS: { id: DockTab; label: string; icon: React.ComponentType<{ size
   { id: 'exterior', label: 'Exterior', icon: Trees },
   { id: 'topfloor', label: 'Sky Club', icon: Sparkles },
   { id: 'interiors', label: 'Interiors', icon: Sofa },
-  { id: 'floorplans', label: 'Floor Plans', icon: LayoutGrid },
-  { id: 'views360', label: '360° & Map', icon: Compass },
+  { id: 'floorplans', label: 'Plans & Iso', icon: LayoutGrid },
+  { id: 'views360', label: '360° & Film', icon: Compass },
   { id: 'brochure', label: 'Brochure', icon: FileText },
 ];
 

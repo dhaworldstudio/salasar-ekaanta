@@ -1,5 +1,16 @@
 import React, { useState } from 'react';
-import { X, Download, FileText, Phone, CheckCircle2, Calendar, Eye } from 'lucide-react';
+import {
+  X,
+  Download,
+  FileText,
+  Phone,
+  CheckCircle2,
+  Calendar,
+  Eye,
+  MapPin,
+  Copy,
+  Check,
+} from 'lucide-react';
 import { projectData } from '../data/projectData';
 
 interface BrochureEnquiryModalProps {
@@ -15,14 +26,26 @@ export const BrochureEnquiryModal: React.FC<BrochureEnquiryModalProps> = ({
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
   const [email, setEmail] = useState('');
-  const [config, setConfig] = useState<'2 BHK' | '3 BHK' | 'Both'>('3 BHK');
+  const [config, setConfig] = useState<'2 BHK' | '3 BHK' | 'General Enquiry'>('3 BHK');
   const [visitDate, setVisitDate] = useState('');
   const [notes, setNotes] = useState(initialFloorNote);
+  const [authorized, setAuthorized] = useState(true);
+  const [copiedAddr, setCopiedAddr] = useState(false);
   const [submittedRef, setSubmittedRef] = useState<string | null>(null);
+
+  const handleCopyAddress = async () => {
+    try {
+      await navigator.clipboard.writeText(`Salasar Ekaanta, ${projectData.project.location}`);
+      setCopiedAddr(true);
+      window.setTimeout(() => setCopiedAddr(false), 2000);
+    } catch {
+      // ignore clipboard block
+    }
+  };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!name.trim() || !phone.trim()) return;
+    if (!name.trim() || !phone.trim() || !authorized) return;
     const refId = `EK-${Math.floor(100000 + Math.random() * 900000)}`;
     try {
       const existing = JSON.parse(localStorage.getItem('ekaanta_enquiries') || '[]');
@@ -53,7 +76,7 @@ export const BrochureEnquiryModal: React.FC<BrochureEnquiryModalProps> = ({
       >
         <header className="modal-header">
           <div>
-            <span className="eyebrow">Private Concierge · Sales Gallery</span>
+            <span className="eyebrow">Private Concierge · {projectData.project.launchTimeline}</span>
             <h2 className="modal-title">Official E-Brochure &amp; Site Visit</h2>
           </div>
           <button type="button" className="close-btn" onClick={onClose} aria-label="Close brochure and enquiry">
@@ -119,7 +142,7 @@ export const BrochureEnquiryModal: React.FC<BrochureEnquiryModalProps> = ({
                 <div
                   style={{
                     position: 'relative',
-                    height: 220,
+                    height: 200,
                     borderRadius: 14,
                     overflow: 'hidden',
                     border: '1px solid var(--border-subtle)',
@@ -168,7 +191,7 @@ export const BrochureEnquiryModal: React.FC<BrochureEnquiryModalProps> = ({
               </div>
             </div>
 
-            {/* Direct Sales Gallery Contacts */}
+            {/* Direct Sales Gallery Contacts & Google Maps Pin */}
             <div
               style={{
                 padding: 16,
@@ -177,24 +200,43 @@ export const BrochureEnquiryModal: React.FC<BrochureEnquiryModalProps> = ({
                 border: '1px solid var(--border-subtle)',
                 display: 'flex',
                 flexDirection: 'column',
-                gap: 8,
+                gap: 10,
               }}
             >
               <div className="eyebrow" style={{ fontSize: 10 }}>Official Sales Desk · Strategic Partner NAAUV</div>
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, marginTop: 4 }}>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
                 {projectData.project.enquiryPhones.map((ph) => (
                   <a
                     key={ph}
                     href={`tel:${ph.replace(/\s+/g, '')}`}
                     className="cta-secondary"
-                    style={{ padding: '8px 14px', fontSize: 12.5 }}
+                    style={{ padding: '8px 13px', fontSize: 12.5 }}
                   >
                     <Phone size={13} style={{ color: 'var(--accent-gold)' }} />
                     <span>{ph}</span>
                   </a>
                 ))}
+                <a
+                  href={projectData.project.googleMapsUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="cta-secondary"
+                  style={{ padding: '8px 13px', fontSize: 12.5 }}
+                >
+                  <MapPin size={13} style={{ color: 'var(--accent-gold)' }} />
+                  <span>Google Maps</span>
+                </a>
+                <button
+                  type="button"
+                  className="cta-secondary"
+                  style={{ padding: '8px 13px', fontSize: 12.5 }}
+                  onClick={() => void handleCopyAddress()}
+                >
+                  {copiedAddr ? <Check size={13} style={{ color: 'var(--accent-gold)' }} /> : <Copy size={13} />}
+                  <span>{copiedAddr ? 'Copied' : 'Copy Address'}</span>
+                </button>
               </div>
-              <div style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 2 }}>
+              <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>
                 Site Address: {projectData.project.location}
               </div>
             </div>
@@ -235,11 +277,11 @@ export const BrochureEnquiryModal: React.FC<BrochureEnquiryModalProps> = ({
                 </div>
               </div>
             ) : (
-              <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+              <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 13 }}>
                 <div>
                   <span className="eyebrow" style={{ fontSize: 10 }}>Priority Walkthrough</span>
                   <h3 className="font-display" style={{ fontSize: 26, fontWeight: 500, marginTop: 2 }}>
-                    Schedule a Private Site Visit
+                    Enquire About EKAANTA
                   </h3>
                 </div>
 
@@ -248,12 +290,12 @@ export const BrochureEnquiryModal: React.FC<BrochureEnquiryModalProps> = ({
                     Preferred Residence Configuration
                   </label>
                   <div style={{ display: 'flex', gap: 8 }}>
-                    {(['2 BHK', '3 BHK', 'Both'] as const).map((opt) => (
+                    {(['2 BHK', '3 BHK', 'General Enquiry'] as const).map((opt) => (
                       <button
                         key={opt}
                         type="button"
                         className={`chip ${config === opt ? 'active' : ''}`}
-                        style={{ flex: 1, textAlign: 'center' }}
+                        style={{ flex: 1, textAlign: 'center', padding: '7px 8px', fontSize: 11.5 }}
                         onClick={() => setConfig(opt)}
                       >
                         {opt}
@@ -294,7 +336,7 @@ export const BrochureEnquiryModal: React.FC<BrochureEnquiryModalProps> = ({
                       required
                       value={phone}
                       onChange={(e) => setPhone(e.target.value)}
-                      placeholder="+91 98XXX XXXXX"
+                      placeholder="+91 98200 00000"
                       style={{
                         width: '100%',
                         padding: '10px 12px',
@@ -332,22 +374,20 @@ export const BrochureEnquiryModal: React.FC<BrochureEnquiryModalProps> = ({
                     <label htmlFor="enquiry-date" style={{ display: 'block', fontSize: 11.5, color: 'var(--text-secondary)', marginBottom: 5 }}>
                       Preferred Date
                     </label>
-                    <div style={{ position: 'relative' }}>
-                      <input
-                        id="enquiry-date"
-                        type="date"
-                        value={visitDate}
-                        onChange={(e) => setVisitDate(e.target.value)}
-                        style={{
-                          width: '100%',
-                          padding: '10px 12px',
-                          borderRadius: 10,
-                          background: 'rgba(0,0,0,0.35)',
-                          border: '1px solid var(--border-subtle)',
-                          fontSize: 13,
-                        }}
-                      />
-                    </div>
+                    <input
+                      id="enquiry-date"
+                      type="date"
+                      value={visitDate}
+                      onChange={(e) => setVisitDate(e.target.value)}
+                      style={{
+                        width: '100%',
+                        padding: '10px 12px',
+                        borderRadius: 10,
+                        background: 'rgba(0,0,0,0.35)',
+                        border: '1px solid var(--border-subtle)',
+                        fontSize: 13,
+                      }}
+                    />
                   </div>
                 </div>
 
@@ -360,7 +400,7 @@ export const BrochureEnquiryModal: React.FC<BrochureEnquiryModalProps> = ({
                     rows={2}
                     value={notes}
                     onChange={(e) => setNotes(e.target.value)}
-                    placeholder="e.g., Higher-floor creek view 3 BHK or evening site visit"
+                    placeholder="e.g., Higher-floor creek view 3 BHK or request sanctioned pricing sheet"
                     style={{
                       width: '100%',
                       padding: '10px 12px',
@@ -373,9 +413,22 @@ export const BrochureEnquiryModal: React.FC<BrochureEnquiryModalProps> = ({
                   />
                 </div>
 
-                <button id="submit-enquiry-btn" type="submit" className="cta-primary" style={{ marginTop: 4 }}>
+                <label style={{ display: 'flex', alignItems: 'flex-start', gap: 8, fontSize: 11.5, color: 'var(--text-secondary)', cursor: 'pointer', lineHeight: 1.45 }}>
+                  <input
+                    type="checkbox"
+                    checked={authorized}
+                    onChange={(e) => setAuthorized(e.target.checked)}
+                    required
+                    style={{ marginTop: 2, accentColor: 'var(--accent-gold)' }}
+                  />
+                  <span>
+                    I authorize the developer&apos;s residential advisory team to contact me via phone, email, or messaging regarding Salasar Ekaanta.
+                  </span>
+                </label>
+
+                <button id="submit-enquiry-btn" type="submit" className="cta-primary" style={{ marginTop: 2 }}>
                   <Calendar size={16} />
-                  <span>Confirm Private Visit Request</span>
+                  <span>Submit Private Enquiry</span>
                 </button>
               </form>
             )}

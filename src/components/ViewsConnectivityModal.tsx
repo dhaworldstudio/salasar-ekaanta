@@ -1,9 +1,31 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
-import { X, Compass, MapPin, Train, GraduationCap, HeartPulse, ShoppingBag, Eye } from 'lucide-react';
+import {
+  X,
+  Compass,
+  MapPin,
+  Train,
+  GraduationCap,
+  HeartPulse,
+  ShoppingBag,
+  Eye,
+  Globe,
+  PlayCircle,
+  Pause,
+  Play,
+  RotateCcw,
+  ExternalLink,
+  Copy,
+  Check,
+  ZoomIn,
+  ZoomOut,
+} from 'lucide-react';
 import { projectData, type ConnectivityLandmark } from '../data/projectData';
 
+export type ViewsModalTab = 'drone360' | 'livetours' | 'walkthrough' | 'connectivity';
+
 interface ViewsConnectivityModalProps {
+  initialTab?: ViewsModalTab;
   onClose: () => void;
 }
 
@@ -14,14 +36,31 @@ const CATEGORY_ICON: Record<ConnectivityLandmark['category'], React.ComponentTyp
   Lifestyle: ShoppingBag,
 };
 
-export const ViewsConnectivityModal: React.FC<ViewsConnectivityModalProps> = ({ onClose }) => {
-  const [activeTab, setActiveTab] = useState<'panorama' | 'connectivity'>('panorama');
+function getCardinalDirection(deg: number): string {
+  const dirs = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
+  return dirs[Math.round((((deg % 360) + 360) % 360) / 45) % 8];
+}
+
+export const ViewsConnectivityModal: React.FC<ViewsConnectivityModalProps> = ({
+  initialTab = 'drone360',
+  onClose,
+}) => {
+  const [activeTab, setActiveTab] = useState<ViewsModalTab>(initialTab);
+  const [panoIdx, setPanoIdx] = useState(0);
+  const [autoRotate, setAutoRotate] = useState(true);
+  const [liveTourMode, setLiveTourMode] = useState<'exterior' | 'interior'>('exterior');
   const [category, setCategory] = useState<string>('All');
   const [selectedLandmarkId, setSelectedLandmarkId] = useState<string>(projectData.connectivity[0].id);
-  const [bearingDeg, setBearingDeg] = useState<number>(28);
+  const [bearingDeg, setBearingDeg] = useState<number>(projectData.panoramas360[0]?.compassOffset ?? 245);
+  const [copiedAddr, setCopiedAddr] = useState(false);
 
   const panoContainerRef = useRef<HTMLDivElement | null>(null);
-  const pano = projectData.panoramas360[0];
+  const autoRotateRef = useRef(autoRotate);
+  autoRotateRef.current = autoRotate;
+  const zoomFnRef = useRef<((delta: number) => void) | null>(null);
+  const resetFnRef = useRef<(() => void) | null>(null);
+
+  const pano = projectData.panoramas360[panoIdx] ?? projectData.panoramas360[0];
 
   const categories = ['All', 'Transit', 'Education', 'Healthcare', 'Lifestyle'];
   const filteredLandmarks = useMemo(
@@ -35,9 +74,9 @@ export const ViewsConnectivityModal: React.FC<ViewsConnectivityModalProps> = ({ 
   const selectedLandmark =
     projectData.connectivity.find((l) => l.id === selectedLandmarkId) ?? filteredLandmarks[0];
 
-  // Interactive Three.js Cylindrical / Spherical Panorama Viewer
+  // Interactive Three.js Full-Sphere (2:1 Equirectangular) / Cylindrical Panorama Viewer
   useEffect(() => {
-    if (activeTab !== 'panorama') return;
+    if (activeTab !== 'drone360') return;
     const container = panoContainerRef.current;
     if (!container) return;
 
@@ -45,7 +84,7 @@ export const ViewsConnectivityModal: React.FC<ViewsConnectivityModalProps> = ({ 
     const h = container.clientHeight || 480;
 
     const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(62, w / h, 0.1, 100);
+    const camera = new THREE.PerspectiveCamera(68, w / h, 0.1, 100);
     camera.position.set(0, 0, 0.01);
 
     const renderer = new THREE.WebGLRenderer({ antialias: true });
@@ -58,20 +97,39 @@ export const ViewsConnectivityModal: React.FC<ViewsConnectivityModalProps> = ({ 
     texture.colorSpace = THREE.SRGBColorSpace;
     texture.wrapS = THREE.RepeatWrapping;
 
-    // Wide curved panorama cylinder (gives distortion-free horizon wrap even on wide aerial shots)
-    const geo = new THREE.CylinderGeometry(16, 16, 14, 64, 1, true);
+    const geo = pano.isEquirectangular
+      ? new THREE.SphereGeometry(24, 64, 40)
+      : new THREE.CylinderGeometry(16, 16, 14, 64, 1, true);
     geo.scale(-1, 1, 1);
+
     const mat = new THREE.MeshBasicMaterial({ map: texture });
     const mesh = new THREE.Mesh(geo, mat);
     scene.add(mesh);
 
-    let lon = 15;
-    let lat = 0;
+    let lon = pano.compassOffset;
+    let lat = pano.isEquirectangular ? -8 : 0;
     let isDragging = false;
     let startX = 0;
     let startY = 0;
     let startLon = 0;
     let startLat = 0;
+
+    setBearingDeg(((Math.round(lon) % 360) + 360) % 360);
+
+    zoomFnRef.current = (deltaFov: number) => {
+      camera.fov = Math.max(32, Math.min(84, camera.fov + deltaFov));
+      camera.updateProjectionMatrix();
+    };
+
+    resetFnRef.current = () => {
+      lon = pano.compassOffset;
+      lat = pano.isEquirectangular ? -8 : 0;
+      camera.fov = 68;
+      camera.updateProjectionMatrix();
+      setBearingDeg(((Math.round(lon) % 360) + 360) % 360);
+    };
+
+    const maxPitch = pano.isEquirectangular ? 75 : 14;
 
     const onDown = (e: PointerEvent) => {
       isDragging = true;
@@ -84,8 +142,8 @@ export const ViewsConnectivityModal: React.FC<ViewsConnectivityModalProps> = ({ 
 
     const onMove = (e: PointerEvent) => {
       if (!isDragging) return;
-      lon = startLon + (startX - e.clientX) * 0.18;
-      lat = Math.max(-14, Math.min(14, startLat + (e.clientY - startY) * 0.1));
+      lon = startLon + (startX - e.clientX) * 0.16;
+      lat = Math.max(-maxPitch, Math.min(maxPitch, startLat + (e.clientY - startY) * 0.14));
       setBearingDeg(((Math.round(lon) % 360) + 360) % 360);
     };
 
@@ -96,7 +154,7 @@ export const ViewsConnectivityModal: React.FC<ViewsConnectivityModalProps> = ({ 
 
     const onWheel = (e: WheelEvent) => {
       e.preventDefault();
-      camera.fov = Math.max(36, Math.min(76, camera.fov + e.deltaY * 0.04));
+      camera.fov = Math.max(32, Math.min(84, camera.fov + e.deltaY * 0.04));
       camera.updateProjectionMatrix();
     };
 
@@ -119,10 +177,15 @@ export const ViewsConnectivityModal: React.FC<ViewsConnectivityModalProps> = ({ 
     window.addEventListener('resize', onResize);
 
     let animId = 0;
+    let frameCount = 0;
     const animate = () => {
       animId = requestAnimationFrame(animate);
-      if (!isDragging) {
-        lon += 0.035;
+      if (!isDragging && autoRotateRef.current) {
+        lon += 0.04;
+        frameCount++;
+        if (frameCount % 12 === 0) {
+          setBearingDeg(((Math.round(lon) % 360) + 360) % 360);
+        }
       }
       const phi = THREE.MathUtils.degToRad(90 - lat);
       const theta = THREE.MathUtils.degToRad(lon);
@@ -150,7 +213,22 @@ export const ViewsConnectivityModal: React.FC<ViewsConnectivityModalProps> = ({ 
         container.removeChild(renderer.domElement);
       }
     };
-  }, [activeTab, pano.src]);
+  }, [activeTab, pano.src, pano.isEquirectangular, pano.compassOffset]);
+
+  const handleCopyAddress = async () => {
+    try {
+      await navigator.clipboard.writeText(`Salasar Ekaanta, ${projectData.project.location}`);
+      setCopiedAddr(true);
+      window.setTimeout(() => setCopiedAddr(false), 2000);
+    } catch {
+      // ignore clipboard restriction
+    }
+  };
+
+  const activeLiveTourUrl =
+    liveTourMode === 'exterior'
+      ? projectData.project.virtualTours.exteriorPixeldo
+      : projectData.project.virtualTours.interiorKuula;
 
   return (
     <div className="overlay-backdrop" onClick={onClose}>
@@ -158,120 +236,335 @@ export const ViewsConnectivityModal: React.FC<ViewsConnectivityModalProps> = ({ 
         id="views-connectivity-modal"
         className="modal-shell glass-panel"
         onClick={(e) => e.stopPropagation()}
-        aria-label="360 Views and Neighborhood Connectivity"
+        aria-label="360 Views, Walkthrough Film, and Connectivity"
       >
         <header className="modal-header">
-          <div>
-            <span className="eyebrow">Drstih — The Open View &amp; Kanakia Micro-Market</span>
-            <h2 className="modal-title">360° Views &amp; Connectivity</h2>
-          </div>
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              width: '100%',
+              gap: 12,
+              flexWrap: 'wrap',
+            }}
+          >
+            <div>
+              <span className="eyebrow">Drstih — 360° Aerial Drone, Live Virtual Tours &amp; Film</span>
+              <h2 className="modal-title">360° Views, Film &amp; Location</h2>
+            </div>
 
-          <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
-            <div className="lighting-toggle glass-pill">
-              <button
-                id="tab-360-panorama"
-                type="button"
-                className={`lighting-toggle__opt ${activeTab === 'panorama' ? 'active' : ''}`}
-                onClick={() => setActiveTab('panorama')}
-              >
-                <Eye size={13} />
-                <span>360° Horizon</span>
-              </button>
-              <button
-                id="tab-connectivity-map"
-                type="button"
-                className={`lighting-toggle__opt ${activeTab === 'connectivity' ? 'active' : ''}`}
-                onClick={() => setActiveTab('connectivity')}
-              >
-                <MapPin size={13} />
-                <span>Neighborhood Map</span>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginLeft: 'auto', flexWrap: 'wrap' }}>
+              <div className="lighting-toggle glass-pill" role="tablist">
+                <button
+                  id="tab-360-panorama"
+                  type="button"
+                  className={`lighting-toggle__opt ${activeTab === 'drone360' ? 'active' : ''}`}
+                  onClick={() => setActiveTab('drone360')}
+                >
+                  <Eye size={13} />
+                  <span>Drone 360°</span>
+                </button>
+                <button
+                  id="tab-live-tours"
+                  type="button"
+                  className={`lighting-toggle__opt ${activeTab === 'livetours' ? 'active' : ''}`}
+                  onClick={() => setActiveTab('livetours')}
+                >
+                  <Globe size={13} />
+                  <span>Live Virtual Tours</span>
+                </button>
+                <button
+                  id="tab-walkthrough"
+                  type="button"
+                  className={`lighting-toggle__opt ${activeTab === 'walkthrough' ? 'active' : ''}`}
+                  onClick={() => setActiveTab('walkthrough')}
+                >
+                  <PlayCircle size={13} />
+                  <span>Film</span>
+                </button>
+                <button
+                  id="tab-connectivity-map"
+                  type="button"
+                  className={`lighting-toggle__opt ${activeTab === 'connectivity' ? 'active' : ''}`}
+                  onClick={() => setActiveTab('connectivity')}
+                >
+                  <MapPin size={13} />
+                  <span>Location</span>
+                </button>
+              </div>
+
+              <button type="button" className="close-btn" onClick={onClose} aria-label="Close views and connectivity">
+                <X size={18} />
               </button>
             </div>
-            <button type="button" className="close-btn" onClick={onClose} aria-label="Close views and connectivity">
-              <X size={18} />
-            </button>
           </div>
         </header>
 
-        <div className="modal-body thin-scrollbar" style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-          {activeTab === 'panorama' ? (
-            <div
-              style={{
-                position: 'relative',
-                flex: 1,
-                minHeight: 400,
-                borderRadius: 20,
-                overflow: 'hidden',
-                border: '1px solid var(--border-subtle)',
-                background: '#05070a',
-              }}
-            >
-              <div ref={panoContainerRef} style={{ width: '100%', height: '100%', minHeight: 400 }} />
-
+        <div className="modal-body thin-scrollbar" style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+          {activeTab === 'drone360' && (
+            <>
+              {/* Time-of-Day / Elevation Selector */}
               <div
-                className="glass-panel"
-                style={{
-                  position: 'absolute',
-                  top: 16,
-                  left: 16,
-                  padding: '10px 14px',
-                  borderRadius: 14,
-                  pointerEvents: 'none',
-                }}
+                className="no-scrollbar"
+                style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, overflowX: 'auto', flexShrink: 0 }}
               >
-                <div className="eyebrow" style={{ fontSize: 9.5 }}>{pano.elevation}</div>
-                <div style={{ fontSize: 15, fontWeight: 600, marginTop: 2 }}>{pano.title}</div>
+                <div style={{ display: 'flex', gap: 8 }}>
+                  {projectData.panoramas360.map((p, idx) => (
+                    <button
+                      key={p.id}
+                      id={`pano-select-${p.id}`}
+                      type="button"
+                      className={`chip ${panoIdx === idx ? 'active' : ''}`}
+                      onClick={() => setPanoIdx(idx)}
+                    >
+                      {p.shortLabel}
+                    </button>
+                  ))}
+                </div>
+
+                <button
+                  type="button"
+                  className="cta-secondary"
+                  style={{ padding: '7px 12px', fontSize: 11.5 }}
+                  onClick={() => setActiveTab('livetours')}
+                >
+                  <Globe size={13} style={{ color: 'var(--accent-gold)' }} />
+                  <span>Open Pixeldo / Kuula Tours</span>
+                </button>
               </div>
 
               <div
-                className="glass-pill"
                 style={{
-                  position: 'absolute',
-                  top: 16,
-                  right: 16,
-                  padding: '8px 13px',
-                  borderRadius: 999,
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: 6,
-                  fontSize: 11.5,
-                  pointerEvents: 'none',
+                  position: 'relative',
+                  flex: 1,
+                  minHeight: 380,
+                  borderRadius: 20,
+                  overflow: 'hidden',
+                  border: '1px solid var(--border-subtle)',
+                  background: '#05070a',
                 }}
               >
-                <Compass size={14} style={{ color: 'var(--accent-gold)' }} />
-                <span>Bearing {bearingDeg}° · Drag to orbit · Scroll to zoom</span>
-              </div>
+                <div ref={panoContainerRef} style={{ width: '100%', height: '100%', minHeight: 380 }} />
 
+                <div
+                  className="glass-panel"
+                  style={{
+                    position: 'absolute',
+                    top: 14,
+                    left: 14,
+                    padding: '9px 14px',
+                    borderRadius: 14,
+                    pointerEvents: 'none',
+                  }}
+                >
+                  <div className="eyebrow" style={{ fontSize: 9.5 }}>{pano.elevation}</div>
+                  <div style={{ fontSize: 14.5, fontWeight: 600, marginTop: 2 }}>{pano.title}</div>
+                </div>
+
+                <div
+                  className="glass-pill"
+                  style={{
+                    position: 'absolute',
+                    top: 14,
+                    right: 14,
+                    padding: '7px 12px',
+                    borderRadius: 999,
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: 6,
+                    fontSize: 11.5,
+                    pointerEvents: 'none',
+                  }}
+                >
+                  <Compass size={14} style={{ color: 'var(--accent-gold)' }} />
+                  <span>
+                    {bearingDeg}° {getCardinalDirection(bearingDeg)} · Drag to look 360°
+                  </span>
+                </div>
+
+                {/* Bottom Controls + Caption */}
+                <div
+                  className="glass-panel"
+                  style={{
+                    position: 'absolute',
+                    bottom: 14,
+                    left: 14,
+                    right: 14,
+                    padding: '10px 14px',
+                    borderRadius: 14,
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    alignItems: 'center',
+                    gap: 12,
+                    flexWrap: 'wrap',
+                  }}
+                >
+                  <p style={{ fontSize: 12, color: 'var(--text-secondary)', maxWidth: 680 }}>
+                    {pano.note}
+                  </p>
+
+                  <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                    <button
+                      type="button"
+                      className="cta-secondary"
+                      style={{ padding: '6px 10px', fontSize: 11.5 }}
+                      onClick={() => setAutoRotate((a) => !a)}
+                    >
+                      {autoRotate ? <Pause size={13} /> : <Play size={13} />}
+                      <span>{autoRotate ? 'Pause' : 'Orbit'}</span>
+                    </button>
+                    <button
+                      type="button"
+                      aria-label="Zoom in 360"
+                      className="cta-secondary"
+                      style={{ padding: 6 }}
+                      onClick={() => zoomFnRef.current?.(-8)}
+                    >
+                      <ZoomIn size={14} />
+                    </button>
+                    <button
+                      type="button"
+                      aria-label="Zoom out 360"
+                      className="cta-secondary"
+                      style={{ padding: 6 }}
+                      onClick={() => zoomFnRef.current?.(8)}
+                    >
+                      <ZoomOut size={14} />
+                    </button>
+                    <button
+                      type="button"
+                      aria-label="Reset 360 camera"
+                      className="cta-secondary"
+                      style={{ padding: 6 }}
+                      onClick={() => resetFnRef.current?.()}
+                    >
+                      <RotateCcw size={14} />
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </>
+          )}
+
+          {activeTab === 'livetours' && (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 12, flex: 1, minHeight: 0 }}>
               <div
-                className="glass-panel"
                 style={{
-                  position: 'absolute',
-                  bottom: 16,
-                  left: 16,
-                  right: 16,
-                  padding: '12px 16px',
-                  borderRadius: 14,
                   display: 'flex',
-                  justifyContent: 'space-between',
                   alignItems: 'center',
+                  justifyContent: 'space-between',
+                  gap: 10,
+                  flexWrap: 'wrap',
+                }}
+              >
+                <div style={{ display: 'flex', gap: 8 }}>
+                  <button
+                    id="live-tour-exterior"
+                    type="button"
+                    className={`chip ${liveTourMode === 'exterior' ? 'active' : ''}`}
+                    onClick={() => setLiveTourMode('exterior')}
+                  >
+                    Exterior &amp; Aerial 360° (Pixeldo)
+                  </button>
+                  <button
+                    id="live-tour-interior"
+                    type="button"
+                    className={`chip ${liveTourMode === 'interior' ? 'active' : ''}`}
+                    onClick={() => setLiveTourMode('interior')}
+                  >
+                    Interior 360° Tour (Kuula)
+                  </button>
+                </div>
+
+                <a
+                  href={activeLiveTourUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="cta-primary"
+                  style={{ padding: '8px 14px', fontSize: 12 }}
+                >
+                  <span>Open Full Window</span>
+                  <ExternalLink size={13} />
+                </a>
+              </div>
+
+              <div
+                style={{
+                  flex: 1,
+                  minHeight: 420,
+                  borderRadius: 18,
+                  overflow: 'hidden',
+                  border: '1px solid var(--border-subtle)',
+                  background: '#050608',
+                }}
+              >
+                <iframe
+                  title={
+                    liveTourMode === 'exterior'
+                      ? 'Salasar Ekaanta Aerial Virtual Tour (Pixeldo)'
+                      : 'Salasar Ekaanta Interactive Interior 360 Tour (Kuula)'
+                  }
+                  src={activeLiveTourUrl}
+                  allow="xr-spatial-tracking; gyroscope; accelerometer; fullscreen"
+                  allowFullScreen
+                  style={{ width: '100%', height: '100%', minHeight: 420, border: 'none' }}
+                />
+              </div>
+            </div>
+          )}
+
+          {activeTab === 'walkthrough' && (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 14, flex: 1, minHeight: 0 }}>
+              <div
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
                   gap: 12,
                   flexWrap: 'wrap',
                 }}
               >
-                <p style={{ fontSize: 12, color: 'var(--text-secondary)', maxWidth: 680 }}>
-                  {pano.note}
-                </p>
-                <button
-                  type="button"
-                  className="cta-primary"
+                <div>
+                  <div className="eyebrow" style={{ fontSize: 10 }}>Experience Ekaanta in Motion</div>
+                  <h3 className="font-display" style={{ fontSize: 24, marginTop: 2 }}>
+                    {projectData.project.walkthroughVideo.title}
+                  </h3>
+                </div>
+                <a
+                  href={projectData.project.walkthroughVideo.watchUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="cta-secondary"
                   style={{ padding: '8px 14px', fontSize: 12 }}
-                  onClick={() => setActiveTab('connectivity')}
                 >
-                  Open Connectivity Map
-                </button>
+                  <span>Watch on YouTube</span>
+                  <ExternalLink size={13} />
+                </a>
+              </div>
+
+              <div
+                style={{
+                  flex: 1,
+                  minHeight: 400,
+                  borderRadius: 18,
+                  overflow: 'hidden',
+                  border: '1px solid var(--border-subtle)',
+                  background: '#000',
+                }}
+              >
+                <iframe
+                  title={projectData.project.walkthroughVideo.title}
+                  src={projectData.project.walkthroughVideo.embedUrl}
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                  allowFullScreen
+                  style={{ width: '100%', height: '100%', minHeight: 400, border: 'none' }}
+                />
               </div>
             </div>
-          ) : (
+          )}
+
+          {activeTab === 'connectivity' && (
             <div className="split-right-schedule" style={{ flex: 1, minHeight: 0 }}>
               {/* Left Styled Architectural Map */}
               <div
@@ -284,32 +577,32 @@ export const ViewsConnectivityModal: React.FC<ViewsConnectivityModalProps> = ({ 
                   minHeight: 390,
                 }}
               >
-                {/* Geographic Stylised Corridors SVG */}
                 <svg
                   viewBox="0 0 100 100"
                   preserveAspectRatio="none"
                   style={{ position: 'absolute', inset: 0, width: '100%', height: '100%' }}
                 >
-                  {/* Vasai Creek Silhouette Top */}
-                  <path
-                    d="M0 14 Q28 19 52 12 T100 16 L100 0 L0 0 Z"
-                    fill="rgba(76, 134, 178, 0.22)"
-                  />
-                  {/* Concentric Distance Rings */}
+                  <path d="M0 14 Q28 19 52 12 T100 16 L100 0 L0 0 Z" fill="rgba(76, 134, 178, 0.22)" />
                   <circle cx="48" cy="52" r="14" fill="none" stroke="rgba(213,174,130,0.14)" strokeDasharray="1 1.5" strokeWidth="0.3" />
                   <circle cx="48" cy="52" r="28" fill="none" stroke="rgba(213,174,130,0.11)" strokeDasharray="1 1.5" strokeWidth="0.3" />
                   <circle cx="48" cy="52" r="42" fill="none" stroke="rgba(255,255,255,0.08)" strokeDasharray="1 1.5" strokeWidth="0.25" />
-
-                  {/* Western Express Highway */}
                   <path d="M84 0 L74 100" stroke="rgba(213,174,130,0.34)" strokeWidth="0.9" fill="none" />
-                  {/* Metro Line 9 */}
                   <path d="M60 0 L68 100" stroke="rgba(125,180,224,0.35)" strokeWidth="0.6" strokeDasharray="1.5 1" fill="none" />
-                  {/* Kanakia Road & Mira-Bhayandar Road */}
                   <path d="M18 46 Q46 52 79 52" stroke="rgba(255,255,255,0.18)" strokeWidth="0.7" fill="none" />
                   <path d="M22 25 L24 95" stroke="rgba(255,255,255,0.16)" strokeWidth="0.7" fill="none" />
+                  {selectedLandmark && (
+                    <line
+                      x1="48"
+                      y1="52"
+                      x2={selectedLandmark.x}
+                      y2={selectedLandmark.y}
+                      stroke="rgba(213,174,130,0.7)"
+                      strokeWidth="0.65"
+                      strokeDasharray="1.2 1"
+                    />
+                  )}
                 </svg>
 
-                {/* Corridor Labels */}
                 <span style={{ position: 'absolute', top: '4%', left: '6%', fontSize: 10, letterSpacing: '0.18em', textTransform: 'uppercase', color: '#7faed4' }}>
                   Vasai Creek &amp; Sanctuary Greens
                 </span>
@@ -320,7 +613,7 @@ export const ViewsConnectivityModal: React.FC<ViewsConnectivityModalProps> = ({ 
                   Western Rail Corridor
                 </span>
 
-                {/* Central Project Pin — Salasar Ekaanta */}
+                {/* Central Project Pin */}
                 <div
                   style={{
                     position: 'absolute',
@@ -333,7 +626,6 @@ export const ViewsConnectivityModal: React.FC<ViewsConnectivityModalProps> = ({ 
                 >
                   <div
                     style={{
-                      position: 'relative',
                       width: 24,
                       height: 24,
                       margin: '0 auto',
@@ -396,8 +688,30 @@ export const ViewsConnectivityModal: React.FC<ViewsConnectivityModalProps> = ({ 
                 })}
               </div>
 
-              {/* Right Landmark Directory */}
+              {/* Right Directory & Google Maps Pin */}
               <div style={{ display: 'flex', flexDirection: 'column', gap: 12, minHeight: 0 }}>
+                <div style={{ display: 'flex', gap: 8 }}>
+                  <a
+                    href={projectData.project.googleMapsUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="cta-primary"
+                    style={{ flex: 1, padding: '9px 12px', fontSize: 12 }}
+                  >
+                    <MapPin size={14} />
+                    <span>Open in Google Maps</span>
+                  </a>
+                  <button
+                    type="button"
+                    className="cta-secondary"
+                    style={{ padding: '9px 12px', fontSize: 12 }}
+                    onClick={() => void handleCopyAddress()}
+                  >
+                    {copiedAddr ? <Check size={14} style={{ color: 'var(--accent-gold)' }} /> : <Copy size={14} />}
+                    <span>{copiedAddr ? 'Copied' : 'Copy Address'}</span>
+                  </button>
+                </div>
+
                 <div className="no-scrollbar" style={{ display: 'flex', gap: 6, overflowX: 'auto', flexShrink: 0 }}>
                   {categories.map((cat) => (
                     <button
@@ -415,17 +729,15 @@ export const ViewsConnectivityModal: React.FC<ViewsConnectivityModalProps> = ({ 
                 {selectedLandmark && (
                   <div
                     style={{
-                      padding: 14,
+                      padding: 12,
                       borderRadius: 14,
                       background: 'rgba(213, 174, 130, 0.1)',
                       border: '1px solid var(--border-gold)',
                     }}
                   >
                     <div className="eyebrow" style={{ fontSize: 10 }}>{selectedLandmark.category}</div>
-                    <div style={{ fontSize: 16, fontWeight: 600, marginTop: 3 }}>
-                      {selectedLandmark.landmark}
-                    </div>
-                    <div style={{ fontSize: 12, color: 'var(--text-secondary)', marginTop: 4 }}>
+                    <div style={{ fontSize: 15, fontWeight: 600, marginTop: 2 }}>{selectedLandmark.landmark}</div>
+                    <div style={{ fontSize: 12, color: 'var(--text-secondary)', marginTop: 3 }}>
                       Travel Time: <strong style={{ color: 'var(--accent-gold)' }}>{selectedLandmark.driveTime}</strong> · Distance: {selectedLandmark.distance}
                     </div>
                   </div>
@@ -455,7 +767,7 @@ export const ViewsConnectivityModal: React.FC<ViewsConnectivityModalProps> = ({ 
                           alignItems: 'center',
                           justifyContent: 'space-between',
                           gap: 10,
-                          padding: '11px 14px',
+                          padding: '10px 14px',
                           textAlign: 'left',
                           borderBottom: '1px solid rgba(255,255,255,0.06)',
                           background: isSelected ? 'rgba(213, 174, 130, 0.14)' : 'transparent',

@@ -10,6 +10,7 @@ import {
   ArrowUpRight,
   Layers,
   Sparkles,
+  Box,
 } from 'lucide-react';
 import { projectData, type FloorMetadata } from './data/projectData';
 import { ambientAudio } from './utils/ambientAudio';
@@ -21,7 +22,11 @@ import { OverviewDrawer } from './components/OverviewDrawer';
 import { ExteriorGalleryModal } from './components/ExteriorGalleryModal';
 import { TopFloorModal } from './components/TopFloorModal';
 import { InteriorsModal } from './components/InteriorsModal';
-import { FloorPlansModal } from './components/FloorPlansModal';
+import {
+  FloorPlansModal,
+  type PlanModalMode,
+  type UnitRenderStyle,
+} from './components/FloorPlansModal';
 import { ViewsConnectivityModal } from './components/ViewsConnectivityModal';
 import { BrochureEnquiryModal } from './components/BrochureEnquiryModal';
 
@@ -42,7 +47,15 @@ export function App() {
     config: '2bhk',
     room: 'All',
   });
-  const [floorPlanInit, setFloorPlanInit] = useState<'2bhk' | '3bhk'>('2bhk');
+  const [floorPlanInit, setFloorPlanInit] = useState<{
+    config: '2bhk' | '3bhk';
+    mode: PlanModalMode;
+    unitStyle: UnitRenderStyle;
+  }>({
+    config: '2bhk',
+    mode: 'unit',
+    unitStyle: 'plan2d',
+  });
   const [enquiryFloorNote, setEnquiryFloorNote] = useState('');
 
   React.useEffect(() => {
@@ -177,9 +190,15 @@ export function App() {
 
       {/* Top-Right HUD: MahaRERA Badge + QR + Fullscreen Toggle */}
       <div className="hud-top-right">
-        <div className="rera-badge glass-pill" title={projectData.project.reraDisclaimer}>
+        <a
+          href={projectData.project.reraPortalUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="rera-badge glass-pill"
+          title={projectData.project.reraDisclaimer}
+        >
           <div className="rera-badge__info">
-            <span className="rera-badge__label">MahaRERA Info</span>
+            <span className="rera-badge__label">{projectData.project.launchTimeline}</span>
             <span className="rera-badge__number">{projectData.project.reraNumber}</span>
           </div>
           <div className="rera-badge__qr" aria-label="MahaRERA QR Placeholder">
@@ -187,7 +206,7 @@ export function App() {
               <path d="M3 3h7v7H3V3zm2 2v3h3V5H5zm9-2h7v7h-7V3zm2 2v3h3V5h-3zM3 14h7v7H3v-7zm2 2v3h3v-3H5zm10-2h2v2h-2v-2zm3 0h3v2h-3v-2zm-3 3h2v4h-2v-4zm3 2h3v2h-3v-2zm-1-2h2v2h-2v-2z" />
             </svg>
           </div>
-        </div>
+        </a>
 
         <button
           id="toggle-fullscreen-btn"
@@ -209,7 +228,7 @@ export function App() {
           </div>
           <div className="stage-caption__title">Ekānte sukham āsyate</div>
           <p className="stage-caption__desc">
-            Drag to orbit · Scroll to zoom · Hover or click any floor level to inspect residences &amp; sanctuaries.
+            Drag to orbit · Scroll to zoom · Click any floor to explore unit plans, 3D isometric cutaways &amp; master plates.
           </p>
         </div>
       </div>
@@ -269,7 +288,7 @@ export function App() {
                   className="cta-secondary"
                   style={{ padding: '9px 10px', fontSize: 12 }}
                   onClick={() => {
-                    setFloorPlanInit('2bhk');
+                    setFloorPlanInit({ config: '2bhk', mode: 'unit', unitStyle: 'plan2d' });
                     setActiveTab('floorplans');
                   }}
                 >
@@ -281,12 +300,36 @@ export function App() {
                   className="cta-secondary"
                   style={{ padding: '9px 10px', fontSize: 12 }}
                   onClick={() => {
-                    setFloorPlanInit('3bhk');
+                    setFloorPlanInit({ config: '3bhk', mode: 'unit', unitStyle: 'plan2d' });
                     setActiveTab('floorplans');
                   }}
                 >
                   <Layers size={13} />
                   <span>3 BHK Plan</span>
+                </button>
+                <button
+                  type="button"
+                  className="cta-secondary"
+                  style={{ padding: '9px 10px', fontSize: 12 }}
+                  onClick={() => {
+                    setFloorPlanInit({ config: '3bhk', mode: 'unit', unitStyle: 'isometric' });
+                    setActiveTab('floorplans');
+                  }}
+                >
+                  <Box size={13} />
+                  <span>3D Isometric</span>
+                </button>
+                <button
+                  type="button"
+                  className="cta-secondary"
+                  style={{ padding: '9px 10px', fontSize: 12 }}
+                  onClick={() => {
+                    setFloorPlanInit({ config: '2bhk', mode: 'master', unitStyle: 'plan2d' });
+                    setActiveTab('floorplans');
+                  }}
+                >
+                  <Layers size={13} />
+                  <span>Floor Plate</span>
                 </button>
               </>
             ) : (
@@ -359,14 +402,16 @@ export function App() {
           initialRoomFilter={interiorInit.room}
           onClose={closeOverlay}
           onOpenFloorPlan={(cfg) => {
-            setFloorPlanInit(cfg);
+            setFloorPlanInit({ config: cfg, mode: 'unit', unitStyle: 'plan2d' });
             setActiveTab('floorplans');
           }}
         />
       )}
       {activeTab === 'floorplans' && (
         <FloorPlansModal
-          initialConfig={floorPlanInit}
+          initialConfig={floorPlanInit.config}
+          initialMode={floorPlanInit.mode}
+          initialUnitStyle={floorPlanInit.unitStyle}
           onClose={closeOverlay}
           onInspectRoomRender={(cfg, roomCat) => {
             setInteriorInit({ config: cfg, room: roomCat });
