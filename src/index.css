@@ -649,7 +649,7 @@ a {
   position: fixed;
   left: clamp(24px, 19vw, 390px);
   transform: translateY(-50%);
-  z-index: 36;
+  z-index: 46;
   display: flex;
   flex-direction: column;
   align-items: flex-start;

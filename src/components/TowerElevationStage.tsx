@@ -79,7 +79,7 @@ export const TowerElevationStage: React.FC<TowerElevationStageProps> = ({
     if (!calloutZone) return 44;
     const cy = getPolygonCenterY(calloutZone.points);
     const pct = (cy / BUILDING_IMAGE_SIZE.height) * 100;
-    return Math.min(Math.max(pct, 16), 74);
+    return Math.min(Math.max(pct, 16), 60);
   }, [calloutZone]);
 
   return (
