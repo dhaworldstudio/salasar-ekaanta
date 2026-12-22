@@ -1,0 +1,380 @@
+{
+  "project": {
+    "name": "Salasar Ekaanta",
+    "sanskritMotto": "Ekānte sukham āsyate",
+    "developer": "Salasar Group & Maxus Realty",
+    "developerLegacy": "40 Years of Partnership · Since 1982",
+    "sellingPartner": "NAAUV (A division of Maxpress Services Pvt. Ltd.)",
+    "location": "Opp. Traffic Garden, Kanakia, Mira Road (East) — 401107",
+    "taglineOpening": "Ekānte sukham āsyate — A Quiet Luxury",
+    "taglineReveal": "Opp. Traffic Garden, Kanakia · Mira Road (East)",
+    "taglineSubtitle": "30+ amenities that keep up with your pace and one address that reminds you to unwind",
+    "launchTimeline": "Launch in Early 2028",
+    "reraNumber": "MahaRERA Registration Coming Soon",
+    "reraPortalUrl": "https://maharera.maharashtra.gov.in/",
+    "reraDisclaimer": "Project details subject to MahaRERA registration. All architectural visuals are artistic impressions.",
+    "visualizationCredit": "Dhaworld Studio — Architecture Visualization Studio",
+    "enquiryPhones": ["+91 98333 91714", "+91 97020 88477"],
+    "website": "https://www.salasarbuilders.com/",
+    "googleMapsUrl": "https://maps.app.goo.gl/zTVg8ALQE6x4STf58",
+    "configurations": ["2 BHK", "3 BHK"],
+    "totalFloors": "35 Storeys · 4 Residences per Floor",
+    "totalFloorCount": 35,
+    "possessionDate": "Launch in Early 2028",
+    "walkthroughVideo": {
+      "title": "EKAANTA — Official Architectural Walkthrough Film",
+      "youtubeId": "GviN5tbSobA",
+      "embedUrl": "https://www.youtube.com/embed/GviN5tbSobA?rel=0&modestbranding=1",
+      "watchUrl": "https://youtu.be/GviN5tbSobA"
+    },
+    "virtualTours": {
+      "exteriorPixeldo": "https://view.pixeldo.com/SalasarEkaanta/",
+      "interiorKuula": "https://kuula.co/share/collection/7MzT3?logo=1&info=0&logosize=100&fs=1&vr=1&initload=0&theme=000000ff&thumbs=1"
+    }
+  },
+  "branding": {
+    "projectLogoPng": "./assets/01_Logo_and_Branding/EKAANTA logo.png",
+    "projectLogoAltJpg": "./assets/01_Logo_and_Branding/Ekaanta Logo New.jpg",
+    "developerLogoPng": "./assets/01_Logo_and_Branding/logo.png",
+    "developerLogoJpg": "./assets/01_Logo_and_Branding/logo.jpg"
+  },
+  "brochure": {
+    "title": "Salasar Ekaanta — Official E-Brochure",
+    "file": "./assets/06_Videos_and_Brochure/EKAANTA brochure FF.pdf"
+  },
+  "sanctuaries": [
+    {
+      "id": "aqua",
+      "name": "Aqua",
+      "subtitle": "The Water Sanctuary",
+      "description": "An immersive realm of water, leisure and playful indulgence.",
+      "items": ["Swimming Pool", "Kids Aqua Bay"]
+    },
+    {
+      "id": "prana",
+      "name": "Prana",
+      "subtitle": "The Wellness Atelier",
+      "description": "A restorative sanctuary devoted to vitality, balance and mindful living.",
+      "items": ["Fitness Centre / Gym", "Yoga Room", "Spa / Sauna", "Meditation Deck", "Nature Stone & Pebble Walk"]
+    },
+    {
+      "id": "kreeda",
+      "name": "Kreeda",
+      "subtitle": "The Active Court",
+      "description": "A vibrant arena where movement, sport and spirited recreation converge.",
+      "items": ["Multiplay Court (Basketball, Cricket, Badminton, Pickleball, Football, Tennis)", "Gaming Arcade", "Pool Table & Lounge Area"]
+    },
+    {
+      "id": "vana",
+      "name": "Vana",
+      "subtitle": "The Garden Pavilion",
+      "description": "A contemplative landscape rooted in nature, serenity and the wisdom of Ayurveda.",
+      "items": ["Garden Pavilion", "Leisure Meadows", "The Herb Grove (Medicinal Plants)", "Boutique Lawns (Butterfly Garden)", "Skyline Stargazing Deck"]
+    },
+    {
+      "id": "sama",
+      "name": "Sama",
+      "subtitle": "The Gathering Salon",
+      "description": "A refined setting for connection, celebration and the art of togetherness.",
+      "items": ["Multipurpose Hall", "Game Room", "Amphi Seating / Lawn", "Social Gathering Lawn"]
+    },
+    {
+      "id": "ullasa",
+      "name": "Ullasa",
+      "subtitle": "The Children's Grove",
+      "description": "A playful sanctuary where childhood unfolds through discovery, imagination and joy.",
+      "items": ["Dedicated Toddlers Space 'Shishu'", "Kids Play Zone (Podium Level)", "Kids Aqua Bay"]
+    },
+    {
+      "id": "ananda",
+      "name": "Ananda",
+      "subtitle": "The Recreation Studio",
+      "description": "A celebration of joyful living through culture, creativity, music and shared experiences.",
+      "items": ["Mini Theatre Room", "Karaoke Room", "Music & Dance Studio", "Reading Lounge", "Skylit Atrium Spiral Staircase", "Rasa Gourmet Barbeque & Grill Station"]
+    },
+    {
+      "id": "gagana",
+      "name": "Gagana",
+      "subtitle": "The Sky Lounge",
+      "description": "A skyward retreat designed for perspective, repose and moments of quiet awe.",
+      "items": ["Sky Terrace", "Horizon Deck", "Fort View Deck", "Fireside Sunken Pit Lounge"]
+    },
+    {
+      "id": "antara",
+      "name": "Antara",
+      "subtitle": "The Solitude Retreat",
+      "description": "A private sanctuary for introspection, stillness and the rediscovery of self.",
+      "items": ["Cocoon Pods", "Curved Seating Nooks", "Private Alcove"]
+    },
+    {
+      "id": "sutra",
+      "name": "Sutra",
+      "subtitle": "The Signature Finish",
+      "description": "A considered expression of refined details, enduring quality and effortless personalisation.",
+      "items": ["Travertine & Marble Flooring", "Warm Timber & Fluted Millwork", "Brushed Bronze Bathware & Modular Kitchens"]
+    },
+    {
+      "id": "drstih",
+      "name": "Drstih",
+      "subtitle": "The Open View",
+      "description": "A distinctive perspective that opens the home to expansive views, light and lasting horizons.",
+      "items": ["Vasai Creek & Hill Horizons", "Traffic Garden Greens", "Curved Wraparound Balcony Decks"]
+    }
+  ],
+  "floorPlans": [
+    {
+      "id": "2bhk",
+      "label": "2 BHK Residence",
+      "carpetAreaSqFt": "500 sqft+++",
+      "decksSummary": "3 Decks (Living, Master & Bedroom 02)",
+      "additionalSpaces": "3 Bathrooms + Separate Foyer & Wide Passages",
+      "tagline": "A home designed around the art of comfortable living, where every space has a purpose and every detail adds to the experience.",
+      "image": "./assets/04_Floor_Plans/2 BHK PLAN-Dim.jpg.jpeg",
+      "isometricImage": "./assets/04_Floor_Plans/2 BHK ISOMETRIC.jpg",
+      "rooms": [
+        { "name": "Foyer Entry", "dimensions": "5'0\" × 5'3\"", "zone": "Circulation" },
+        { "name": "Living Room", "dimensions": "10'0\" × 18'4\"", "zone": "Living", "renderCategory": "Living" },
+        { "name": "Dining Alcove", "dimensions": "4'6\" × 11'4\"", "zone": "Living", "renderCategory": "Living" },
+        { "name": "Modular Kitchen", "dimensions": "8'0\" × 12'0\"", "zone": "Kitchen", "renderCategory": "Kitchen" },
+        { "name": "Master Bedroom", "dimensions": "10'0\" × 13'10\"", "zone": "Bedroom", "renderCategory": "Master Bedroom" },
+        { "name": "Master Bath", "dimensions": "5'0\" × 7'6\"", "zone": "Bath", "renderCategory": "Bath" },
+        { "name": "Bedroom 02", "dimensions": "10'0\" × 12'0\"", "zone": "Bedroom", "renderCategory": "Bedroom 02" },
+        { "name": "Bedroom 02 Bath", "dimensions": "4'5\" × 7'6\"", "zone": "Bath", "renderCategory": "Bath" },
+        { "name": "Bedroom 02 Dressing Foyer", "dimensions": "4'6\" × 5'0\"", "zone": "Circulation" },
+        { "name": "Common Bath", "dimensions": "4'0\" × 7'6\"", "zone": "Bath", "renderCategory": "Bath" },
+        { "name": "Master Passage", "dimensions": "5'5\" × 3'3\"", "zone": "Circulation" },
+        { "name": "Main Passage", "dimensions": "3'3\" Wide", "zone": "Circulation" },
+        { "name": "Curved Decks (W.S.)", "dimensions": "Living, Kitchen, Master & Bed 02", "zone": "Deck" }
+      ]
+    },
+    {
+      "id": "3bhk",
+      "label": "3 BHK Residence",
+      "carpetAreaSqFt": "825 sqft+++",
+      "decksSummary": "5 Perimeter Decks (W.S.) across Living, Dining & Suites",
+      "additionalSpaces": "Walk-in Wardrobe (WIW) + Servant Room & Bath",
+      "tagline": "A generous canvas for a life well lived, designed to bring space, comfort and togetherness into perfect balance.",
+      "image": "./assets/04_Floor_Plans/3 BHK PLAN-Dim.jpg.jpeg",
+      "isometricImage": "./assets/04_Floor_Plans/3 BHK ISOMETRIC.jpg",
+      "rooms": [
+        { "name": "Foyer Entry", "dimensions": "5'10\" × 6'0\"", "zone": "Circulation" },
+        { "name": "Living Room", "dimensions": "18'0\" × 14'6\"", "zone": "Living" },
+        { "name": "Dining Area", "dimensions": "9'6\" × 11'6\"", "zone": "Living" },
+        { "name": "Contemporary Kitchen", "dimensions": "8'0\" × 11'0\"", "zone": "Kitchen", "renderCategory": "Kitchen" },
+        { "name": "Master Bedroom", "dimensions": "11'0\" × 14'0\"", "zone": "Bedroom", "renderCategory": "Master Bedroom" },
+        { "name": "Walk-In Wardrobe (WIW)", "dimensions": "5'6\" × 8'0\"", "zone": "Bedroom", "renderCategory": "Master Bedroom" },
+        { "name": "Master Bath", "dimensions": "5'0\" × 8'0\"", "zone": "Bath", "renderCategory": "Master Bedroom" },
+        { "name": "Bedroom 02", "dimensions": "10'0\" × 13'0\"", "zone": "Bedroom", "renderCategory": "Bedroom 02" },
+        { "name": "Bedroom 02 Bath", "dimensions": "5'0\" × 7'6\"", "zone": "Bath" },
+        { "name": "Bedroom 03", "dimensions": "10'0\" × 12'0\"", "zone": "Bedroom", "renderCategory": "Bedroom 03" },
+        { "name": "Bedroom 03 Bath", "dimensions": "4'11\" × 8'0\"", "zone": "Bath" },
+        { "name": "Powder Room", "dimensions": "5'0\" × 5'0\"", "zone": "Bath", "renderCategory": "Powder Room" },
+        { "name": "Servant Room", "dimensions": "5'10\" × 8'0\"", "zone": "Utility" },
+        { "name": "Servant Toilet", "dimensions": "5'10\" × 3'6\"", "zone": "Utility" },
+        { "name": "Main Passage", "dimensions": "12'6\" × 3'5\"", "zone": "Circulation" },
+        { "name": "Perimeter Decks (W.S.)", "dimensions": "Living, Dining & All 3 Bedrooms", "zone": "Deck" }
+      ]
+    }
+  ],
+  "masterPlans": [
+    {
+      "id": "typical",
+      "label": "Typical Floor Plate",
+      "subtitle": "4 Residences per Floor · 18.00m D.P. Road Frontage",
+      "description": "Balanced Y-wing geometry hosting two North-facing 2 BHK residences (Units 01 & 02) and two corner 3 BHK residences (Units 03 & 04) around a central 2.45m wide lift lobby with 3 passenger lifts and 1 service lift.",
+      "image": "./assets/04_Floor_Plans/Ekanta Typical FloorPlan.jpg.jpeg",
+      "legend": [
+        { "code": "01", "label": "Unit 01 · 2 BHK Residence (500+ sq.ft.)" },
+        { "code": "02", "label": "Unit 02 · 2 BHK Residence (500+ sq.ft.)" },
+        { "code": "03", "label": "Unit 03 · 3 BHK Residence (825+ sq.ft.)" },
+        { "code": "04", "label": "Unit 04 · 3 BHK Residence (825+ sq.ft.)" },
+        { "code": "C1", "label": "2.45m Wide Central Lift Lobby" },
+        { "code": "C2", "label": "3 Passenger Lifts (2.45m × 2.90m) + 1 Service Lift (1.90m × 1.90m)" },
+        { "code": "C3", "label": "Twin Fire Staircases, Electrical & Fire Ducts (E.D / F.D)" }
+      ]
+    },
+    {
+      "id": "ground",
+      "label": "Ground Floor & Retail",
+      "subtitle": "Grand Arrival Portico & Boulevard Retail Promenade",
+      "description": "Thoughtfully separated pedestrian retail frontage, dual Entry/Exit vehicular loops, automated car lifts, two-wheeler ramp, and double-height arrival entrance lobby.",
+      "image": "./assets/04_Floor_Plans/Ekanta Ground Floor Plan.jpg.jpeg",
+      "legend": [
+        { "code": "01", "label": "Shop Front Plantation" },
+        { "code": "02", "label": "Shop Front Walkway & Retail Promenade (6 Shops)" },
+        { "code": "03", "label": "Perimeter Drive Way" },
+        { "code": "04", "label": "Grand Entrance Lobby & Arrival Drop-Off" },
+        { "code": "05", "label": "Plantation Pockets" },
+        { "code": "06", "label": "Arrival Sculpture & Landscape Corners" },
+        { "code": "P1", "label": "Twin Car Lifts & 2-Wheeler Ramp Access" }
+      ]
+    },
+    {
+      "id": "podium",
+      "label": "Podium Amenity Deck",
+      "subtitle": "Aqua, Prana, Kreeda, Sama & Ullasa Zones",
+      "description": "Elevated open-air podium level uniting the Leisure Pool, Multiplay Court, Amphitheatre, Multi-Purpose Hall, Fitness Centre, Meditation Deck, and Toddler Play Zone.",
+      "image": "./assets/04_Floor_Plans/Ekanta Podium Plan-01.jpeg",
+      "legend": [
+        { "code": "01", "label": "Skyline Deck" },
+        { "code": "02", "label": "Leisure Meadows" },
+        { "code": "03", "label": "Leisure Pool" },
+        { "code": "04", "label": "Pool Deck" },
+        { "code": "05", "label": "Kids Aqua Bay" },
+        { "code": "06", "label": "Toddler Play Zone" },
+        { "code": "07", "label": "Lawn" },
+        { "code": "08", "label": "Multiplay Court" },
+        { "code": "09", "label": "Amphi Seating" },
+        { "code": "10", "label": "Recreational Lounge" },
+        { "code": "11", "label": "Nature's Stone Walk" },
+        { "code": "12", "label": "Meditation Deck" },
+        { "code": "13", "label": "Nature Shower" },
+        { "code": "14", "label": "Fitness Centre" },
+        { "code": "15", "label": "Society Office" },
+        { "code": "16", "label": "Driver's Room" },
+        { "code": "17", "label": "Entry Foyer" },
+        { "code": "18", "label": "Multi Purpose Hall" },
+        { "code": "19", "label": "Refuge Area" }
+      ]
+    },
+    {
+      "id": "terrace",
+      "label": "Terrace Sky Club",
+      "subtitle": "Gagana, Vana & Antara Rooftop Horizons",
+      "description": "Signature rooftop landscape linked by a skylit atrium spiral staircase, featuring the Fireside Lounge, Horizon Deck, Fort View Deck, Gourmet Grill Terrace, Cocoon Pods, and Herb Grove.",
+      "image": "./assets/04_Floor_Plans/Ekanta Terrace Plan.jpg.jpeg",
+      "legend": [
+        { "code": "01", "label": "Sky Terrace" },
+        { "code": "02", "label": "Skylit Atrium Spiral Staircase" },
+        { "code": "03", "label": "Feature Elements" },
+        { "code": "04", "label": "Horizon Deck" },
+        { "code": "05", "label": "Fireside Lounge" },
+        { "code": "06", "label": "Social Gathering Lawn" },
+        { "code": "07", "label": "Fort View Deck" },
+        { "code": "08", "label": "Gourmet Grill Terrace" },
+        { "code": "09", "label": "Private Alcove" },
+        { "code": "10", "label": "Cocoon Pods" },
+        { "code": "11", "label": "Boutique Lawn" },
+        { "code": "12", "label": "The Herb Grove" },
+        { "code": "13", "label": "Garden Pavilion" }
+      ]
+    }
+  ],
+  "exteriorAndTerraceGallery": [
+    { "title": "Salasar Ekaanta — Signature Elevation", "category": "Architecture", "sanctuary": "Drstih", "src": "./assets/02_Exterior/EKAANTA_TOWER_HERO.jpg" },
+    { "title": "Retail Plaza & Arrival Portico", "category": "Retail", "sanctuary": "Podium", "src": "./assets/02_Exterior/EKAANTA_RETAIL_04.jpg" },
+    { "title": "Curved Wraparound Balcony Detail", "category": "Architecture", "sanctuary": "Sutra", "src": "./assets/02_Exterior/Balcony CLoseup.jpg" },
+    { "title": "Swimming Pool & Sun Deck", "category": "Outdoor Amenities", "sanctuary": "Aqua", "src": "./assets/02_Exterior/EKANTA_01_POOL01.jpg" },
+    { "title": "Multiplay Sports Court (Updated)", "category": "Sports", "sanctuary": "Kreeda", "src": "./assets/02_Exterior/EXT_MULTISPORTS_01.jpg" },
+    { "title": "Podium Yoga & Meditation Deck (Updated)", "category": "Wellness", "sanctuary": "Prana", "src": "./assets/02_Exterior/EXT_YOGA_DECK_01.jpg" },
+    { "title": "Toddlers Play Grove 'Shishu' (Updated)", "category": "Family", "sanctuary": "Ullasa", "src": "./assets/02_Exterior/EXT_TODDLER_01.jpg" },
+    { "title": "Outdoor Yoga Pavilion", "category": "Wellness", "sanctuary": "Prana", "src": "./assets/02_Exterior/EKANTA_03_YOGA.jpg" },
+    { "title": "Podium Recreation & Lounge", "category": "Outdoor Amenities", "sanctuary": "Vana", "src": "./assets/02_Exterior/EKANTA_05_RECREATION AREA.jpg" },
+    { "title": "Podium Fitness Center", "category": "Wellness", "sanctuary": "Prana", "src": "./assets/02_Exterior/FITNESS CENTER.jpg" },
+    { "title": "Multi-Purpose Banquet Hall", "category": "Social", "sanctuary": "Sama", "src": "./assets/02_Exterior/Multi Purpose Hall_02.jpeg" },
+    { "title": "Gagana Sky Lounge — Al Fresco Deck", "category": "Terrace", "sanctuary": "Gagana", "src": "./assets/02_Exterior/TERRACE_AMENITIES_01.jpg" },
+    { "title": "Fireside Sunken Pit Lounge", "category": "Terrace", "sanctuary": "Gagana", "src": "./assets/02_Exterior/TERRACE_AMENITIES_02.jpg" },
+    { "title": "Sky Terrace & Herb Pavilion", "category": "Terrace", "sanctuary": "Vana", "src": "./assets/02_Exterior/TERRACE_AMENITIES_03.jpg" },
+    { "title": "Horizon Stargazing Deck", "category": "Terrace", "sanctuary": "Gagana", "src": "./assets/02_Exterior/TERRACE_AMENITIES_04.jpg" }
+  ],
+  "topFloorIndoorAmenities": [
+    { "title": "Fitness Center", "sanctuary": "Prana — The Wellness Atelier", "src": "./assets/08_Indoor_Amenities_Top_Floor/FTINESS CENTER.jpg" },
+    { "title": "Spa & Sauna Retreat", "sanctuary": "Prana — The Wellness Atelier", "src": "./assets/08_Indoor_Amenities_Top_Floor/Spa01A.jpg" },
+    { "title": "Yoga & Pilates Studio", "sanctuary": "Prana — The Wellness Atelier", "src": "./assets/08_Indoor_Amenities_Top_Floor/YOGA & PILATE.jpeg" },
+    { "title": "Private Mini Theatre", "sanctuary": "Ananda — The Recreation Studio", "src": "./assets/08_Indoor_Amenities_Top_Floor/MINI THEATRE_01.jpg" },
+    { "title": "Karaoke Lounge", "sanctuary": "Ananda — The Recreation Studio", "src": "./assets/08_Indoor_Amenities_Top_Floor/KARAOKE ROOM_01.jpg" },
+    { "title": "Music & Dance Studio", "sanctuary": "Ananda — The Recreation Studio", "src": "./assets/08_Indoor_Amenities_Top_Floor/Music & Dance Room_02.jpg" },
+    { "title": "Gaming Arcade", "sanctuary": "Kreeda — The Active Court", "src": "./assets/08_Indoor_Amenities_Top_Floor/GAMING ARCADE_02.jpg" },
+    { "title": "Indoor Games Salon", "sanctuary": "Sama — The Gathering Salon", "src": "./assets/08_Indoor_Amenities_Top_Floor/INDOOR GAMES_01.jpg" },
+    { "title": "Reading Lounge & Cocoon Nooks", "sanctuary": "Antara — The Solitude Retreat", "src": "./assets/08_Indoor_Amenities_Top_Floor/READING LOUNGE_01.jpg" },
+    { "title": "Toddlers Indoor Studio", "sanctuary": "Ullasa — The Children's Grove", "src": "./assets/08_Indoor_Amenities_Top_Floor/TODDLERS AREA_02.jpg" }
+  ],
+  "interiors": {
+    "2bhk": [
+      { "title": "2 BHK Living & Dining Room", "roomType": "Living", "src": "./assets/03_Interior/2BHK/Ekaanta_2BHK_Living RM.jpg" },
+      { "title": "2 BHK Modular Kitchen", "roomType": "Kitchen", "src": "./assets/03_Interior/2BHK/Ekaanta_2BHK_Kitchen.jpg" },
+      { "title": "2 BHK Master Bedroom — View I", "roomType": "Master Bedroom", "src": "./assets/03_Interior/2BHK/Ekaanta_2BHK_Bedroom_01_01.jpg" },
+      { "title": "2 BHK Master Bedroom — View II", "roomType": "Master Bedroom", "src": "./assets/03_Interior/2BHK/Ekaanta_2BHK_Bedroom_01_02.jpg" },
+      { "title": "2 BHK Bedroom 02 — View I", "roomType": "Bedroom 02", "src": "./assets/03_Interior/2BHK/Ekaanta_2BHK_Bedroom_02_01.jpg" },
+      { "title": "2 BHK Bedroom 02 — View II", "roomType": "Bedroom 02", "src": "./assets/03_Interior/2BHK/Ekaanta_2BHK_Bedroom_02_02.jpg" },
+      { "title": "2 BHK Designer Bath — Suite", "roomType": "Bath", "src": "./assets/03_Interior/2BHK/Ekaanta_2BHK_Toilet 01.jpg" },
+      { "title": "2 BHK Common Bath", "roomType": "Bath", "src": "./assets/03_Interior/2BHK/Ekaanta_2BHK_Comman Toilet.jpg" }
+    ],
+    "3bhk": [
+      { "title": "3 BHK Master Bedroom — Suite I", "roomType": "Master Bedroom", "src": "./assets/03_Interior/3BHK/Ekaanta_3BHK_Master Bedroom_01.jpg" },
+      { "title": "3 BHK Master Bedroom — Suite II", "roomType": "Master Bedroom", "src": "./assets/03_Interior/3BHK/Ekaanta_3BHK_Master Bedroom_02.jpg" },
+      { "title": "3 BHK Master Bedroom — Suite III", "roomType": "Master Bedroom", "src": "./assets/03_Interior/3BHK/Ekaanta_3BHK_Master Bedroom_03.jpg" },
+      { "title": "3 BHK Bedroom 02 — View I", "roomType": "Bedroom 02", "src": "./assets/03_Interior/3BHK/Ekaanta_3BHK_Bedroom_02_01.jpeg" },
+      { "title": "3 BHK Bedroom 02 — View II", "roomType": "Bedroom 02", "src": "./assets/03_Interior/3BHK/Ekaanta_3BHK_Bedroom_02_02.jpg" },
+      { "title": "3 BHK Bedroom 03 — View I", "roomType": "Bedroom 03", "src": "./assets/03_Interior/3BHK/Ekaanta_3BHK_Bedroom_03_01.jpg" },
+      { "title": "3 BHK Bedroom 03 — View II", "roomType": "Bedroom 03", "src": "./assets/03_Interior/3BHK/Ekaanta_3BHK_Bedroom_03_02.jpg" },
+      { "title": "3 BHK Contemporary Kitchen", "roomType": "Kitchen", "src": "./assets/03_Interior/3BHK/Ekaanta_3BHK_Kitchen.jpg" },
+      { "title": "3 BHK Signature Powder Room", "roomType": "Powder Room", "src": "./assets/03_Interior/3BHK/Ekaanta_3BHK_Powder RM.jpg" }
+    ]
+  },
+  "panoramas360": [
+    {
+      "id": "drone-sunset",
+      "title": "Golden Sunset — High-Rise Skyline 360°",
+      "shortLabel": "Sunset",
+      "elevation": "~122m Skyline Elevation · 6:16 PM",
+      "compassOffset": 245,
+      "isEquirectangular": true,
+      "src": "./assets/05_360_Photos/ekaanta-360-sunset.jpg",
+      "note": "Actual on-site 360° equirectangular drone shoot over Opp. Traffic Garden, Kanakia showing golden sunset vistas toward Vasai Creek."
+    },
+    {
+      "id": "drone-twilight",
+      "title": "Twilight & Illuminated Traffic Garden 360°",
+      "shortLabel": "Twilight",
+      "elevation": "~64m Mid-High Elevation · 7:29 PM",
+      "compassOffset": 225,
+      "isEquirectangular": true,
+      "src": "./assets/05_360_Photos/ekaanta-360-twilight.jpg",
+      "note": "Blue-hour 360° drone sphere capturing Kanakia Traffic Garden lights and evening skyline across Mira Road (East)."
+    },
+    {
+      "id": "drone-afternoon",
+      "title": "Afternoon Podium & Neighborhood 360°",
+      "shortLabel": "Afternoon",
+      "elevation": "~22m Lower Horizon · 3:58 PM",
+      "compassOffset": 180,
+      "isEquirectangular": true,
+      "src": "./assets/05_360_Photos/ekaanta-360-afternoon.jpg",
+      "note": "Lower-tier daylight 360° drone perspective facing 18.00m D.P. Road and surrounding Kanakia avenues."
+    },
+    {
+      "id": "drone-morning",
+      "title": "Morning Sunlight & Site Surroundings 360°",
+      "shortLabel": "Morning",
+      "elevation": "Daylight Aerial Shoot · 11:02 AM",
+      "compassOffset": 200,
+      "isEquirectangular": true,
+      "src": "./assets/05_360_Photos/ekaanta-360-morning.jpg",
+      "note": "Clear morning 360° drone panorama directly above the Salasar Ekaanta plot facing Traffic Garden & Mira Road skyline."
+    },
+    {
+      "id": "drstih-aerial",
+      "title": "Drstih — Vasai Creek & National Park Hills",
+      "shortLabel": "Drstih Vista",
+      "elevation": "Brochure Page 16 · Open Horizon",
+      "compassOffset": 245,
+      "isEquirectangular": false,
+      "src": "./assets/05_360_Photos/site-360.jpg",
+      "note": "Sweeping panoramic view across Mira Road (East), mangroves, Vasai Creek, and Yeoor Hills."
+    }
+  ],
+  "connectivity": [
+    { "id": "traffic-garden", "landmark": "Kanakia Traffic Garden", "category": "Lifestyle", "driveTime": "1 min walk", "distance": "Opposite Site", "x": 32, "y": 46 },
+    { "id": "cinemax-star", "landmark": "Cinemax & Star Bazaar Kanakia", "category": "Lifestyle", "driveTime": "2 mins", "distance": "0.4 km", "x": 63, "y": 57 },
+    { "id": "pandurangwadi-metro", "landmark": "Pandurangwadi Metro (Line 9)", "category": "Transit", "driveTime": "4 mins", "distance": "0.7 km", "x": 65, "y": 40 },
+    { "id": "rbk-school", "landmark": "Kanakia RBK International School", "category": "Education", "driveTime": "5 mins", "distance": "1.5 km", "x": 34, "y": 29 },
+    { "id": "seven-square", "landmark": "Seven Square Academy", "category": "Education", "driveTime": "5 mins", "distance": "1.4 km", "x": 21, "y": 58 },
+    { "id": "weh", "landmark": "Western Express Highway (NH-48)", "category": "Transit", "driveTime": "5 mins", "distance": "2.1 km", "x": 81, "y": 49 },
+    { "id": "wockhardt", "landmark": "Wockhardt Multispeciality Hospital", "category": "Healthcare", "driveTime": "6 mins", "distance": "1.9 km", "x": 43, "y": 76 },
+    { "id": "bhaktivedanta", "landmark": "Bhaktivedanta Hospital & Research", "category": "Healthcare", "driveTime": "7 mins", "distance": "2.4 km", "x": 68, "y": 72 },
+    { "id": "mira-station", "landmark": "Mira Road Railway Station (Western)", "category": "Transit", "driveTime": "7 mins", "distance": "2.6 km", "x": 20, "y": 75 },
+    { "id": "maxus-mall", "landmark": "Maxus Mall & Multiplex", "category": "Lifestyle", "driveTime": "8 mins", "distance": "2.9 km", "x": 18, "y": 33 },
+    { "id": "csmia-airport", "landmark": "CSMIA International Airport", "category": "Transit", "driveTime": "38 mins", "distance": "26 km", "x": 83, "y": 86 }
+  ]
+}
