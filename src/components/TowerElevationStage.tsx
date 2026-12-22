@@ -93,43 +93,50 @@ export const TowerElevationStage: React.FC<TowerElevationStageProps> = ({
         aria-label="Salasar Ekaanta full-tower exterior architectural still with interactive floor, podium, retail, ground, top-club, and terrace highlights"
       >
         <defs>
-          <linearGradient id="goldenMoodGrad" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stopColor="rgba(255, 176, 84, 0.24)" />
-            <stop offset="55%" stopColor="rgba(218, 138, 66, 0.14)" />
-            <stop offset="100%" stopColor="rgba(42, 24, 18, 0.26)" />
-          </linearGradient>
           <filter id="floorHighlightGlow" x="-8%" y="-25%" width="116%" height="150%">
             <feDropShadow dx="0" dy="0" stdDeviation="6" floodColor="#fff4d8" floodOpacity="0.45" />
           </filter>
+          <linearGradient id="topSkyScrim" x1="0" y1="0" x2="0" y2="1">
+            <stop
+              offset="0%"
+              stopColor={lighting === 'golden' ? 'rgba(14, 12, 20, 0.42)' : 'rgba(255, 255, 255, 0.26)'}
+            />
+            <stop
+              offset="100%"
+              stopColor={lighting === 'golden' ? 'rgba(14, 12, 20, 0)' : 'rgba(255, 255, 255, 0)'}
+            />
+          </linearGradient>
         </defs>
 
-        {/* Master 16:9 Still Photograph of Full Tower (Exact locked coordinate space) */}
+        {/* Master 16:9 Still Photographs (Morning daylight & Nano Banana Sunset) — exact pixel-locked 2560x1440 frames */}
         <image
+          id="elevation-image-morning"
           href="./assets/02_Exterior/EKAANTA_LONGSHOT_LANDSCAPE.jpg"
           x={0}
           y={0}
           width={BUILDING_IMAGE_SIZE.width}
           height={BUILDING_IMAGE_SIZE.height}
           preserveAspectRatio="none"
+          style={{
+            opacity: lighting === 'daylight' ? 1 : 0,
+            transition: 'opacity 0.55s ease',
+          }}
+        />
+        <image
+          id="elevation-image-sunset"
+          href="./assets/02_Exterior/EKAANTA_LONGSHOT_LANDSCAPE_SUNSET.jpg"
+          x={0}
+          y={0}
+          width={BUILDING_IMAGE_SIZE.width}
+          height={BUILDING_IMAGE_SIZE.height}
+          preserveAspectRatio="none"
+          style={{
+            opacity: lighting === 'golden' ? 1 : 0,
+            transition: 'opacity 0.55s ease',
+          }}
         />
 
-        {/* Optional Subtle Golden-Hour Atmospheric Overlay */}
-        {lighting === 'golden' && (
-          <rect
-            x={0}
-            y={0}
-            width={BUILDING_IMAGE_SIZE.width}
-            height={BUILDING_IMAGE_SIZE.height}
-            fill="url(#goldenMoodGrad)"
-            style={{ pointerEvents: 'none', mixBlendMode: 'soft-light' }}
-          />
-        )}
-
         {/* Top subtle sky scrim so centered masthead reads effortlessly */}
-        <linearGradient id="topSkyScrim" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="rgba(255, 255, 255, 0.26)" />
-          <stop offset="100%" stopColor="rgba(255, 255, 255, 0)" />
-        </linearGradient>
         <rect
           x={0}
           y={0}

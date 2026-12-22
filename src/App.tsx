@@ -252,7 +252,7 @@ export function App() {
       <div className="hud-top-center">
         <button
           type="button"
-          className="hud-masthead-btn"
+          className={`hud-masthead-btn ${lighting === 'golden' ? 'is-sunset' : ''}`}
           onClick={handleResetHome}
           title="Salasar Ekaanta — Return to Home View"
         >
@@ -403,6 +403,7 @@ export function App() {
         <ViewsConnectivityModal
           key={viewsTabInit.key}
           initialTab={viewsTabInit.tab}
+          initialSkyMode={lighting === 'golden' ? 'sunset' : 'morning'}
           onClose={closeOverlay}
         />
       )}

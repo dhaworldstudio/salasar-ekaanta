@@ -507,6 +507,23 @@ a {
   color: #242934;
 }
 
+.hud-masthead-btn.is-sunset {
+  color: #fdf8ee;
+  text-shadow: 0 2px 18px rgba(10, 6, 16, 0.78);
+}
+
+.hud-masthead-btn.is-sunset .hud-masthead__dev {
+  color: #e2c07d;
+}
+
+.hud-masthead-btn.is-sunset .hud-masthead__title {
+  color: #fdf8ee;
+}
+
+.hud-masthead-btn.is-sunset .hud-masthead__sub {
+  color: rgba(247, 236, 214, 0.9);
+}
+
 /* Top-Left Mood / Zone Controls */
 .hud-top-left {
   position: fixed;
