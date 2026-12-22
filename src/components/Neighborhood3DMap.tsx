@@ -59,8 +59,8 @@ const CAMERA_PRESETS: Record<
 > = {
   aerial: {
     label: 'Aerial Panorama',
-    pos: [14, 24, 29],
-    target: [0, 2.2, -3],
+    pos: [18, 28, 35],
+    target: [0, 3.0, -3],
   },
   'front-park': {
     label: 'Traffic Garden Front',
@@ -121,7 +121,7 @@ function buildRibbonGeometry(
 
     if (i < sampled.length - 1) {
       const base = i * 2;
-      indices.push(base, base + 1, base + 2, base + 1, base + 3, base + 2);
+      indices.push(base, base + 2, base + 1, base + 1, base + 2, base + 3);
     }
   }
 
@@ -444,22 +444,40 @@ export const Neighborhood3DMap: React.FC<Neighborhood3DMapProps> = ({
     rimLight.position.set(-34, 18, -28);
     scene.add(rimLight);
 
-    // 360 Drone Panorama Horizon Sky Dome
-    const textureLoader = new THREE.TextureLoader();
-    const morningTex = textureLoader.load('./assets/05_360_Photos/ekaanta-360-morning.jpg');
-    morningTex.colorSpace = THREE.SRGBColorSpace;
-    const sunsetTex = textureLoader.load('./assets/05_360_Photos/ekaanta-360-sunset.jpg');
-    sunsetTex.colorSpace = THREE.SRGBColorSpace;
-
-    const skyMat = new THREE.MeshBasicMaterial({
-      map: skyModeRef.current === 'sunset' ? sunsetTex : morningTex,
+    // Procedural Morning / Sunset Coastal Sky Gradient Dome (smooth mist horizon into Vasai Creek & Yeoor Hills)
+    const skyUniforms = {
+      topColor: { value: new THREE.Color(skyModeRef.current === 'sunset' ? 0x141021 : 0x5c94c8) },
+      midColor: { value: new THREE.Color(skyModeRef.current === 'sunset' ? 0x5a2f4b : 0x9fc6e6) },
+      horizonColor: { value: new THREE.Color(skyModeRef.current === 'sunset' ? 0xea934c : 0xdbe9f4) },
+    };
+    const skyGeo = new THREE.SphereGeometry(220, 48, 24);
+    const skyMat = new THREE.ShaderMaterial({
+      uniforms: skyUniforms,
       side: THREE.BackSide,
-      transparent: true,
-      opacity: 0.92,
+      depthWrite: false,
       fog: false,
+      vertexShader: `
+        varying vec3 vWorldPosition;
+        void main() {
+          vec4 worldPosition = modelMatrix * vec4(position, 1.0);
+          vWorldPosition = worldPosition.xyz;
+          gl_Position = projectionMatrix * viewMatrix * worldPosition;
+        }
+      `,
+      fragmentShader: `
+        uniform vec3 topColor;
+        uniform vec3 midColor;
+        uniform vec3 horizonColor;
+        varying vec3 vWorldPosition;
+        void main() {
+          float h = clamp(normalize(vWorldPosition).y, 0.0, 1.0);
+          vec3 col = mix(horizonColor, midColor, smoothstep(0.0, 0.28, h));
+          col = mix(col, topColor, smoothstep(0.24, 0.88, h));
+          gl_FragColor = vec4(col, 1.0);
+        }
+      `,
     });
-    const skyDome = new THREE.Mesh(new THREE.SphereGeometry(210, 48, 24), skyMat);
-    skyDome.position.set(0, -14, 0);
+    const skyDome = new THREE.Mesh(skyGeo, skyMat);
     scene.add(skyDome);
 
     // Ground Basin + Subtle Urban Coordinate Grid
@@ -468,7 +486,7 @@ export const Neighborhood3DMap: React.FC<Neighborhood3DMapProps> = ({
       roughness: 0.92,
       metalness: 0.04,
     });
-    const groundMesh = new THREE.Mesh(new THREE.PlaneGeometry(240, 240), groundMat);
+    const groundMesh = new THREE.Mesh(new THREE.PlaneGeometry(420, 420), groundMat);
     groundMesh.rotation.x = -Math.PI / 2;
     groundMesh.receiveShadow = true;
     scene.add(groundMesh);
@@ -479,7 +497,7 @@ export const Neighborhood3DMap: React.FC<Neighborhood3DMapProps> = ({
     (gridHelper.material as THREE.Material).opacity = 0.16;
     scene.add(gridHelper);
 
-    // North Waterfront: Vasai Creek Shimmering Water Plane (-Z < -32)
+    // North Waterfront: Vasai Creek Shimmering Water Plane (-Z < -32 clear to horizon)
     const waterMat = new THREE.MeshStandardMaterial({
       color: skyModeRef.current === 'sunset' ? 0x1a2c3d : 0x4b87a8,
       roughness: 0.16,
@@ -487,9 +505,9 @@ export const Neighborhood3DMap: React.FC<Neighborhood3DMapProps> = ({
       emissive: new THREE.Color(skyModeRef.current === 'sunset' ? 0x2c1b29 : 0x0f2d42),
       emissiveIntensity: 0.35,
     });
-    const waterMesh = new THREE.Mesh(new THREE.PlaneGeometry(220, 75, 24, 10), waterMat);
+    const waterMesh = new THREE.Mesh(new THREE.PlaneGeometry(420, 180, 24, 10), waterMat);
     waterMesh.rotation.x = -Math.PI / 2;
-    waterMesh.position.set(-4, 0.04, -68);
+    waterMesh.position.set(-4, 0.04, -122);
     scene.add(waterMesh);
 
     // East Horizon: Yeoor Hills / Sanjay Gandhi National Park Sculpted Ridge (+X > 52)
@@ -650,25 +668,33 @@ export const Neighborhood3DMap: React.FC<Neighborhood3DMapProps> = ({
     const roadMat = new THREE.MeshStandardMaterial({
       color: skyModeRef.current === 'sunset' ? 0x262930 : 0x454a52,
       roughness: 0.78,
+      side: THREE.DoubleSide,
     });
     const dpRoadMat = new THREE.MeshStandardMaterial({
-      color: skyModeRef.current === 'sunset' ? 0x2a2f39 : 0x4f5661,
+      color: skyModeRef.current === 'sunset' ? 0x2a2f39 : 0x3b424c,
       roughness: 0.72,
+      side: THREE.DoubleSide,
     });
     const highwayMat = new THREE.MeshStandardMaterial({
-      color: skyModeRef.current === 'sunset' ? 0x1f242c : 0x383e47,
+      color: skyModeRef.current === 'sunset' ? 0x1f242c : 0x343a44,
       roughness: 0.72,
+      side: THREE.DoubleSide,
     });
     const metroViaductMat = new THREE.MeshStandardMaterial({
       color: skyModeRef.current === 'sunset' ? 0x625e57 : 0xbdb9af,
       roughness: 0.52,
       metalness: 0.15,
+      side: THREE.DoubleSide,
     });
-    const metroStripMat = new THREE.MeshBasicMaterial({ color: 0xef4444 });
+    const metroStripMat = new THREE.MeshBasicMaterial({
+      color: 0xef4444,
+      side: THREE.DoubleSide,
+    });
     const dividerMat = new THREE.MeshBasicMaterial({
       color: 0xe2c07d,
       transparent: true,
-      opacity: 0.68,
+      opacity: 0.85,
+      side: THREE.DoubleSide,
     });
 
     MAP_ROADS.forEach((road) => {
@@ -717,12 +743,16 @@ export const Neighborhood3DMap: React.FC<Neighborhood3DMapProps> = ({
 
       if (road.kind === 'rail') {
         const ballastGeo = buildRibbonGeometry(road.points, road.width, 0.06, 16);
-        const ballastMat = new THREE.MeshStandardMaterial({ color: 0x5c554c, roughness: 0.92 });
+        const ballastMat = new THREE.MeshStandardMaterial({
+          color: 0x5c554c,
+          roughness: 0.92,
+          side: THREE.DoubleSide,
+        });
         scene.add(new THREE.Mesh(ballastGeo, ballastMat));
 
         const railGlow = new THREE.Mesh(
-          buildRibbonGeometry(road.points, 0.18, 0.09, 16),
-          new THREE.MeshBasicMaterial({ color: 0x94a3b8 })
+          buildRibbonGeometry(road.points, 0.22, 0.09, 16),
+          new THREE.MeshBasicMaterial({ color: 0xcbd5e1, side: THREE.DoubleSide })
         );
         scene.add(railGlow);
         return;
@@ -920,16 +950,17 @@ export const Neighborhood3DMap: React.FC<Neighborhood3DMapProps> = ({
       };
     };
 
-    // Atmosphere updater (Morning vs Sunset 360 sky dome + directional tone + Ekaanta warm interior glow)
+    // Atmosphere updater (Morning vs Sunset horizon dome + directional tone + Ekaanta warm interior glow)
     updateAtmosphereRef.current = (mode: 'morning' | 'sunset') => {
       const sunset = mode === 'sunset';
       scene.background = new THREE.Color(sunset ? 0x16111c : 0xcde3f0);
       if (scene.fog instanceof THREE.FogExp2) {
-        scene.fog.color.set(sunset ? 0x1c1423 : 0xcde3f0);
-        scene.fog.density = sunset ? 0.0082 : 0.0068;
+        scene.fog.color.set(sunset ? 0x1e1526 : 0xcde3f0);
+        scene.fog.density = sunset ? 0.0072 : 0.0056;
       }
-      skyMat.map = sunset ? sunsetTex : morningTex;
-      skyMat.needsUpdate = true;
+      skyUniforms.topColor.value.set(sunset ? 0x141021 : 0x5c94c8);
+      skyUniforms.midColor.value.set(sunset ? 0x5a2f4b : 0x9fc6e6);
+      skyUniforms.horizonColor.value.set(sunset ? 0xea934c : 0xdbe9f4);
 
       hemiLight.color.set(sunset ? 0xfda477 : 0xeef6ff);
       hemiLight.groundColor.set(sunset ? 0x1b1523 : 0x3b443e);
@@ -1070,8 +1101,8 @@ export const Neighborhood3DMap: React.FC<Neighborhood3DMapProps> = ({
       window.removeEventListener('resize', handleResize);
       controls.removeEventListener('start', cancelAnim);
       controls.dispose();
-      morningTex.dispose();
-      sunsetTex.dispose();
+      skyGeo.dispose();
+      skyMat.dispose();
       renderer.dispose();
       if (renderer.domElement.parentNode === container) {
         container.removeChild(renderer.domElement);
