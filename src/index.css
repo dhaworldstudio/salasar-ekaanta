@@ -960,10 +960,10 @@ a {
   color: var(--accent-gold);
 }
 
-/* Bottom-Center Smoked Glass Dock (Rustomjee frame_012 sleek icon bar) */
+/* Bottom-Center Smoked Glass Dock (Matched to Reference Screenshot_2026-12-23_201102) */
 .bottom-dock-wrap {
   position: fixed;
-  bottom: 14px;
+  bottom: 8px;
   left: 50%;
   transform: translateX(-50%);
   z-index: 45;
@@ -973,66 +973,68 @@ a {
 .bottom-dock {
   display: flex;
   align-items: center;
-  gap: 2px;
-  padding: 4px 8px;
-  border-radius: 8px;
-  background: rgba(20, 22, 26, 0.6);
-  backdrop-filter: blur(16px) saturate(135%);
-  -webkit-backdrop-filter: blur(16px) saturate(135%);
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.42);
-  overflow-x: auto;
+  gap: 6px;
+  height: 56px;
+  padding: 0 14px;
+  border-radius: 4px;
+  background: rgba(34, 36, 38, 0.52);
+  backdrop-filter: blur(22px) saturate(115%);
+  -webkit-backdrop-filter: blur(22px) saturate(115%);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28);
+  overflow: visible;
 }
 
 .dock-item {
   position: relative;
-  display: flex;
-  flex-direction: column;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 2px;
-  min-width: 52px;
-  padding: 6px 8px;
-  border-radius: 6px;
-  color: rgba(255, 255, 255, 0.78);
-  transition: all 0.18s var(--ease-luxury);
+  width: 54px;
+  height: 44px;
+  border-radius: 4px;
+  color: rgba(255, 255, 255, 0.86);
+  transition: color 0.18s ease, background 0.18s ease, transform 0.18s ease;
   flex-shrink: 0;
 }
 
-.dock-item:hover {
+.dock-item:hover,
+.dock-item:focus-visible {
   color: #ffffff;
-  background: rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.12);
 }
 
 .dock-item.active {
   color: #ffffff;
-  background: rgba(255, 255, 255, 0.14);
-}
-
-.dock-item.active::after {
-  content: '';
-  position: absolute;
-  bottom: 2px;
-  left: 14px;
-  right: 14px;
-  height: 1.5px;
-  border-radius: 2px;
-  background: var(--accent-gold);
+  background: transparent;
 }
 
 .dock-item__label {
+  position: absolute;
+  bottom: calc(100% + 10px);
+  left: 50%;
+  transform: translate(-50%, 4px);
+  padding: 4px 9px;
+  border-radius: 4px;
+  background: rgba(26, 28, 30, 0.84);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: #ffffff;
   font-family: var(--font-geometric);
-  font-size: 8px;
+  font-size: 9.5px;
   font-weight: 500;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
   white-space: nowrap;
-  opacity: 0.72;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.16s ease, transform 0.16s ease;
 }
 
 .dock-item:hover .dock-item__label,
-.dock-item.active .dock-item__label {
+.dock-item:focus-visible .dock-item__label {
   opacity: 1;
+  transform: translate(-50%, 0);
 }
 
 /* ================================================================
@@ -1496,15 +1498,21 @@ a {
     display: none;
   }
   .bottom-dock-wrap {
-    bottom: 10px;
+    bottom: 8px;
     max-width: calc(100vw - 16px);
   }
+  .bottom-dock {
+    height: 48px;
+    padding: 0 8px;
+    gap: 2px;
+    overflow-x: auto;
+  }
   .dock-item {
-    min-width: 48px;
-    padding: 6px 6px;
+    width: 42px;
+    height: 38px;
   }
   .dock-item__label {
-    font-size: 7.5px;
+    display: none;
   }
   .paper-header,
   .modal-header {
