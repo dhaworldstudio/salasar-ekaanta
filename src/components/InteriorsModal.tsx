@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { X, ChevronLeft, ChevronRight, LayoutGrid, Eye, Image as ImageIcon, ExternalLink } from 'lucide-react';
 import { projectData } from '../data/projectData';
 
@@ -21,7 +21,6 @@ export const InteriorsModal: React.FC<InteriorsModalProps> = ({
   const [config, setConfig] = useState<'2bhk' | '3bhk'>(initialConfig);
   const [roomFilter, setRoomFilter] = useState<string>(initialRoomFilter);
   const [selectedIdx, setSelectedIdx] = useState(0);
-  const kuulaHostRef = useRef<HTMLDivElement | null>(null);
 
   const items = projectData.interiors[config];
   const roomTypes = useMemo(
@@ -60,49 +59,6 @@ export const InteriorsModal: React.FC<InteriorsModalProps> = ({
     return () => window.removeEventListener('keydown', onKey);
   }, [filtered.length, onClose, viewMode]);
 
-  // Mount official Kuula embed.js script cleanly inside container when Interior 360 tab is active
-  useEffect(() => {
-    if (viewMode !== 'tour360') return;
-    const host = kuulaHostRef.current;
-    if (!host) return;
-
-    host.innerHTML = '';
-    const script = document.createElement('script');
-    script.src = 'https://static.kuula.io/embed.js';
-    script.async = false;
-    script.setAttribute('data-kuula', kuulaUrl);
-    script.setAttribute('data-width', '100%');
-    script.setAttribute('data-height', '100%');
-
-    const ensureIframeMounted = () => {
-      if (!host.querySelector('iframe')) {
-        const fallback = document.createElement('iframe');
-        fallback.id = 'interior-kuula-360-iframe';
-        fallback.title = 'Salasar Ekaanta Interactive Interior 360° Virtual Tour (Kuula)';
-        fallback.src = kuulaUrl;
-        fallback.allow = 'xr-spatial-tracking; gyroscope; accelerometer; fullscreen';
-        fallback.allowFullscreen = true;
-        fallback.style.width = '100%';
-        fallback.style.height = '100%';
-        fallback.style.border = 'none';
-        host.appendChild(fallback);
-      }
-    };
-
-    script.onload = () => {
-      window.setTimeout(ensureIframeMounted, 150);
-    };
-    script.onerror = ensureIframeMounted;
-
-    host.appendChild(script);
-    const timer = window.setTimeout(ensureIframeMounted, 1800);
-
-    return () => {
-      window.clearTimeout(timer);
-      host.innerHTML = '';
-    };
-  }, [viewMode, kuulaUrl]);
-
   return (
     <div className="overlay-backdrop" onClick={onClose}>
       <section
@@ -115,7 +71,6 @@ export const InteriorsModal: React.FC<InteriorsModalProps> = ({
           {viewMode === 'tour360' ? (
             <div
               id="interior-kuula-360-embed"
-              ref={kuulaHostRef}
               style={{
                 position: 'absolute',
                 top: '76px',
@@ -124,10 +79,24 @@ export const InteriorsModal: React.FC<InteriorsModalProps> = ({
                 bottom: 0,
                 width: '100%',
                 height: 'calc(100% - 76px)',
-                minHeight: 'min(640px, calc(100% - 76px))',
                 background: '#050608',
               }}
-            />
+            >
+              <iframe
+                id="interior-kuula-360-iframe"
+                title="Salasar Ekaanta Interactive Interior 360° Virtual Tour (Kuula)"
+                src={kuulaUrl}
+                allow="xr-spatial-tracking; gyroscope; accelerometer; fullscreen"
+                allowFullScreen
+                style={{
+                  width: '100%',
+                  height: '100%',
+                  border: 'none',
+                  display: 'block',
+                  background: '#050608',
+                }}
+              />
+            </div>
           ) : (
             active && (
               <img
