@@ -289,15 +289,12 @@
   "exteriorAndTerraceGallery": [
     { "title": "Salasar Ekaanta — Aerial Panorama I (Daylight)", "category": "Aerial", "sanctuary": "Drstih", "src": "./assets/02_Exterior/EKANTA_Aerial01.jpg" },
     { "title": "Salasar Ekaanta — Aerial Panorama II (Skyline View)", "category": "Aerial", "sanctuary": "Drstih", "src": "./assets/02_Exterior/EKANTA_Aerial02.jpg" },
-    { "title": "Actual Site Sunset Aerial — Vasai Creek & Metro 9", "category": "Aerial", "sanctuary": "Drstih", "src": "./assets/05_360_Photos/DJI_Site_Sunset_Aerial.jpg" },
-    { "title": "Salasar Ekaanta — Signature Elevation", "category": "Architecture", "sanctuary": "Drstih", "src": "./assets/02_Exterior/EKAANTA_TOWER_HERO.jpg" },
     { "title": "Retail Plaza & Arrival Portico", "category": "Retail", "sanctuary": "Podium", "src": "./assets/02_Exterior/EKAANTA_RETAIL_04.jpg" },
     { "title": "Curved Wraparound Balcony Detail", "category": "Architecture", "sanctuary": "Sutra", "src": "./assets/02_Exterior/Balcony CLoseup.jpg" },
-    { "title": "Swimming Pool & Sun Deck", "category": "Outdoor Amenities", "sanctuary": "Aqua", "src": "./assets/02_Exterior/EKANTA_01_POOL01.jpg" },
+    { "title": "Swimming Pool & Dusk Sun Deck", "category": "Outdoor Amenities", "sanctuary": "Aqua", "src": "./assets/02_Exterior/EKANTA_01_POOL01A.jpg" },
     { "title": "Multiplay Sports Court (Updated)", "category": "Sports", "sanctuary": "Kreeda", "src": "./assets/02_Exterior/EXT_MULTISPORTS_01.jpg" },
     { "title": "Podium Yoga & Meditation Deck (Updated)", "category": "Wellness", "sanctuary": "Prana", "src": "./assets/02_Exterior/EXT_YOGA_DECK_01.jpg" },
     { "title": "Toddlers Play Grove 'Shishu' (Updated)", "category": "Family", "sanctuary": "Ullasa", "src": "./assets/02_Exterior/EXT_TODDLER_01.jpg" },
-    { "title": "Outdoor Yoga Pavilion", "category": "Wellness", "sanctuary": "Prana", "src": "./assets/02_Exterior/EKANTA_03_YOGA.jpg" },
     { "title": "Podium Recreation & Lounge", "category": "Outdoor Amenities", "sanctuary": "Vana", "src": "./assets/02_Exterior/EKANTA_05_RECREATION AREA.jpg" },
     { "title": "Podium Fitness Center", "category": "Wellness", "sanctuary": "Prana", "src": "./assets/02_Exterior/FITNESS CENTER.jpg" },
     { "title": "Multi-Purpose Banquet Hall", "category": "Social", "sanctuary": "Sama", "src": "./assets/02_Exterior/Multi Purpose Hall_02.jpeg" },
@@ -381,26 +378,6 @@
       "isEquirectangular": true,
       "src": "./assets/05_360_Photos/ekaanta-360-morning.jpg",
       "note": "Clear morning 360° drone panorama directly above the Salasar Ekaanta plot facing Traffic Garden & Mira Road skyline."
-    },
-    {
-      "id": "drstih-aerial",
-      "title": "Drstih — Vasai Creek & National Park Hills",
-      "shortLabel": "Drstih Vista",
-      "elevation": "Brochure Page 16 · Open Horizon",
-      "compassOffset": 245,
-      "isEquirectangular": false,
-      "src": "./assets/05_360_Photos/site-360.jpg",
-      "note": "Sweeping panoramic view across Mira Road (East), mangroves, Vasai Creek, and Yeoor Hills."
-    },
-    {
-      "id": "dji-site-sunset-aerial",
-      "title": "Actual Site Sunset Overflight — Metro Line 9 & Vasai Creek",
-      "shortLabel": "Sunset Aerial",
-      "elevation": "Hasselblad L3D-100c · 6:33 PM",
-      "compassOffset": 295,
-      "isEquirectangular": false,
-      "src": "./assets/05_360_Photos/DJI_Site_Sunset_Aerial.jpg",
-      "note": "High-resolution sunset aerial over Mira-Bhayandar looking toward Metro Line 9 viaduct, wetlands, and Vasai Creek."
     }
   ],
   "connectivity": [
