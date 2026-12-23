@@ -835,7 +835,7 @@ a {
   text-shadow: 0 1px 12px rgba(8, 6, 12, 0.85);
 }
 
-/* Slim Single-Row Bottom-Left Zone Highlighter Bar (Never Overlaps Callouts) */
+/* Sleek Bottom-Left Collapsible Zone Highlighter Trigger + Upward Popover */
 .hud-bottom-left {
   position: fixed;
   bottom: 18px;
@@ -843,27 +843,61 @@ a {
   z-index: 42;
 }
 
-.zone-filter-dock {
-  display: flex;
-  flex-wrap: nowrap;
+.zone-filter-trigger {
+  display: inline-flex;
   align-items: center;
-  gap: 2px;
-  padding: 3px 5px;
-  border-radius: 7px;
-  background: rgba(18, 20, 24, 0.56);
-  border: 1px solid rgba(255, 255, 255, 0.16);
+  gap: 7px;
+  height: 34px;
+  padding: 0 12px;
+  border-radius: var(--radius-pill);
+  background: rgba(20, 22, 26, 0.58);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  font-family: var(--font-geometric);
+  font-size: 9.5px;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.88);
+  transition: all 0.18s ease;
+  white-space: nowrap;
+}
+
+.zone-filter-trigger:hover,
+.zone-filter-trigger.has-filter {
+  border-color: var(--border-gold);
+  color: #ffffff;
+  background: rgba(20, 22, 26, 0.78);
+}
+
+.zone-filter-dock {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(96px, auto));
+  gap: 3px;
+  padding: 6px;
+  border-radius: 9px;
+  background: rgba(16, 18, 23, 0.86);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.44);
 }
 
 .zone-filter-btn {
-  padding: 5px 8px;
-  border-radius: 5px;
+  padding: 6px 10px;
+  border-radius: 6px;
   font-family: var(--font-geometric);
-  font-size: 9px;
+  font-size: 9.5px;
   font-weight: 500;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.78);
-  transition: all 0.18s ease;
+  text-align: left;
+  color: rgba(255, 255, 255, 0.82);
+  transition: all 0.16s ease;
   white-space: nowrap;
 }
 
@@ -873,8 +907,8 @@ a {
 }
 
 .zone-filter-btn.active {
-  background: rgba(255, 255, 255, 0.9);
-  color: #14161a;
+  background: var(--accent-gold);
+  color: #14100b;
   font-weight: 600;
 }
 
@@ -1455,14 +1489,8 @@ a {
     display: none;
   }
   .hud-bottom-left {
-    bottom: 72px;
+    bottom: 68px;
     left: 12px;
-    right: 12px;
-  }
-  .zone-filter-dock {
-    max-width: 100%;
-    overflow-x: auto;
-    flex-wrap: nowrap;
   }
   .hud-bottom-right {
     display: none;

@@ -73,7 +73,7 @@ export const FloorPlansModal: React.FC<FloorPlansModalProps> = ({
   const [zoom, setZoom] = useState(1);
   const [offset, setOffset] = useState({ x: 0, y: 0 });
   const [dragging, setDragging] = useState(false);
-  const [selectedRoomIdx, setSelectedRoomIdx] = useState<number>(0);
+  const [selectedRoomIdx, setSelectedRoomIdx] = useState<number>(1);
   const dragStartRef = useRef({ x: 0, y: 0, origX: 0, origY: 0 });
 
   useEffect(() => {

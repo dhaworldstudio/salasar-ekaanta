@@ -4,6 +4,8 @@ import {
   Sunset,
   Maximize2,
   Minimize2,
+  Layers,
+  ChevronUp,
 } from 'lucide-react';
 import { projectData } from './data/projectData';
 import { BUILDING_ZONES, type BuildingZone } from './data/buildingZones';
@@ -35,6 +37,7 @@ export function App() {
   const [phase, setPhase] = useState<StagePhase>('gate');
   const [lighting, setLighting] = useState<LightingMode>('daylight');
   const [zoneFilter, setZoneFilter] = useState<ZoneFilterMode>('none');
+  const [tierMenuOpen, setTierMenuOpen] = useState(false);
   const [activeTab, setActiveTab] = useState<DockTab>('home');
   const [selectedZone, setSelectedZone] = useState<BuildingZone | null>(null);
   const [audioOn, setAudioOn] = useState(false);
@@ -285,31 +288,59 @@ export function App() {
         </button>
       </div>
 
-      {/* Bottom-Left Subtle Zone Quick-Highlight Filters (Supports Touch + Desktop) */}
-      <div className="hud-bottom-left">
-        <div className="zone-filter-dock glass-panel no-scrollbar" role="group" aria-label="Highlight tower tiers">
-          {(
-            [
-              { id: 'none', label: 'Explore' },
-              { id: 'residential', label: 'Floors' },
-              { id: 'podium', label: 'Podium' },
-              { id: 'retail', label: 'Retails' },
-              { id: 'ground', label: 'Ground' },
-              { id: 'topfloor', label: 'Sky Club' },
-              { id: 'terrace', label: 'Terrace' },
-            ] as const
-          ).map((item) => (
-            <button
-              key={item.id}
-              id={`zone-filter-${item.id}`}
-              type="button"
-              className={`zone-filter-btn ${zoneFilter === item.id ? 'active' : ''}`}
-              onClick={() => setZoneFilter((prev) => (prev === item.id ? 'none' : item.id))}
-            >
-              {item.label}
-            </button>
-          ))}
-        </div>
+      {/* Bottom-Left Compact Tier Highlighter Trigger + Upward Popover */}
+      <div
+        className="hud-bottom-left"
+        onMouseEnter={() => setTierMenuOpen(true)}
+        onMouseLeave={() => setTierMenuOpen(false)}
+      >
+        {tierMenuOpen && (
+          <div className="zone-filter-dock" role="group" aria-label="Highlight tower tiers">
+            {(
+              [
+                { id: 'none', label: 'Explore' },
+                { id: 'residential', label: 'Floors' },
+                { id: 'podium', label: 'Podium' },
+                { id: 'retail', label: 'Retails' },
+                { id: 'ground', label: 'Ground' },
+                { id: 'topfloor', label: 'Sky Club' },
+                { id: 'terrace', label: 'Terrace' },
+              ] as const
+            ).map((item) => (
+              <button
+                key={item.id}
+                id={`zone-filter-${item.id}`}
+                type="button"
+                className={`zone-filter-btn ${zoneFilter === item.id ? 'active' : ''}`}
+                onClick={() => setZoneFilter((prev) => (prev === item.id ? 'none' : item.id))}
+              >
+                {item.label}
+              </button>
+            ))}
+          </div>
+        )}
+
+        <button
+          id="zone-filter-trigger"
+          type="button"
+          className={`zone-filter-trigger ${zoneFilter !== 'none' ? 'has-filter' : ''}`}
+          aria-expanded={tierMenuOpen}
+          onClick={() => setTierMenuOpen((o) => !o)}
+        >
+          <Layers size={13} />
+          <span>
+            {zoneFilter === 'none'
+              ? 'Highlight Tiers'
+              : `Tier: ${zoneFilter === 'topfloor' ? 'Sky Club' : zoneFilter}`}
+          </span>
+          <ChevronUp
+            size={12}
+            style={{
+              transform: tierMenuOpen ? 'rotate(180deg)' : 'rotate(0deg)',
+              transition: 'transform 0.18s ease',
+            }}
+          />
+        </button>
       </div>
 
       {/* Bottom-Right HUD: Dhaworld Credit + Equalizer Audio Button */}
