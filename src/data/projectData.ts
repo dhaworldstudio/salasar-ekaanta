@@ -81,6 +81,17 @@ export interface ConnectivityLandmark {
   y: number;
 }
 
+export interface SiteVideoItem {
+  id: string;
+  title: string;
+  subtitle: string;
+  kind: 'youtube' | 'mp4';
+  embedUrl?: string;
+  watchUrl?: string;
+  src?: string;
+  poster?: string;
+}
+
 export interface ProjectData {
   project: {
     name: string;
@@ -110,6 +121,7 @@ export interface ProjectData {
       embedUrl: string;
       watchUrl: string;
     };
+    siteVideos: SiteVideoItem[];
     virtualTours: {
       exteriorPixeldo: string;
       interiorKuula: string;

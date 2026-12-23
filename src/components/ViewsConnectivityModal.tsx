@@ -38,7 +38,7 @@ export const ViewsConnectivityModal: React.FC<ViewsConnectivityModalProps> = ({
   const [activeTab, setActiveTab] = useState<ViewsModalTab>(initialTab);
   const [panoIdx, setPanoIdx] = useState(0);
   const [autoRotate, setAutoRotate] = useState(true);
-  const [liveTourMode, setLiveTourMode] = useState<'exterior' | 'interior'>('exterior');
+  const [videoIdx, setVideoIdx] = useState(0);
   const [bearingDeg, setBearingDeg] = useState<number>(projectData.panoramas360[0]?.compassOffset ?? 245);
 
   const panoContainerRef = useRef<HTMLDivElement | null>(null);
@@ -48,6 +48,17 @@ export const ViewsConnectivityModal: React.FC<ViewsConnectivityModalProps> = ({
   const resetFnRef = useRef<(() => void) | null>(null);
 
   const pano = projectData.panoramas360[panoIdx] ?? projectData.panoramas360[0];
+  const siteVideos = projectData.project.siteVideos ?? [
+    {
+      id: 'walkthrough',
+      title: projectData.project.walkthroughVideo.title,
+      subtitle: 'Official Architectural Walkthrough',
+      kind: 'youtube' as const,
+      embedUrl: projectData.project.walkthroughVideo.embedUrl,
+      watchUrl: projectData.project.walkthroughVideo.watchUrl,
+    },
+  ];
+  const activeVideo = siteVideos[videoIdx] ?? siteVideos[0];
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -197,11 +208,6 @@ export const ViewsConnectivityModal: React.FC<ViewsConnectivityModalProps> = ({
     };
   }, [activeTab, pano.src, pano.isEquirectangular, pano.compassOffset]);
 
-  const activeLiveTourUrl =
-    liveTourMode === 'exterior'
-      ? projectData.project.virtualTours.exteriorPixeldo
-      : projectData.project.virtualTours.interiorKuula;
-
   return (
     <div className="overlay-backdrop" onClick={onClose}>
       <section
@@ -266,7 +272,7 @@ export const ViewsConnectivityModal: React.FC<ViewsConnectivityModalProps> = ({
                     onClick={() => setActiveTab('livetours')}
                   >
                     <Globe size={13} />
-                    <span>Live Virtual Tours</span>
+                    <span>Exterior 360° (Pixeldo)</span>
                   </button>
                   <button
                     id="tab-walkthrough"
@@ -275,7 +281,7 @@ export const ViewsConnectivityModal: React.FC<ViewsConnectivityModalProps> = ({
                     onClick={() => setActiveTab('walkthrough')}
                   >
                     <PlayCircle size={13} />
-                    <span>Film</span>
+                    <span>Films &amp; Site Videos</span>
                   </button>
                   <button
                     id="tab-connectivity-map"
@@ -507,7 +513,7 @@ export const ViewsConnectivityModal: React.FC<ViewsConnectivityModalProps> = ({
                     onClick={() => setActiveTab('livetours')}
                   >
                     <Globe size={13} />
-                    <span>Live Virtual Tours</span>
+                    <span>Exterior 360° (Pixeldo)</span>
                   </button>
                   <button
                     id="tab-walkthrough"
@@ -516,7 +522,7 @@ export const ViewsConnectivityModal: React.FC<ViewsConnectivityModalProps> = ({
                     onClick={() => setActiveTab('walkthrough')}
                   >
                     <PlayCircle size={13} />
-                    <span>Film</span>
+                    <span>Films &amp; Site Videos</span>
                   </button>
                   <button
                     id="tab-connectivity-map"
@@ -543,7 +549,7 @@ export const ViewsConnectivityModal: React.FC<ViewsConnectivityModalProps> = ({
                   }}
                 >
                   <Compass size={14} style={{ color: 'var(--accent-gold)' }} />
-                  <span>19°17&apos;42.6&quot;N · 72°52&apos;21.1&quot;E · Kanakia Rd</span>
+                  <span>19°17&apos;40.5&quot;N · 72°52&apos;25.3&quot;E · Kanakia Rd</span>
                 </div>
                 <button type="button" className="close-btn" onClick={onClose} aria-label="Close views and connectivity">
                   <X size={18} />
@@ -565,8 +571,8 @@ export const ViewsConnectivityModal: React.FC<ViewsConnectivityModalProps> = ({
                 }}
               >
                 <div>
-                  <span className="eyebrow">Drstih — 360° Aerial Drone, Live Virtual Tours &amp; Film</span>
-                  <h2 className="modal-title">360° Views, Film &amp; Location</h2>
+                  <span className="eyebrow">Drstih — 360° Aerial Drone, Exterior Virtual Tour &amp; Site Films</span>
+                  <h2 className="modal-title">360° Views, Films &amp; Site Videos</h2>
                 </div>
 
                 <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginLeft: 'auto', flexWrap: 'wrap' }}>
@@ -587,7 +593,7 @@ export const ViewsConnectivityModal: React.FC<ViewsConnectivityModalProps> = ({
                       onClick={() => setActiveTab('livetours')}
                     >
                       <Globe size={13} />
-                      <span>Live Virtual Tours</span>
+                      <span>Exterior 360° (Pixeldo)</span>
                     </button>
                     <button
                       id="tab-walkthrough"
@@ -596,7 +602,7 @@ export const ViewsConnectivityModal: React.FC<ViewsConnectivityModalProps> = ({
                       onClick={() => setActiveTab('walkthrough')}
                     >
                       <PlayCircle size={13} />
-                      <span>Film</span>
+                      <span>Films &amp; Site Videos</span>
                     </button>
                     <button
                       id="tab-connectivity-map"
@@ -628,27 +634,17 @@ export const ViewsConnectivityModal: React.FC<ViewsConnectivityModalProps> = ({
                       flexWrap: 'wrap',
                     }}
                   >
-                    <div style={{ display: 'flex', gap: 8 }}>
-                      <button
-                        id="live-tour-exterior"
-                        type="button"
-                        className={`chip ${liveTourMode === 'exterior' ? 'active' : ''}`}
-                        onClick={() => setLiveTourMode('exterior')}
-                      >
-                        Exterior &amp; Aerial 360° (Pixeldo)
-                      </button>
-                      <button
-                        id="live-tour-interior"
-                        type="button"
-                        className={`chip ${liveTourMode === 'interior' ? 'active' : ''}`}
-                        onClick={() => setLiveTourMode('interior')}
-                      >
-                        Interior 360° Tour (Kuula)
-                      </button>
+                    <div>
+                      <div className="eyebrow" style={{ fontSize: 10 }}>
+                        Exterior &amp; Neighborhood Site Context
+                      </div>
+                      <h3 className="font-display" style={{ fontSize: 22, marginTop: 2 }}>
+                        Pixeldo Interactive Exterior &amp; Aerial 360° Tour
+                      </h3>
                     </div>
 
                     <a
-                      href={activeLiveTourUrl}
+                      href={projectData.project.virtualTours.exteriorPixeldo}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="cta-primary"
@@ -670,12 +666,8 @@ export const ViewsConnectivityModal: React.FC<ViewsConnectivityModalProps> = ({
                     }}
                   >
                     <iframe
-                      title={
-                        liveTourMode === 'exterior'
-                          ? 'Salasar Ekaanta Aerial Virtual Tour (Pixeldo)'
-                          : 'Salasar Ekaanta Interactive Interior 360 Tour (Kuula)'
-                      }
-                      src={activeLiveTourUrl}
+                      title="Salasar Ekaanta Aerial Virtual Tour (Pixeldo)"
+                      src={projectData.project.virtualTours.exteriorPixeldo}
                       allow="xr-spatial-tracking; gyroscope; accelerometer; fullscreen"
                       allowFullScreen
                       style={{ width: '100%', height: '100%', minHeight: 420, border: 'none' }}
@@ -695,22 +687,40 @@ export const ViewsConnectivityModal: React.FC<ViewsConnectivityModalProps> = ({
                       flexWrap: 'wrap',
                     }}
                   >
-                    <div>
-                      <div className="eyebrow" style={{ fontSize: 10 }}>Experience Ekaanta in Motion</div>
-                      <h3 className="font-display" style={{ fontSize: 24, marginTop: 2 }}>
-                        {projectData.project.walkthroughVideo.title}
-                      </h3>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+                      <div>
+                        <div className="eyebrow" style={{ fontSize: 10 }}>Experience Ekaanta in Motion</div>
+                        <h3 className="font-display" style={{ fontSize: 24, marginTop: 2 }}>
+                          {activeVideo.title}
+                        </h3>
+                      </div>
+                      <div className="no-scrollbar" style={{ display: 'flex', gap: 8, overflowX: 'auto' }}>
+                        {siteVideos.map((vid, idx) => (
+                          <button
+                            key={vid.id}
+                            id={`video-select-${vid.id}`}
+                            type="button"
+                            className={`chip ${videoIdx === idx ? 'active' : ''}`}
+                            onClick={() => setVideoIdx(idx)}
+                          >
+                            {vid.title}
+                          </button>
+                        ))}
+                      </div>
                     </div>
-                    <a
-                      href={projectData.project.walkthroughVideo.watchUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="cta-secondary"
-                      style={{ padding: '8px 14px', fontSize: 12 }}
-                    >
-                      <span>Watch on YouTube</span>
-                      <ExternalLink size={13} />
-                    </a>
+
+                    {activeVideo.kind === 'youtube' && activeVideo.watchUrl && (
+                      <a
+                        href={activeVideo.watchUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="cta-secondary"
+                        style={{ padding: '8px 14px', fontSize: 12 }}
+                      >
+                        <span>Watch on YouTube</span>
+                        <ExternalLink size={13} />
+                      </a>
+                    )}
                   </div>
 
                   <div
@@ -721,15 +731,32 @@ export const ViewsConnectivityModal: React.FC<ViewsConnectivityModalProps> = ({
                       overflow: 'hidden',
                       border: '1px solid var(--border-subtle)',
                       background: '#000',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
                     }}
                   >
-                    <iframe
-                      title={projectData.project.walkthroughVideo.title}
-                      src={projectData.project.walkthroughVideo.embedUrl}
-                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                      allowFullScreen
-                      style={{ width: '100%', height: '100%', minHeight: 420, border: 'none' }}
-                    />
+                    {activeVideo.kind === 'youtube' ? (
+                      <iframe
+                        title={activeVideo.title}
+                        src={activeVideo.embedUrl}
+                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                        allowFullScreen
+                        style={{ width: '100%', height: '100%', minHeight: 420, border: 'none' }}
+                      />
+                    ) : (
+                      <video
+                        key={activeVideo.src}
+                        id={`site-video-player-${activeVideo.id}`}
+                        controls
+                        playsInline
+                        preload="metadata"
+                        poster={activeVideo.poster}
+                        style={{ width: '100%', height: '100%', maxHeight: '72vh', background: '#000', objectFit: 'contain' }}
+                      >
+                        <source src={activeVideo.src} type="video/mp4" />
+                      </video>
+                    )}
                   </div>
                 </div>
               )}

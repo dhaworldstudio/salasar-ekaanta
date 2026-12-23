@@ -15,9 +15,13 @@ export interface Map3DLandmark {
   uiCategoryLabel: string;
   driveTime: string;
   distance: string;
-  coords: [number, number, number]; // [x (+East/-West), y, z (+South/-North)] in scene units (1 unit ≈ 28m)
-  routePoints: [number, number, number][]; // Road-aligned route from Ekaanta plaza (0,0,0)
-  cameraOffset?: [number, number, number];
+  /**
+   * True WGS84 metric coordinates relative to Salasar Ekaanta (19.29457°N, 72.87370°E):
+   * 1 scene unit = 45 meters.
+   * +X = East, -X = West, -Z = North, +Z = South
+   */
+  coords: [number, number, number];
+  routePoints: [number, number, number][];
 }
 
 export interface RoadSegmentSpec {
@@ -33,7 +37,7 @@ export interface ParkZoneSpec {
   id: string;
   name: string;
   polygon: [number, number][];
-  kind: 'traffic-garden' | 'theme-park' | 'mangrove' | 'hills' | 'median';
+  kind: 'traffic-garden' | 'theme-park' | 'mangrove' | 'mbmc-park' | 'median';
   treeCount: number;
 }
 
@@ -44,265 +48,399 @@ export interface SurroundingBlockSpec {
   d: number;
   h: number;
   rotY?: number;
-  style?: 'residential' | 'shweta' | 'commercial' | 'mall' | 'hospital' | 'school';
+  style?:
+    | 'residential'
+    | 'shweta'
+    | 'hermitage-tower'
+    | 'twin-tall'
+    | 'brown-tower'
+    | 'cinema-mall'
+    | 'commercial'
+    | 'hospital'
+    | 'school';
 }
 
-// Scene scale: Ekaanta plot centered at [0, 0] (GPS: 19°17'42.65"N, 72°52'21.09"E)
-// -Z is North (Vasai Creek / Mangrove Belt / Bhayandar Bridge)
-// +Z is South (Kanakia Rd -> Star Bazaar / NH-48 Dahisar Link)
-// +X is East (WEH / NH-48 & Yeoor Hills / SGNP Hills)
-// -X is West (Beverly Park -> Mira Road Station -> Maxus Mall)
+/**
+ * GPS Origin: Salasar Ekaanta Mira Road (19.29457°N, 72.87370°E) -> [0, 0]
+ * Scale: 1 scene unit = 45m
+ * Verified against Google Maps Satellite (@19.2954953,72.877443,4544m) & Pixeldo 360 tour.
+ */
+
+// Vasai Creek diagonal waterfront bank polygon (flows NW -> SE from Bhayandar/Ramdev Coast past Ghodbunder Estuary/Fort & Vasai Creek Bridge)
+export const VASAI_CREEK_POLYGON: [number, number][] = [
+  [-52, -78],
+  [92, -78],
+  [95, 18],
+  [70, 5],
+  [54, 1],
+  [38, -8],
+  [25, -18],
+  [12, -32],
+  [-8, -50],
+  [-38, -68],
+];
+
+export const NORTH_CREEK_BANK_POLYGON: [number, number][] = [
+  [-45, -78],
+  [95, -78],
+  [95, -4],
+  [74, -8],
+  [58, -16],
+  [34, -36],
+  [10, -56],
+];
+
+// Yeoor Hills / Sanjay Gandhi National Park Ridge (East & SE of Gaurav City, Ghodbunder, Retibandar, & NH-48)
+export const YEOOR_HILL_PEAKS: [number, number, number, number][] = [
+  [23, -8, 10, 8],
+  [31, -2, 13, 11],
+  [41, 4, 15, 13],
+  [50, 9, 14, 12],
+  [35, 15, 12, 10],
+  [46, 22, 16, 14],
+  [57, 29, 18, 16],
+  [43, 38, 15, 12],
+  [56, 48, 19, 15],
+  [68, 16, 16, 13],
+  [74, -22, 18, 15], // Hills north across Vasai Creek (Fountain City / Royal Garden ridge)
+  [56, -34, 15, 12],
+  [82, 4, 20, 17],
+];
 
 export const MAP_ROADS: RoadSegmentSpec[] = [
-  // Immediate 18.00m D.P. Road curving along Ekaanta frontage & Traffic Garden (directly seen in 360 drone photos & ground plan)
-  {
-    id: 'dp-road',
-    name: '18.00m D.P. Road (Traffic Garden Frontage)',
-    width: 1.5,
-    kind: 'dp-road',
-    points: [
-      [-14, -7.5],
-      [-7, -5.2],
-      [-1.5, -4.4],
-      [4.5, -4.2],
-      [11, -2.5],
-      [17, 2.5],
-      [21, 10],
-    ],
-  },
-  // Kanakia Road / Main Beverly Park Arterial Spine
+  // Kanakia Rd / Beverly Park Rd — main NE–SW (~39°) dual carriageway bordering SE edge of Salasar Ekaanta
   {
     id: 'kanakia-road',
-    name: 'Kanakia Road · Beverly Park Spine',
-    width: 1.85,
+    name: 'Kanakia Road · Beverly Park Road',
+    width: 1.55,
     kind: 'arterial',
     points: [
-      [-28, 12],
-      [-18, 9],
-      [-9, 7.2],
-      [0, 6.8],
-      [8.5, 6.5],
-      [16.5, 7],
-      [26, 9],
-      [39, 13.5],
+      [-26, 28],
+      [-18, 19],
+      [-10.5, 10.2],
+      [-5.4, 4.3], // MovieMax / Cinemax Junction
+      [0.8, 0.9], // Salasar Ekaanta SE frontage
+      [6.5, -5.2], // Kanakia Garden / Ostwal Horizon
+      [12.5, -12.5], // Gaurav City / L.R. Tiwari approach
+      [21, -22],
     ],
   },
-  // Cross Connector West of Traffic Garden toward Shivar Garden & RBK School Rd
+  // Site Perimeter / Traffic Garden Western NNW–SSE Road (directly observed in Pixeldo 360 & EKANTA_Aerial01/02)
   {
-    id: 'beverly-cross',
-    name: 'RBK School · Beverly Park Road',
-    width: 1.35,
-    kind: 'arterial',
+    id: 'site-dp-road',
+    name: 'Traffic Garden Road (Site Frontage)',
+    width: 1.1,
+    kind: 'dp-road',
     points: [
-      [-14, -22],
-      [-12.5, -13],
-      [-11.5, -5],
-      [-9, 7.2],
-      [-7.5, 18],
-      [-6.5, 30],
+      [-5.8, -12.0],
+      [-4.1, -6.8],
+      [-2.8, -3.1], // Between Traffic Garden & Shweta Heights
+      [-1.3, -0.3], // Between Ekaanta plot & KD Hermitage Podium
+      [-0.4, 1.4], // Curves past MBMC Water Tower into Kanakia Rd
+      [0.8, 0.9],
     ],
   },
-  // Ramdev Park / Cinemax Cross Road (East of Ekaanta)
+  // Parallel Cross Road along NE boundary of Traffic Garden / Ekaanta block -> Meenatai Thackeray Rd
   {
-    id: 'cinemax-road',
-    name: 'Cinemax · Hatkesh Link Road',
-    width: 1.35,
-    kind: 'arterial',
+    id: 'traffic-garden-ne-cross',
+    name: 'Meenatai Thackeray Link · Site NE Cross',
+    width: 0.95,
+    kind: 'dp-road',
     points: [
-      [10, -18],
-      [10.2, -9],
-      [9.6, -2.5],
-      [8.5, 6.5],
-      [8.2, 16],
-      [9, 28],
+      [-3.0, -14.5],
+      [-0.8, -7.2],
+      [1.3, -2.1],
+      [2.8, 2.2],
+      [6.0, 6.2],
     ],
   },
-  // Mira-Bhayandar Road (North-West / South-West E-W Link)
+  // Mira-Bhayandar Link Road (NW–SE orthogonal arterial intersecting Kanakia Rd at MovieMax Cinema)
+  {
+    id: 'mira-bhayandar-link',
+    name: 'Mira-Bhayandar Link Road',
+    width: 1.45,
+    kind: 'arterial',
+    points: [
+      [-18, -11],
+      [-11.2, -3.2],
+      [-5.4, 4.3], // MovieMax Cinema junction
+      [1.5, 12.2],
+      [8.5, 20.5],
+      [16.5, 30.2],
+      [23.5, 38.5],
+    ],
+  },
+  // Mira-Bhayandar Main Road (Major NW–SE arterial: Golden Nest Circle -> Vardhman Fantasy -> McDonald's/Star -> Kashigaon)
   {
     id: 'mira-bhayandar-road',
-    name: 'Mira-Bhayandar Main Road',
-    width: 2.1,
+    name: 'Mira-Bhayandar Road',
+    width: 1.9,
     kind: 'arterial',
     points: [
-      [-45, -14],
-      [-32, -8],
-      [-22, 0],
-      [-18, 9],
-      [-19, 20],
-      [-24, 34],
+      [-27, -7.5],
+      [-22.5, -2.0], // Golden Nest Circle
+      [-18.8, 6.2],
+      [-15.8, 14.0], // Vardhman Fantasy Park
+      [-13.7, 15.4], // Star Bazaar / McDonald's
+      [-4.2, 23.5],
+      [5.5, 32.0],
+      [15.3, 41.3], // Kashigaon Metro Junction at NH-48
     ],
   },
-  // Western Express Highway (NH-48) — Broad 6-lane North-South Expressway to the East
+  // Ramdev Park Rd / Station Rd (NE–SW Spine through Queens Park, Wockhardt -> Mira Road Station)
+  {
+    id: 'ramdev-station-road',
+    name: 'Ramdev Park Rd · Station Rd',
+    width: 1.4,
+    kind: 'arterial',
+    points: [
+      [-43, 35],
+      [-41.2, 33.7], // Mira Rd Station
+      [-32.5, 28.8],
+      [-26.8, 25.4], // Wockhardt Hospital
+      [-19.0, 17.5],
+      [-14.5, 7.0],
+      [-10.5, -3.8],
+      [-6.2, -16.5],
+      [2.5, -24.5],
+    ],
+  },
+  // E–W Cross Axis: Maxus Mall / Uttan Rd -> Bhayandar Flyover -> Golden Nest Circle -> Seven Square Academy
+  {
+    id: 'golden-nest-axis',
+    name: 'Golden Nest · Uttan Rd · Seven Square Spine',
+    width: 1.5,
+    kind: 'arterial',
+    points: [
+      [-64, -4.0],
+      [-58.1, -3.7], // Maxus Mall
+      [-45.0, -3.5],
+      [-38.5, -3.4], // Bhayandar Flyover crossing rail
+      [-28.5, -2.8],
+      [-22.5, -2.0], // Golden Nest Circle
+      [-21.0, -2.7], // Seven Square Academy
+      [-12.0, -3.5],
+    ],
+  },
+  // Hatkesh / JP North / Miragaon Rd (South-Southeast connector toward Bhaktivedanta Hospital & Kashimira)
+  {
+    id: 'hatkesh-miragaon-road',
+    name: 'Hatkesh Rd · Miragaon Rd',
+    width: 1.25,
+    kind: 'arterial',
+    points: [
+      [5.5, 32.0],
+      [4.5, 42.0],
+      [0.2, 52.0],
+      [-5.5, 60.0], // Bhaktivedanta Hospital corridor
+      [-2.0, 68.0],
+    ],
+  },
+  // Western Express Highway (NH-48): crosses Vasai Creek Bridge North-South on far East, curves WSW at Hotel Fountain -> Kashimira -> Dahisar
   {
     id: 'weh-nh48',
     name: 'Western Express Highway (NH-48)',
-    width: 3.2,
+    width: 2.9,
     kind: 'highway',
     points: [
-      [25, -45],
-      [30, -25],
-      [34, -8],
-      [38, 12],
-      [41, 30],
-      [43, 52],
+      [66, -48],
+      [67, -22],
+      [67.5, -4], // Vasai Creek Bridge
+      [58.8, 2.6], // Hotel Fountain junction
+      [42.5, 7.5],
+      [33.5, 16.0],
+      [25.5, 30.5],
+      [19.5, 41.0], // Kashigaon interchange
+      [16.2, 57.8], // Kashimira / Miragaon Flyover
+      [8.2, 69.5],
+      [2.6, 77.6], // Thakur Mall / Dahisar East
+      [-2.0, 90.0],
     ],
   },
-  // Kashimira / Ghodbunder Flyover Link curving East into Thane
+  // Ghodbunder Road (SH-42 branching South/SE from Hotel Fountain toward Thane)
   {
-    id: 'ghodbunder-link',
-    name: 'Ghodbunder Road Link (SH-42)',
-    width: 2.4,
+    id: 'ghodbunder-rd',
+    name: 'Ghodbunder Road (SH-42)',
+    width: 2.0,
     kind: 'highway',
     points: [
-      [34, -8],
-      [46, -12],
-      [60, -16],
+      [58.8, 2.6],
+      [62.0, 20.0],
+      [65.0, 44.0],
+      [68.0, 70.0],
     ],
   },
-  // Mumbai Metro Line 9 (Red Line) Elevated Viaduct along WEH -> Mira Road Corridor
+  // Mumbai Metro Line 9 (Red Line) Elevated Double-Decker Viaduct along NH-48 corridor + Mira-Bhayandar Elevated Spur
   {
     id: 'metro-line-9',
-    name: 'Mumbai Metro Line 9 (Elevated Red Line)',
+    name: 'Mumbai Metro Line 9 (Red Line Elevated)',
     width: 0.72,
-    elevatedY: 1.55,
+    elevatedY: 1.65,
     kind: 'metro',
     points: [
-      [41, 52],
-      [38, 22],
-      [34.5, 6],
-      [27.5, -2],
-      [18.5, -1.5],
-      [11, -3],
-      [3, -12],
-      [-6, -23],
-      [-16, -34],
+      [-2.0, 90.0],
+      [2.6, 77.6], // Near Thakur Mall / Dahisar check naka
+      [6.5, 70.2], // Pandurangwadi Metro approach
+      [16.2, 57.8], // Miragaon Metro Station
+      [15.3, 41.3], // Kashigaon Metro Station
+      [6.8, 33.0], // Subhash Chandra Bose / Mira-Bhayandar spur
+      [-4.2, 23.5],
+      [-13.7, 15.4],
+      [-22.5, -2.0], // Golden Nest Metro terminus curve
     ],
   },
-  // Western Railway Suburban Corridor (N-S track crossing Vasai Creek West of Kanakia)
+  // Western Railway Mainline (NNE–SSW along West boundary dividing East & West Mira-Bhayandar)
   {
     id: 'western-rail',
     name: 'Western Suburban Railway Line',
-    width: 0.9,
+    width: 0.95,
     kind: 'rail',
     points: [
-      [-31, -55],
-      [-31.5, -34],
-      [-32.5, -15],
-      [-33.5, 8],
-      [-34.5, 28],
-      [-36, 52],
+      [-36.2, -72],
+      [-37.8, -32],
+      [-39.2, -4],
+      [-40.2, 16],
+      [-41.2, 33.7], // Mira Road Railway Station
+      [-42.6, 56],
+      [-44.0, 82],
     ],
   },
 ];
 
 export const MAP_PARKS: ParkZoneSpec[] = [
-  // Actual Traffic Garden directly across the road from Ekaanta (matching 360 drone geometry)
+  // Authentic triangular/trapezoidal Kanakia Traffic Garden contiguous NNW of Ekaanta (matched to Google Maps + Pixeldo 360)
   {
     id: 'traffic-garden',
     name: 'Kanakia Traffic Garden',
     kind: 'traffic-garden',
-    treeCount: 28,
+    treeCount: 22,
     polygon: [
-      [-8.5, -12.8],
-      [2.2, -13.2],
-      [3.2, -6.4],
-      [-2.0, -5.8],
-      [-8.2, -7.2],
+      [-3.5, -5.0],
+      [-0.7, -5.2],
+      [0.4, -2.0],
+      [-1.3, -0.7],
+      [-3.1, -2.2],
     ],
   },
-  // Beverly Park Greens / Neighbourhood Park
+  // Kanakia Garden ENE across Kanakia Rd (Google Maps pin 19.29580, 72.87567)
   {
-    id: 'beverly-green',
-    name: 'Beverly Park Avenue Greens',
+    id: 'kanakia-garden-east',
+    name: 'Kanakia Garden (Green Belt)',
     kind: 'median',
-    treeCount: 16,
+    treeCount: 14,
     polygon: [
-      [-21, -2.5],
-      [-14.5, -3.5],
-      [-14.0, 2.8],
-      [-20.5, 3.2],
+      [3.8, -4.4],
+      [6.6, -4.2],
+      [6.3, -1.6],
+      [3.4, -1.8],
     ],
   },
-  // Vardhman Fantasy Amusement Park (Shivar Garden corridor)
+  // MBMC Garden observed NW in Pixeldo 360
+  {
+    id: 'mbmc-garden',
+    name: 'MBMC Landscaped Garden',
+    kind: 'mbmc-park',
+    treeCount: 18,
+    polygon: [
+      [-13.0, -11.5],
+      [-8.5, -11.0],
+      [-8.8, -7.2],
+      [-13.2, -7.8],
+    ],
+  },
+  // Vardhman Fantasy Amusement Park (19.28888, 72.86691) along Mira-Bhayandar Rd
   {
     id: 'vardhman-fantasy',
     name: 'Vardhman Fantasy Park',
     kind: 'theme-park',
     treeCount: 22,
     polygon: [
-      [-19, 19],
-      [-11, 18.5],
-      [-11.5, 26],
-      [-19.5, 25.5],
+      [-18.2, 11.8],
+      [-13.5, 11.8],
+      [-13.8, 16.2],
+      [-18.4, 15.8],
     ],
   },
-  // Vasai Creek Mangrove Reserve Belt along North Coastline
+  // Coastal Mangroves & Ranuja Ramdev Park Creek Belt (North-Northwest bank)
   {
-    id: 'mangrove-reserve-w',
-    name: 'Vasai Creek Mangrove Sanctuary',
+    id: 'mangrove-nw',
+    name: 'Vasai Creek Mangrove Fringe (North)',
     kind: 'mangrove',
-    treeCount: 44,
+    treeCount: 42,
     polygon: [
-      [-45, -36],
-      [-18, -32],
-      [-12, -26],
-      [-45, -24],
+      [-34, -52],
+      [-8, -46],
+      [12, -31],
+      [25, -17],
+      [17, -14],
+      [-16, -28],
+      [-33, -36],
     ],
   },
+  // Southwest Mangroves West of Western Railway Tracks & Puja Nagar (visible in Google Maps bottom-left)
   {
-    id: 'mangrove-reserve-e',
-    name: 'Kanakia Creekfront Greens',
+    id: 'mangrove-sw',
+    name: 'Mira Road Creekside Wetlands',
     kind: 'mangrove',
-    treeCount: 36,
+    treeCount: 38,
     polygon: [
-      [-6, -34],
-      [22, -31],
-      [24, -24],
-      [-4, -25],
+      [-74, 10],
+      [-43, 12],
+      [-44, 62],
+      [-74, 62],
     ],
   },
 ];
 
-// Surrounding city blocks & neighbor towers directly matching Ekaanta's 360 drone shoots + Kanakia density
+// Surrounding contextual architecture matched directly to Pixeldo 360, EKANTA_Aerial01/02, and Google Maps satellite footprints
 export const SURROUNDING_BUILDINGS: SurroundingBlockSpec[] = [
-  // Shweta Heights (distinct pale tower w/ solar roof + red terrace court on left edge of Traffic Garden in 360 photos!)
-  { x: -10.8, z: -9.8, w: 3.1, d: 2.6, h: 4.9, rotY: 0.08, style: 'shweta' },
-  // Long Kanakia residential block just behind Traffic Garden (visible in morning & twilight 360 photos)
-  { x: -6.2, z: -15.6, w: 6.4, d: 2.2, h: 3.6, rotY: -0.05, style: 'residential' },
-  { x: 1.5, z: -15.4, w: 4.8, d: 2.2, h: 4.0, rotY: 0.04, style: 'residential' },
-  // Tall terracotta-trim twin high-rise on right bend of Ekaanta road (visible on right side of morning 360!)
-  { x: 7.4, z: -6.8, w: 3.2, d: 2.8, h: 6.6, rotY: -0.22, style: 'commercial' },
-  { x: 11.4, z: -9.8, w: 2.8, d: 2.6, h: 4.2, rotY: 0.12, style: 'residential' },
-  // Behind Ekaanta plot clusters (Kanakia Park / Beverly Park towers)
-  { x: -4.2, z: 3.4, w: 3.0, d: 2.4, h: 3.8, rotY: 0.1, style: 'residential' },
-  { x: 4.6, z: 3.2, w: 3.2, d: 2.4, h: 4.1, rotY: -0.1, style: 'residential' },
-  { x: -11.5, z: 2.8, w: 2.9, d: 2.5, h: 3.4, rotY: 0.05, style: 'residential' },
-  // High-rise skyline clusters across Kanakia & Beverly Park
-  { x: -16.5, z: -11.5, w: 2.8, d: 2.8, h: 5.8, rotY: 0.2, style: 'residential' },
-  { x: -20.5, z: -15.5, w: 3.4, d: 2.4, h: 4.4, style: 'residential' },
-  { x: -23.5, z: -7.5, w: 2.6, d: 2.6, h: 5.2, style: 'residential' },
-  { x: 15.8, z: -14.2, w: 3.2, d: 2.6, h: 6.2, rotY: -0.18, style: 'residential' },
-  { x: 20.4, z: -18.5, w: 3.0, d: 3.0, h: 7.1, style: 'residential' },
-  { x: 21.8, z: -8.5, w: 3.4, d: 2.6, h: 4.8, style: 'residential' },
-  // South Beverly Park & Sunteck / Skyrise towers cluster
-  { x: -4.0, z: 11.5, w: 3.4, d: 2.8, h: 6.4, style: 'residential' },
-  { x: 2.2, z: 12.2, w: 2.9, d: 2.6, h: 7.5, style: 'residential' },
-  { x: 12.8, z: 11.5, w: 3.8, d: 3.2, h: 3.8, style: 'mall' }, // Cinemax / Star Bazaar cluster
-  { x: -12.5, z: 12.5, w: 3.2, d: 2.5, h: 4.6, style: 'residential' },
-  { x: -22.5, z: 13.8, w: 3.0, d: 2.6, h: 5.1, style: 'residential' },
-  // Outer neighborhood urban fabric
-  { x: -26.5, z: -2.0, w: 3.2, d: 2.6, h: 4.1, style: 'residential' },
-  { x: -28.0, z: 5.5, w: 2.8, d: 2.8, h: 5.4, style: 'residential' },
-  { x: 17.5, z: 17.5, w: 3.2, d: 2.6, h: 4.8, style: 'residential' },
-  { x: 24.5, z: 15.2, w: 3.4, d: 3.0, h: 5.9, style: 'residential' },
-  { x: 29.0, z: 4.5, w: 2.8, d: 2.6, h: 4.3, style: 'commercial' },
-  { x: 28.5, z: -14.5, w: 3.0, d: 2.6, h: 5.0, style: 'residential' },
-  { x: 4.2, z: 21.5, w: 3.0, d: 2.8, h: 5.5, style: 'residential' },
-  { x: -4.5, z: 23.0, w: 3.6, d: 2.6, h: 4.2, style: 'residential' },
-  { x: -25.0, z: 22.0, w: 3.2, d: 2.8, h: 4.6, style: 'residential' },
-  { x: -2.5, z: -20.5, w: 3.0, d: 2.6, h: 4.8, style: 'residential' },
-  { x: 6.5, z: -21.0, w: 3.4, d: 2.4, h: 5.3, style: 'residential' },
-  { x: -9.5, z: -21.5, w: 3.0, d: 2.4, h: 3.8, style: 'residential' },
+  // IMMEDIATE NEIGHBORS (observed in Pixeldo 360 & Aerial01/02)
+  // 1. Shweta Heights (green astroturf terrace + rooftop solar array) NW across Traffic Garden Rd
+  { x: -4.6, z: -4.3, w: 1.9, d: 1.5, h: 4.1, rotY: 0.35, style: 'shweta' },
+  // 2. KD Hermitage Podium + Towers directly WSW across road from Ekaanta (hosts blue pool & purple court)
+  { x: -3.2, z: 0.3, w: 2.3, d: 2.1, h: 1.35, rotY: 0.32, style: 'hermitage-tower' },
+  { x: -4.4, z: 1.4, w: 1.7, d: 1.4, h: 4.8, rotY: 0.32, style: 'residential' },
+  // 3. Tall Twin-Wing Grey High-Rise NE of Traffic Garden (prominent right of site in Pixeldo & Aerial01)
+  { x: 3.1, z: -5.4, w: 2.4, d: 1.6, h: 7.4, rotY: -0.45, style: 'twin-tall' },
+  { x: 5.5, z: -7.0, w: 2.0, d: 1.5, h: 6.8, rotY: -0.45, style: 'residential' },
+  // 4. Long mid-rise light cream block immediately North of Traffic Garden
+  { x: -1.6, z: -7.6, w: 3.4, d: 1.3, h: 3.4, rotY: 0.3, style: 'residential' },
+  // 5. Sky Heights / Bhairav Residency / Under-const Brown Tower SE across Kanakia Rd
+  { x: 2.8, z: 3.4, w: 1.9, d: 1.7, h: 6.5, rotY: 0.55, style: 'brown-tower' },
+  { x: 0.5, z: 4.2, w: 2.2, d: 1.5, h: 4.2, rotY: 0.62, style: 'residential' },
+  { x: 4.8, z: 0.2, w: 2.0, d: 1.4, h: 3.8, rotY: 0.55, style: 'residential' },
+  // 6. MovieMax / Cine Prime Cinema at Kanakia Rd × Mira-Bhayandar Link Rd [-5.4, 4.3]
+  { x: -5.4, z: 4.3, w: 2.5, d: 2.1, h: 2.4, rotY: 0.68, style: 'cinema-mall' },
+
+  // BROADER KANAKIA / BEVERLY PARK / RAMDEV PARK SKYLINE
+  { x: -8.5, z: -2.2, w: 2.1, d: 1.8, h: 4.4, rotY: 0.25, style: 'residential' },
+  { x: -9.8, z: 1.5, w: 2.4, d: 1.6, h: 4.9, rotY: 0.35, style: 'residential' },
+  { x: -12.5, z: -5.5, w: 2.5, d: 1.9, h: 5.2, rotY: 0.2, style: 'residential' },
+  { x: -15.5, z: -12.0, w: 2.6, d: 1.8, h: 4.6, rotY: 0.15, style: 'residential' },
+  { x: -8.2, z: -15.0, w: 2.8, d: 1.9, h: 5.8, rotY: 0.3, style: 'residential' },
+  { x: 1.2, z: -13.5, w: 2.4, d: 1.8, h: 5.4, rotY: -0.2, style: 'residential' },
+  { x: 8.8, z: -10.5, w: 2.6, d: 2.0, h: 6.2, rotY: 0.5, style: 'school' }, // L.R. Tiwari cluster
+  { x: 13.5, z: -16.5, w: 3.0, d: 2.2, h: 6.0, rotY: 0.45, style: 'residential' },
+  { x: 11.5, z: -3.2, w: 2.5, d: 2.0, h: 4.7, rotY: 0.4, style: 'residential' },
+  { x: 14.5, z: 4.5, w: 2.8, d: 2.2, h: 5.1, rotY: 0.2, style: 'residential' },
+  { x: 8.0, z: 12.0, w: 2.6, d: 2.2, h: 5.6, rotY: -0.35, style: 'residential' },
+  { x: -4.5, z: 9.1, w: 3.2, d: 2.4, h: 2.8, rotY: 0.55, style: 'school' }, // RBK International
+  { x: -10.2, z: 14.5, w: 2.8, d: 2.2, h: 4.8, rotY: 0.45, style: 'residential' },
+  { x: -13.7, z: 15.4, w: 3.2, d: 2.4, h: 2.9, rotY: 0.5, style: 'cinema-mall' }, // Star Bazaar
+  { x: -21.0, z: -2.7, w: 3.0, d: 2.4, h: 3.1, rotY: 0.1, style: 'school' }, // Seven Square
+  { x: -21.5, z: 6.0, w: 2.6, d: 2.2, h: 5.2, rotY: 0.15, style: 'residential' },
+  { x: -28.0, z: -12.0, w: 2.8, d: 2.2, h: 4.8, rotY: 0.1, style: 'residential' },
+  { x: -26.8, z: 25.4, w: 3.4, d: 2.6, h: 3.6, rotY: 0.2, style: 'hospital' }, // Wockhardt
+  { x: -16.5, z: 26.0, w: 3.0, d: 2.2, h: 5.5, rotY: 0.25, style: 'residential' },
+  { x: 1.5, z: 29.0, w: 3.2, d: 2.4, h: 5.8, rotY: 0.4, style: 'residential' },
+  { x: 12.0, z: 24.5, w: 3.0, d: 2.4, h: 6.1, rotY: -0.2, style: 'residential' },
+  { x: 19.5, z: 26.0, w: 3.2, d: 2.6, h: 6.4, rotY: -0.15, style: 'residential' }, // JP North cluster
+  { x: 24.0, z: 42.0, w: 3.0, d: 2.5, h: 5.5, rotY: 0.1, style: 'commercial' },
+  { x: -7.4, z: 60.2, w: 3.8, d: 2.8, h: 3.8, rotY: 0.1, style: 'hospital' }, // Bhaktivedanta
+  { x: -58.1, z: -3.7, w: 4.2, d: 3.2, h: 2.9, rotY: 0.08, style: 'cinema-mall' }, // Maxus Mall
+  { x: -49.5, z: -14.0, w: 3.0, d: 2.4, h: 4.5, rotY: 0.05, style: 'residential' },
+  { x: -48.5, z: 7.5, w: 3.2, d: 2.4, h: 4.8, rotY: 0.05, style: 'residential' },
+  { x: 2.6, z: 77.6, w: 4.0, d: 3.2, h: 3.2, rotY: -0.15, style: 'cinema-mall' }, // Thakur Mall
 ];
 
 export const MAP_3D_LANDMARKS: Map3DLandmark[] = [
@@ -310,242 +448,281 @@ export const MAP_3D_LANDMARKS: Map3DLandmark[] = [
   {
     id: 'traffic-garden-3d',
     name: 'Kanakia Traffic Garden',
-    subtitle: 'Theme Traffic Park & Circular Gardens · Directly Opp. Site',
+    subtitle: 'Theme Traffic Park & Circular Gardens · Immediate NNW',
     category: 'parks',
     uiCategoryLabel: 'Parks & Green',
     driveTime: '1 min walk',
-    distance: 'Opp. Site',
-    coords: [-2.8, 0.9, -9.2],
+    distance: 'Opp. Site (160m)',
+    coords: [-2.1, 1.0, -2.9],
     routePoints: [
-      [0, 0.16, 0],
-      [-0.5, 0.16, -4.3],
-      [-2.8, 0.16, -9.2],
+      [0, 0.2, 0],
+      [-1.3, 0.2, -0.3],
+      [-2.1, 0.2, -2.9],
     ],
   },
   {
     id: 'vardhman-fantasy-3d',
     name: 'Vardhman Fantasy Park',
-    subtitle: '7 Wonders Theme Park & Promenade',
+    subtitle: '7 Wonders Theme Park · Mira-Bhayandar Rd (SW)',
     category: 'parks',
     uiCategoryLabel: 'Parks & Green',
     driveTime: '4 mins',
-    distance: '1.2 km',
-    coords: [-15.2, 1.4, 22.2],
+    distance: '1.0 km SW',
+    coords: [-15.8, 1.6, 14.0],
     routePoints: [
-      [0, 0.16, 0],
-      [-1.5, 0.16, -4.4],
-      [-9, 0.16, 7.2],
-      [-15.2, 0.16, 22.2],
+      [0, 0.2, 0],
+      [0.8, 0.2, 0.9],
+      [-5.4, 0.2, 4.3],
+      [-13.7, 0.2, 15.4],
+      [-15.8, 0.2, 14.0],
     ],
   },
   {
-    id: 'vasai-creek-3d',
-    name: 'Vasai Creek Waterfront Greens',
-    subtitle: 'Mangrove Sanctuary Horizon & Creek Vistas',
+    id: 'ghodbunder-estuary-3d',
+    name: 'Vasai Creek & Yeoor Hills Ridge',
+    subtitle: 'Ghodbunder Estuary, SGNP Foothills & Creek Horizon',
     category: 'parks',
     uiCategoryLabel: 'Parks & Green',
-    driveTime: 'View Corridors',
-    distance: 'North Vista',
-    coords: [5.5, 1.2, -31.5],
+    driveTime: '5 mins',
+    distance: '1.4 km NE/E',
+    coords: [24.0, 2.0, -18.3],
     routePoints: [
-      [0, 0.16, 0],
-      [4.5, 0.16, -4.2],
-      [9.5, 0.16, -15],
-      [5.5, 0.16, -31.5],
+      [0, 0.2, 0],
+      [0.8, 0.2, 0.9],
+      [12.5, 0.2, -12.5],
+      [24.0, 0.2, -18.3],
     ],
   },
+
   // TRANSIT & METRO
   {
-    id: 'pandurangwadi-metro-3d',
-    name: 'Pandurangwadi Metro (Line 9)',
-    subtitle: 'Operational / Elevated Red Line Station',
+    id: 'kashigaon-metro-3d',
+    name: 'Kashigaon Metro (Line 9)',
+    subtitle: 'Elevated Red Line Interchange · Mira-Bhayandar Rd × NH-48',
     category: 'transit',
     uiCategoryLabel: 'Transit & Metro',
-    driveTime: '4 mins',
-    distance: '0.7 km',
-    coords: [18.5, 2.3, -1.5],
+    driveTime: '6 mins',
+    distance: '2.0 km SSE',
+    coords: [15.3, 2.6, 41.3],
     routePoints: [
-      [0, 0.16, 0],
-      [4.5, 0.16, -4.2],
-      [11, 0.16, -2.5],
-      [18.5, 0.16, -1.5],
+      [0, 0.2, 0],
+      [0.8, 0.2, 0.9],
+      [-5.4, 0.2, 4.3],
+      [8.5, 0.2, 20.5],
+      [15.3, 0.2, 41.3],
+    ],
+  },
+  {
+    id: 'miragaon-metro-3d',
+    name: 'Miragaon Metro & Kashimira Flyover',
+    subtitle: 'Metro Line 9 & NH-48 Express Junction',
+    category: 'transit',
+    uiCategoryLabel: 'Transit & Metro',
+    driveTime: '7 mins',
+    distance: '2.7 km SSE',
+    coords: [16.2, 2.6, 57.8],
+    routePoints: [
+      [0, 0.2, 0],
+      [0.8, 0.2, 0.9],
+      [-5.4, 0.2, 4.3],
+      [8.5, 0.2, 20.5],
+      [19.5, 0.2, 41.0],
+      [16.2, 0.2, 57.8],
     ],
   },
   {
     id: 'mira-station-3d',
     name: 'Mira Road Railway Station',
-    subtitle: 'Western Suburban Rail Line Hub',
+    subtitle: 'Western Suburban Rail Hub (West-Southwest)',
     category: 'transit',
     uiCategoryLabel: 'Transit & Metro',
-    driveTime: '7 mins',
-    distance: '2.6 km',
-    coords: [-33.2, 2.2, 8.2],
+    driveTime: '8 mins',
+    distance: '2.4 km WSW',
+    coords: [-41.2, 2.2, 33.7],
     routePoints: [
-      [0, 0.16, 0],
-      [-9, 0.16, 7.2],
-      [-18, 0.16, 9],
-      [-33.2, 0.16, 8.2],
+      [0, 0.2, 0],
+      [0.8, 0.2, 0.9],
+      [-5.4, 0.2, 4.3],
+      [-19.0, 0.2, 17.5],
+      [-26.8, 0.2, 25.4],
+      [-41.2, 0.2, 33.7],
     ],
   },
-  {
-    id: 'kashigaon-metro-3d',
-    name: 'Kashigaon Metro Interchange',
-    subtitle: 'Double-Decker Metro Line 9 Overpass',
-    category: 'transit',
-    uiCategoryLabel: 'Transit & Metro',
-    driveTime: '6 mins',
-    distance: '1.9 km',
-    coords: [34.5, 2.3, 6.0],
-    routePoints: [
-      [0, 0.16, 0],
-      [8.5, 0.16, 6.5],
-      [26, 0.16, 9],
-      [34.5, 0.16, 6.0],
-    ],
-  },
+
   // SCHOOLS
   {
     id: 'rbk-school-3d',
     name: 'RBK International School',
-    subtitle: 'Beverly Park · ICSE & IGCSE Campus',
+    subtitle: 'Beverly Park · ICSE & IGCSE Campus (SSW)',
     category: 'schools',
     uiCategoryLabel: 'Schools',
-    driveTime: '4 mins',
-    distance: '0.8 km',
-    coords: [-12.8, 2.5, -14.2],
+    driveTime: '2 mins',
+    distance: '0.46 km SSW',
+    coords: [-4.5, 2.6, 9.1],
     routePoints: [
-      [0, 0.16, 0],
-      [-7, 0.16, -5.2],
-      [-12.5, 0.16, -13],
+      [0, 0.2, 0],
+      [0.8, 0.2, 0.9],
+      [-5.4, 0.2, 4.3],
+      [-4.5, 0.2, 9.1],
     ],
   },
   {
     id: 'seven-square-3d',
     name: 'Seven Square Academy',
-    subtitle: 'CBSE Co-Ed Institution · Deepak Hospital Rd',
+    subtitle: 'Queens Park / Golden Nest Circle (West)',
     category: 'schools',
     uiCategoryLabel: 'Schools',
-    driveTime: '5 mins',
-    distance: '1.4 km',
-    coords: [-21.5, 2.4, 21.0],
+    driveTime: '4 mins',
+    distance: '0.96 km W',
+    coords: [-21.0, 2.8, -2.7],
     routePoints: [
-      [0, 0.16, 0],
-      [-9, 0.16, 7.2],
-      [-19, 0.16, 20],
-      [-21.5, 0.16, 21.0],
+      [0, 0.2, 0],
+      [-2.8, 0.2, -3.1],
+      [-10.5, 0.2, -3.8],
+      [-21.0, 0.2, -2.7],
     ],
   },
   {
-    id: 'nl-dalmia-3d',
-    name: 'N. L. Dalmia High School & Inst.',
-    subtitle: 'Srishti Sector · Premier School & College',
+    id: 'lr-tiwari-3d',
+    name: 'L.R. Tiwari College & Kanakia Campus',
+    subtitle: 'Gaurav City / Kanakia Road Northeast',
     category: 'schools',
     uiCategoryLabel: 'Schools',
-    driveTime: '7 mins',
-    distance: '2.2 km',
-    coords: [12.5, 2.5, 24.5],
+    driveTime: '3 mins',
+    distance: '0.7 km NNE',
+    coords: [10.0, 3.0, -12.9],
     routePoints: [
-      [0, 0.16, 0],
-      [8.5, 0.16, 6.5],
-      [9, 0.16, 24],
-      [12.5, 0.16, 24.5],
+      [0, 0.2, 0],
+      [0.8, 0.2, 0.9],
+      [6.5, 0.2, -5.2],
+      [10.0, 0.2, -12.9],
     ],
   },
+
   // HOSPITALS
   {
     id: 'wockhardt-3d',
     name: 'Wockhardt Multispeciality Hospital',
-    subtitle: '24×7 Tertiary Cardiac & Trauma Care',
+    subtitle: '24×7 Tertiary Care · Station Rd Corridor (SW)',
     category: 'hospitals',
     uiCategoryLabel: 'Hospitals',
     driveTime: '6 mins',
-    distance: '1.9 km',
-    coords: [-18.5, 2.8, 13.5],
+    distance: '1.66 km SW',
+    coords: [-26.8, 2.8, 25.4],
     routePoints: [
-      [0, 0.16, 0],
-      [-9, 0.16, 7.2],
-      [-18.5, 0.16, 13.5],
+      [0, 0.2, 0],
+      [0.8, 0.2, 0.9],
+      [-5.4, 0.2, 4.3],
+      [-19.0, 0.2, 17.5],
+      [-26.8, 0.2, 25.4],
     ],
   },
   {
     id: 'bhaktivedanta-3d',
-    name: 'Bhaktivedanta Hospital',
-    subtitle: 'Multi-Speciality Research Institute (NABH)',
+    name: 'Bhaktivedanta Hospital (NABH)',
+    subtitle: 'Multi-Speciality Research Institute · S/SSW',
     category: 'hospitals',
     uiCategoryLabel: 'Hospitals',
-    driveTime: '7 mins',
-    distance: '2.4 km',
-    coords: [18.5, 2.6, 21.0],
+    driveTime: '8 mins',
+    distance: '2.74 km S',
+    coords: [-7.4, 2.8, 60.2],
     routePoints: [
-      [0, 0.16, 0],
-      [8.5, 0.16, 6.5],
-      [16.5, 0.16, 18],
-      [18.5, 0.16, 21.0],
+      [0, 0.2, 0],
+      [0.8, 0.2, 0.9],
+      [-5.4, 0.2, 4.3],
+      [5.5, 0.2, 32.0],
+      [0.2, 0.2, 52.0],
+      [-7.4, 0.2, 60.2],
     ],
   },
+
   // SHOPPING & LIFESTYLE
   {
     id: 'cinemax-star-3d',
-    name: 'Cinemax & Star Bazaar Kanakia',
-    subtitle: 'High-Street Groceries, Dining & Multiplex',
+    name: 'MovieMax (Cinemax) Cinema',
+    subtitle: 'Kanakia Rd × Mira-Bhayandar Link Junction',
     category: 'shopping',
     uiCategoryLabel: 'Shopping',
     driveTime: '2 mins',
-    distance: '0.4 km',
-    coords: [12.8, 2.8, 11.5],
+    distance: '0.31 km SW',
+    coords: [-5.4, 2.6, 4.3],
     routePoints: [
-      [0, 0.16, 0],
-      [8.5, 0.16, 6.5],
-      [12.8, 0.16, 11.5],
+      [0, 0.2, 0],
+      [0.8, 0.2, 0.9],
+      [-5.4, 0.2, 4.3],
+    ],
+  },
+  {
+    id: 'star-bazaar-3d',
+    name: "Star Bazaar & McDonald's",
+    subtitle: 'Mira-Bhayandar Main Road Hub (SW)',
+    category: 'shopping',
+    uiCategoryLabel: 'Shopping',
+    driveTime: '4 mins',
+    distance: '0.93 km SW',
+    coords: [-13.7, 2.6, 15.4],
+    routePoints: [
+      [0, 0.2, 0],
+      [0.8, 0.2, 0.9],
+      [-5.4, 0.2, 4.3],
+      [-13.7, 0.2, 15.4],
     ],
   },
   {
     id: 'maxus-mall-3d',
     name: 'Maxus Mall & Multiplex',
-    subtitle: 'Shopping Mall, Fashion & Entertainment',
+    subtitle: 'Uttan Rd, Bhayandar West (Due West)',
     category: 'shopping',
     uiCategoryLabel: 'Shopping',
-    driveTime: '8 mins',
-    distance: '2.9 km',
-    coords: [-29.0, 2.8, -11.5],
+    driveTime: '9 mins',
+    distance: '2.63 km W',
+    coords: [-58.1, 2.8, -3.7],
     routePoints: [
-      [0, 0.16, 0],
-      [-7, 0.16, -5.2],
-      [-22, 0.16, -8],
-      [-29.0, 0.16, -11.5],
+      [0, 0.2, 0],
+      [-2.8, 0.2, -3.1],
+      [-22.5, 0.2, -2.0],
+      [-38.5, 0.2, -3.4],
+      [-58.1, 0.2, -3.7],
     ],
   },
+
   // CONNECTIVITY
   {
-    id: 'weh-nh48-3d',
-    name: 'Western Express Highway (NH-48)',
-    subtitle: 'Direct Signal-Free Artery to Borivali, BKC & CSMIA',
+    id: 'weh-fountain-3d',
+    name: 'NH-48 & Vasai Creek Bridge',
+    subtitle: 'Hotel Fountain Junction · Ghodbunder & Highway Split',
     category: 'connectivity',
     uiCategoryLabel: 'Connectivity',
-    driveTime: '5 mins',
-    distance: '2.1 km',
-    coords: [36.5, 1.8, 10.5],
+    driveTime: '8 mins',
+    distance: '2.7 km E',
+    coords: [58.8, 2.6, 2.6],
     routePoints: [
-      [0, 0.16, 0],
-      [8.5, 0.16, 6.5],
-      [26, 0.16, 9],
-      [36.5, 0.16, 10.5],
+      [0, 0.2, 0],
+      [0.8, 0.2, 0.9],
+      [11.5, 0.2, -3.2],
+      [33.5, 0.2, 16.0],
+      [42.5, 0.2, 7.5],
+      [58.8, 0.2, 2.6],
     ],
   },
   {
     id: 'thakur-mall-3d',
     name: 'Dahisar Check Naka & Thakur Mall',
-    subtitle: 'Gateway to South Mumbai & Borivali National Park',
+    subtitle: 'Western Express Highway (NH-48) South Gateway',
     category: 'connectivity',
     uiCategoryLabel: 'Connectivity',
     driveTime: '11 mins',
-    distance: '4.2 km',
-    coords: [41.0, 2.4, 34.0],
+    distance: '3.51 km S',
+    coords: [2.6, 2.8, 77.6],
     routePoints: [
-      [0, 0.16, 0],
-      [16.5, 0.16, 7],
-      [38, 0.16, 12],
-      [41.0, 0.16, 34.0],
+      [0, 0.2, 0],
+      [0.8, 0.2, 0.9],
+      [-5.4, 0.2, 4.3],
+      [8.5, 0.2, 20.5],
+      [19.5, 0.2, 41.0],
+      [16.2, 0.2, 57.8],
+      [8.2, 0.2, 69.5],
+      [2.6, 0.2, 77.6],
     ],
   },
 ];

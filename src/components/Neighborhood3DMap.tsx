@@ -19,7 +19,10 @@ import {
   MAP_3D_LANDMARKS,
   MAP_PARKS,
   MAP_ROADS,
+  NORTH_CREEK_BANK_POLYGON,
   SURROUNDING_BUILDINGS,
+  VASAI_CREEK_POLYGON,
+  YEOOR_HILL_PEAKS,
   type Map3DLandmark,
   type MapLandmarkCategory,
 } from '../data/neighborhood3dData';
@@ -39,43 +42,42 @@ interface ProjectedPin {
 const CATEGORIES: {
   id: MapLandmarkCategory;
   label: string;
-  shortLabel: string;
   dotColor: string;
 }[] = [
-  { id: 'overview', label: 'All Overview', shortLabel: 'Overview', dotColor: '#e2c07d' },
-  { id: 'parks', label: 'Parks & Green', shortLabel: 'Parks', dotColor: '#4ade80' },
-  { id: 'transit', label: 'Transit & Metro', shortLabel: 'Transit', dotColor: '#fb7185' },
-  { id: 'schools', label: 'Schools', shortLabel: 'Schools', dotColor: '#60a5fa' },
-  { id: 'hospitals', label: 'Hospitals', shortLabel: 'Hospitals', dotColor: '#f87171' },
-  { id: 'shopping', label: 'Shopping & Mall', shortLabel: 'Shopping', dotColor: '#f59e0b' },
-  { id: 'connectivity', label: 'Highways & Links', shortLabel: 'Connectivity', dotColor: '#38bdf8' },
+  { id: 'overview', label: 'All Overview', dotColor: '#e2c07d' },
+  { id: 'parks', label: 'Parks & Green', dotColor: '#4ade80' },
+  { id: 'transit', label: 'Transit & Metro', dotColor: '#fb7185' },
+  { id: 'schools', label: 'Schools', dotColor: '#60a5fa' },
+  { id: 'hospitals', label: 'Hospitals', dotColor: '#f87171' },
+  { id: 'shopping', label: 'Shopping & Mall', dotColor: '#f59e0b' },
+  { id: 'connectivity', label: 'Highways & Links', dotColor: '#38bdf8' },
 ];
 
-type CameraPresetId = 'aerial' | 'front-park' | 'metro-highway' | 'creek-vista';
+type CameraPresetId = 'aerial' | 'google-map' | 'metro-highway' | 'creek-vista';
 
 const CAMERA_PRESETS: Record<
   CameraPresetId,
   { label: string; pos: [number, number, number]; target: [number, number, number] }
 > = {
   aerial: {
-    label: 'Aerial Panorama',
-    pos: [18, 28, 35],
-    target: [0, 3.0, -3],
+    label: 'Site Aerial (360°)',
+    pos: [-11.5, 16.5, 17.5],
+    target: [0.5, 2.2, -3.5],
   },
-  'front-park': {
-    label: 'Traffic Garden Front',
-    pos: [-16, 10.5, -18],
-    target: [0, 4.2, -1],
+  'google-map': {
+    label: 'Google Maps North-Up',
+    pos: [-1.0, 74.0, 62.0],
+    target: [-2.0, 0.5, 10.0],
   },
   'metro-highway': {
     label: 'NH-48 & Metro 9',
-    pos: [43, 18, 17],
-    target: [8, 2.4, 0],
+    pos: [34.0, 26.0, 64.0],
+    target: [10.0, 1.5, 30.0],
   },
   'creek-vista': {
-    label: 'Creek & Yeoor Vista',
-    pos: [-24, 15, 22],
-    target: [8, 2.5, -18],
+    label: 'Creek & Yeoor Hills',
+    pos: [-16.0, 22.0, 24.0],
+    target: [24.0, 2.0, -8.0],
   },
 };
 
@@ -92,11 +94,21 @@ function pointInPolygon(x: number, z: number, poly: [number, number][]): boolean
   return inside;
 }
 
+function buildPolygonShape(poly: [number, number][]): THREE.Shape {
+  const shape = new THREE.Shape();
+  poly.forEach(([px, pz], idx) => {
+    if (idx === 0) shape.moveTo(px, -pz);
+    else shape.lineTo(px, -pz);
+  });
+  shape.closePath();
+  return shape;
+}
+
 function buildRibbonGeometry(
   pts: [number, number][],
   width: number,
   y: number,
-  segmentsPerSpan = 14
+  segmentsPerSpan = 16
 ): THREE.BufferGeometry {
   const curve = new THREE.CatmullRomCurve3(pts.map(([x, z]) => new THREE.Vector3(x, y, z)));
   const count = Math.max(24, (pts.length - 1) * segmentsPerSpan);
@@ -121,6 +133,7 @@ function buildRibbonGeometry(
 
     if (i < sampled.length - 1) {
       const base = i * 2;
+      // +Y upward winding
       indices.push(base, base + 2, base + 1, base + 1, base + 2, base + 3);
     }
   }
@@ -133,58 +146,63 @@ function buildRibbonGeometry(
   return geo;
 }
 
+/**
+ * Centerpiece 3D Architectural Elevation of Salasar Ekaanta (matched to EKANTA_Aerial01/02 & Pixeldo Plot):
+ * Aligned along Kanakia Rd / Traffic Garden angle (-0.58 rad).
+ */
 function buildEkaantaElevationMesh(isSunset: boolean): THREE.Group {
   const group = new THREE.Group();
   group.position.set(0, 0, 0);
+  group.rotation.y = -0.58;
 
   const champagneMat = new THREE.MeshStandardMaterial({
-    color: isSunset ? 0xe8d0a2 : 0xf2e8d5,
+    color: isSunset ? 0xe8d0a2 : 0xf4ecdc,
     roughness: 0.34,
-    metalness: 0.18,
+    metalness: 0.16,
   });
   const warmStoneMat = new THREE.MeshStandardMaterial({
-    color: isSunset ? 0xc29e70 : 0xd5c8b4,
+    color: isSunset ? 0xc29e70 : 0xd6c7b0,
     roughness: 0.45,
     metalness: 0.12,
   });
   const goldTrimMat = new THREE.MeshStandardMaterial({
-    color: 0xdab464,
+    color: 0xd9b363,
     roughness: 0.25,
     metalness: 0.68,
     emissive: new THREE.Color(0x5a3e10),
-    emissiveIntensity: isSunset ? 0.35 : 0.14,
+    emissiveIntensity: isSunset ? 0.38 : 0.14,
   });
   const glazedRetailMat = new THREE.MeshStandardMaterial({
-    color: isSunset ? 0xffcf7a : 0x8db6ca,
-    roughness: 0.15,
-    metalness: 0.5,
-    emissive: new THREE.Color(isSunset ? 0xff9f2e : 0x1e3b4d),
-    emissiveIntensity: isSunset ? 0.85 : 0.25,
+    color: isSunset ? 0xffcf7a : 0x8cb8cc,
+    roughness: 0.16,
+    metalness: 0.52,
+    emissive: new THREE.Color(isSunset ? 0xff9f2e : 0x1d3a4b),
+    emissiveIntensity: isSunset ? 0.9 : 0.24,
   });
   const glassSpineMat = new THREE.MeshStandardMaterial({
     color: isSunset ? 0x1e2838 : 0x2c4b61,
     roughness: 0.14,
     metalness: 0.72,
     emissive: new THREE.Color(isSunset ? 0xd99b43 : 0x122635),
-    emissiveIntensity: isSunset ? 0.32 : 0.15,
+    emissiveIntensity: isSunset ? 0.34 : 0.15,
   });
   const windowBandMat = new THREE.MeshStandardMaterial({
-    color: isSunset ? 0xffe4a8 : 0x9ec1d6,
-    roughness: 0.2,
-    metalness: 0.45,
-    emissive: new THREE.Color(isSunset ? 0xf5a638 : 0x264459),
-    emissiveIntensity: isSunset ? 0.58 : 0.16,
+    color: isSunset ? 0xffe4a8 : 0xa5c8dd,
+    roughness: 0.22,
+    metalness: 0.44,
+    emissive: new THREE.Color(isSunset ? 0xf5a638 : 0x254257),
+    emissiveIntensity: isSunset ? 0.62 : 0.16,
   });
   const skyClubGlowMat = new THREE.MeshStandardMaterial({
     color: 0xffd782,
     roughness: 0.18,
     metalness: 0.4,
     emissive: new THREE.Color(0xf6b13c),
-    emissiveIntensity: isSunset ? 1.15 : 0.62,
+    emissiveIntensity: isSunset ? 1.15 : 0.65,
   });
   const deckLawnMat = new THREE.MeshStandardMaterial({
-    color: isSunset ? 0x3b6e42 : 0x4b8f54,
-    roughness: 0.85,
+    color: isSunset ? 0x386d3e : 0x4ca64f,
+    roughness: 0.84,
   });
   const poolMat = new THREE.MeshStandardMaterial({
     color: isSunset ? 0x357d8a : 0x38bdf8,
@@ -194,127 +212,126 @@ function buildEkaantaElevationMesh(isSunset: boolean): THREE.Group {
     emissiveIntensity: 0.4,
   });
 
-  // 1. Landscaped Plot Plinth (matches Ground Floor Plan corner footprint)
-  const plotBase = new THREE.Mesh(new THREE.BoxGeometry(5.6, 0.22, 4.4), warmStoneMat);
-  plotBase.position.set(0, 0.11, 0);
+  // 1. Site Plot Plinth (matched to Ground Plan & Pixeldo trapezoidal footprint)
+  const plotBase = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.16, 2.7), warmStoneMat);
+  plotBase.position.set(0, 0.08, 0);
   plotBase.receiveShadow = true;
   group.add(plotBase);
 
-  // 2. Curved & Sloped Retail + MLCP Podium (Ground to Podium Deck)
-  const podiumBody = new THREE.Mesh(new THREE.BoxGeometry(4.9, 1.5, 3.6), champagneMat);
-  podiumBody.position.set(0, 0.96, 0.15);
+  // 2. Sloped Retail + MLCP Podium & Arcade Portico facing Traffic Garden / Kanakia frontage
+  const podiumBody = new THREE.Mesh(new THREE.BoxGeometry(3.0, 1.15, 2.2), champagneMat);
+  podiumBody.position.set(0, 0.66, 0.05);
   podiumBody.castShadow = true;
   podiumBody.receiveShadow = true;
   group.add(podiumBody);
 
-  // Sloped glass corner retail & entrance portico facing 18m DP Road (-Z)
-  const retailStrip = new THREE.Mesh(new THREE.BoxGeometry(4.55, 0.72, 0.9), glazedRetailMat);
-  retailStrip.position.set(0, 0.56, -1.45);
+  const retailStrip = new THREE.Mesh(new THREE.BoxGeometry(2.8, 0.56, 0.52), glazedRetailMat);
+  retailStrip.position.set(0, 0.42, -0.92);
   group.add(retailStrip);
 
-  const porticoCanopy = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.16, 1.45), goldTrimMat);
-  porticoCanopy.position.set(-0.2, 1.05, -1.75);
+  const porticoCanopy = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.12, 0.9), goldTrimMat);
+  porticoCanopy.position.set(-0.1, 0.78, -1.08);
   porticoCanopy.rotation.x = 0.08;
   group.add(porticoCanopy);
 
-  // Podium top terrace lawn + infinity edge pool
-  const podiumGreen = new THREE.Mesh(new THREE.BoxGeometry(4.5, 0.1, 1.65), deckLawnMat);
-  podiumGreen.position.set(0, 1.76, -0.78);
+  // Podium Top Turf + Swimming Pool + Multi-Sport Green Court (exact EKANTA_Aerial02 match!)
+  const podiumGreen = new THREE.Mesh(new THREE.BoxGeometry(2.75, 0.08, 1.05), deckLawnMat);
+  podiumGreen.position.set(0, 1.27, -0.45);
   group.add(podiumGreen);
 
-  const podiumPool = new THREE.Mesh(new THREE.BoxGeometry(1.45, 0.08, 0.68), poolMat);
-  podiumPool.position.set(-1.1, 1.79, -0.9);
+  const podiumPool = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.06, 0.45), poolMat);
+  podiumPool.position.set(-0.7, 1.3, -0.52);
   group.add(podiumPool);
 
-  // Subtle gold podium cornice band
-  const podiumBand = new THREE.Mesh(new THREE.BoxGeometry(5.05, 0.11, 3.74), goldTrimMat);
-  podiumBand.position.set(0, 1.7, 0.15);
+  const podiumSportCourt = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.06, 0.68), deckLawnMat);
+  podiumSportCourt.position.set(0.75, 1.3, 0.45);
+  group.add(podiumSportCourt);
+
+  const podiumBand = new THREE.Mesh(new THREE.BoxGeometry(3.1, 0.09, 2.3), goldTrimMat);
+  podiumBand.position.set(0, 1.22, 0.05);
   group.add(podiumBand);
 
-  // 3. Twin Sculpted Habitable Wings + Dark Central Glazed Core Spine (Floors 1 - 28)
-  const towerHeight = 9.4;
-  const towerBaseY = 1.72;
+  // 3. Twin Habitable Wings + Dark Central Glazed Core (Floors 1 - 32)
+  const towerHeight = 7.4;
+  const towerBaseY = 1.25;
 
-  const leftWing = new THREE.Mesh(new THREE.BoxGeometry(1.65, towerHeight, 2.25), champagneMat);
-  leftWing.position.set(-1.05, towerBaseY + towerHeight / 2, 0.35);
+  const leftWing = new THREE.Mesh(new THREE.BoxGeometry(1.05, towerHeight, 1.42), champagneMat);
+  leftWing.position.set(-0.68, towerBaseY + towerHeight / 2, 0.18);
   leftWing.rotation.y = 0.06;
   leftWing.castShadow = true;
   leftWing.receiveShadow = true;
   group.add(leftWing);
 
-  const rightWing = new THREE.Mesh(new THREE.BoxGeometry(1.65, towerHeight, 2.25), champagneMat);
-  rightWing.position.set(1.05, towerBaseY + towerHeight / 2, 0.35);
+  const rightWing = new THREE.Mesh(new THREE.BoxGeometry(1.05, towerHeight, 1.42), champagneMat);
+  rightWing.position.set(0.68, towerBaseY + towerHeight / 2, 0.18);
   rightWing.rotation.y = -0.06;
   rightWing.castShadow = true;
   rightWing.receiveShadow = true;
   group.add(rightWing);
 
   const centerSpine = new THREE.Mesh(
-    new THREE.BoxGeometry(0.95, towerHeight + 0.6, 2.05),
+    new THREE.BoxGeometry(0.62, towerHeight + 0.45, 1.28),
     glassSpineMat
   );
-  centerSpine.position.set(0, towerBaseY + (towerHeight + 0.6) / 2, 0.25);
+  centerSpine.position.set(0, towerBaseY + (towerHeight + 0.45) / 2, 0.12);
   centerSpine.castShadow = true;
   group.add(centerSpine);
 
-  // Architectural floor fins & window lit bands along wings
-  for (let f = 0; f < 14; f++) {
-    const fy = towerBaseY + 0.48 + f * 0.66;
-    const fin = new THREE.Mesh(new THREE.BoxGeometry(4.02, 0.08, 2.42), warmStoneMat);
-    fin.position.set(0, fy, 0.35);
+  for (let f = 0; f < 13; f++) {
+    const fy = towerBaseY + 0.42 + f * 0.54;
+    const fin = new THREE.Mesh(new THREE.BoxGeometry(2.55, 0.06, 1.54), warmStoneMat);
+    fin.position.set(0, fy, 0.18);
     group.add(fin);
 
-    const glassBand = new THREE.Mesh(new THREE.BoxGeometry(3.86, 0.26, 2.34), windowBandMat);
-    glassBand.position.set(0, fy - 0.22, 0.35);
+    const glassBand = new THREE.Mesh(new THREE.BoxGeometry(2.44, 0.2, 1.48), windowBandMat);
+    glassBand.position.set(0, fy - 0.17, 0.18);
     group.add(glassBand);
   }
 
-  // Vertical bronze-gold fins framing outer curved corners
-  [-1.9, 1.9].forEach((fx) => {
-    const edgeFin = new THREE.Mesh(new THREE.BoxGeometry(0.12, towerHeight + 1.2, 0.22), goldTrimMat);
-    edgeFin.position.set(fx, towerBaseY + (towerHeight + 1.2) / 2, -0.74);
+  [-1.2, 1.2].forEach((fx) => {
+    const edgeFin = new THREE.Mesh(new THREE.BoxGeometry(0.08, towerHeight + 0.9, 0.14), goldTrimMat);
+    edgeFin.position.set(fx, towerBaseY + (towerHeight + 0.9) / 2, -0.48);
     group.add(edgeFin);
   });
 
-  // 4. Floor 29-30 Double-Height Sky Club & Indoor Amenity Crown
-  const skyClubY = towerBaseY + towerHeight + 0.55;
-  const skyClubGlass = new THREE.Mesh(new THREE.BoxGeometry(3.82, 0.95, 2.2), skyClubGlowMat);
-  skyClubGlass.position.set(0, skyClubY, 0.35);
+  // 4. Floor 33-34 Double-Height Sky Club Crown
+  const skyClubY = towerBaseY + towerHeight + 0.42;
+  const skyClubGlass = new THREE.Mesh(new THREE.BoxGeometry(2.42, 0.72, 1.38), skyClubGlowMat);
+  skyClubGlass.position.set(0, skyClubY, 0.18);
   group.add(skyClubGlass);
 
-  // 5. Sky Lounge Terrace Pergola & Iconic Peaked Architectural Spire
-  const crownBaseY = skyClubY + 0.55;
-  const crownSlab = new THREE.Mesh(new THREE.BoxGeometry(4.1, 0.18, 2.48), goldTrimMat);
-  crownSlab.position.set(0, crownBaseY, 0.35);
+  // 5. Gagana Sky Terrace Pergola & Iconic Peaked Architectural Spire
+  const crownBaseY = skyClubY + 0.42;
+  const crownSlab = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.14, 1.56), goldTrimMat);
+  crownSlab.position.set(0, crownBaseY, 0.18);
   group.add(crownSlab);
 
-  const terraceGreen = new THREE.Mesh(new THREE.BoxGeometry(3.6, 0.08, 1.95), deckLawnMat);
-  terraceGreen.position.set(0, crownBaseY + 0.12, 0.35);
+  const terraceGreen = new THREE.Mesh(new THREE.BoxGeometry(2.26, 0.06, 1.22), deckLawnMat);
+  terraceGreen.position.set(0, crownBaseY + 0.1, 0.18);
   group.add(terraceGreen);
 
-  // Angled architectural crown ribs converging to an apex pinnacle
-  const crownFrame = new THREE.Mesh(new THREE.BoxGeometry(2.8, 0.85, 1.55), champagneMat);
-  crownFrame.position.set(0, crownBaseY + 0.55, 0.35);
+  const crownFrame = new THREE.Mesh(new THREE.BoxGeometry(1.75, 0.65, 1.0), champagneMat);
+  crownFrame.position.set(0, crownBaseY + 0.42, 0.18);
   crownFrame.castShadow = true;
   group.add(crownFrame);
 
-  const crownSpire = new THREE.Mesh(new THREE.ConeGeometry(1.15, 1.65, 4), goldTrimMat);
-  crownSpire.position.set(0, crownBaseY + 1.75, 0.35);
+  const crownSpire = new THREE.Mesh(new THREE.ConeGeometry(0.75, 1.25, 4), goldTrimMat);
+  crownSpire.position.set(0, crownBaseY + 1.35, 0.18);
   crownSpire.rotation.y = Math.PI / 4;
   group.add(crownSpire);
 
-  // Beacon light ring at Ekaanta foundation
+  // Pulse beacon ring
   const beaconRing = new THREE.Mesh(
-    new THREE.RingGeometry(3.1, 3.45, 48),
+    new THREE.RingGeometry(2.1, 2.38, 48),
     new THREE.MeshBasicMaterial({
       color: 0xe2c07d,
       side: THREE.DoubleSide,
       transparent: true,
-      opacity: 0.72,
+      opacity: 0.76,
     })
   );
   beaconRing.rotation.x = -Math.PI / 2;
-  beaconRing.position.set(0, 0.08, 0);
+  beaconRing.position.set(0, 0.06, 0);
   beaconRing.name = 'ekaanta-beacon-ring';
   group.add(beaconRing);
 
@@ -331,9 +348,9 @@ export const Neighborhood3DMap: React.FC<Neighborhood3DMapProps> = ({
   const [showDrawer, setShowDrawer] = useState<boolean>(true);
   const [activePreset, setActivePreset] = useState<CameraPresetId>('aerial');
   const [pinPositions, setPinPositions] = useState<Record<string, ProjectedPin>>({});
+  const [northAngleDeg, setNorthAngleDeg] = useState<number>(0);
   const [copiedAddress, setCopiedAddress] = useState(false);
 
-  // Refs synced to Three.js animation loop without rebuilding WebGL scene
   const skyModeRef = useRef(skyMode);
   skyModeRef.current = skyMode;
 
@@ -353,7 +370,6 @@ export const Neighborhood3DMap: React.FC<Neighborhood3DMapProps> = ({
     [selectedLandmarkId]
   );
 
-  // Trigger camera transition callback stored in ref
   const flyCameraToRef = useRef<
     ((pos: [number, number, number], target: [number, number, number]) => void) | null
   >(null);
@@ -361,26 +377,22 @@ export const Neighborhood3DMap: React.FC<Neighborhood3DMapProps> = ({
   const updateAtmosphereRef = useRef<((mode: 'morning' | 'sunset') => void) | null>(null);
 
   useEffect(() => {
-    if (updateAtmosphereRef.current) {
-      updateAtmosphereRef.current(skyMode);
-    }
+    updateAtmosphereRef.current?.(skyMode);
   }, [skyMode]);
 
   useEffect(() => {
-    if (rebuildRouteRef.current) {
-      rebuildRouteRef.current(selectedLandmark);
-    }
+    rebuildRouteRef.current?.(selectedLandmark);
     if (selectedLandmark && flyCameraToRef.current) {
       const [lx, ly, lz] = selectedLandmark.coords;
       const dist = Math.hypot(lx, lz);
-      const midX = lx * 0.45;
-      const midZ = lz * 0.45;
-      const camLift = Math.max(11, dist * 0.42 + 6);
-      const camOffsetX = lx >= 0 ? -Math.max(10, dist * 0.35) : Math.max(10, dist * 0.35);
-      const camOffsetZ = lz >= 0 ? Math.max(12, dist * 0.52) : -Math.max(12, dist * 0.52);
+      const midX = lx * 0.48;
+      const midZ = lz * 0.48;
+      const camLift = Math.max(12, Math.min(48, dist * 0.56 + 7));
+      const camOffsetX = lx >= 0 ? -Math.max(10, dist * 0.25) : Math.max(10, dist * 0.25);
+      const camOffsetZ = Math.max(14, dist * 0.65);
       flyCameraToRef.current(
         [midX + camOffsetX, camLift, midZ + camOffsetZ],
-        [midX, Math.max(1.2, ly * 0.45), midZ]
+        [midX, Math.max(1.0, ly * 0.35), midZ]
       );
     }
   }, [selectedLandmark]);
@@ -395,11 +407,11 @@ export const Neighborhood3DMap: React.FC<Neighborhood3DMapProps> = ({
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(skyModeRef.current === 'sunset' ? 0x16111c : 0xcde3f0);
     scene.fog = new THREE.FogExp2(
-      skyModeRef.current === 'sunset' ? 0x1c1423 : 0xcde3f0,
-      skyModeRef.current === 'sunset' ? 0.0082 : 0.0068
+      skyModeRef.current === 'sunset' ? 0x1e1526 : 0xcde3f0,
+      skyModeRef.current === 'sunset' ? 0.0046 : 0.0036
     );
 
-    const camera = new THREE.PerspectiveCamera(44, width / height, 0.3, 420);
+    const camera = new THREE.PerspectiveCamera(44, width / height, 0.3, 550);
     camera.position.set(...CAMERA_PRESETS.aerial.pos);
 
     const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
@@ -417,23 +429,23 @@ export const Neighborhood3DMap: React.FC<Neighborhood3DMapProps> = ({
     controls.enableDamping = true;
     controls.dampingFactor = 0.065;
     controls.maxPolarAngle = Math.PI * 0.465;
-    controls.minPolarAngle = 0.14;
-    controls.minDistance = 8;
-    controls.maxDistance = 95;
+    controls.minPolarAngle = 0.12;
+    controls.minDistance = 7;
+    controls.maxDistance = 165;
     controls.update();
 
     // Lighting rig
-    const hemiLight = new THREE.HemisphereLight(0xeef6ff, 0x3b443e, 1.05);
+    const hemiLight = new THREE.HemisphereLight(0xeef6ff, 0x3b443e, 1.08);
     scene.add(hemiLight);
 
     const sunLight = new THREE.DirectionalLight(0xfff4dd, 1.85);
-    sunLight.position.set(28, 42, 24);
+    sunLight.position.set(36, 54, 30);
     sunLight.castShadow = true;
     sunLight.shadow.mapSize.width = 2048;
     sunLight.shadow.mapSize.height = 2048;
     sunLight.shadow.camera.near = 5;
-    sunLight.shadow.camera.far = 140;
-    const d = 48;
+    sunLight.shadow.camera.far = 200;
+    const d = 75;
     sunLight.shadow.camera.left = -d;
     sunLight.shadow.camera.right = d;
     sunLight.shadow.camera.top = d;
@@ -441,16 +453,16 @@ export const Neighborhood3DMap: React.FC<Neighborhood3DMapProps> = ({
     scene.add(sunLight);
 
     const rimLight = new THREE.DirectionalLight(0x9ac6ff, 0.55);
-    rimLight.position.set(-34, 18, -28);
+    rimLight.position.set(-40, 22, -32);
     scene.add(rimLight);
 
-    // Procedural Morning / Sunset Coastal Sky Gradient Dome (smooth mist horizon into Vasai Creek & Yeoor Hills)
+    // Smooth Atmospheric Sky Gradient Dome
     const skyUniforms = {
       topColor: { value: new THREE.Color(skyModeRef.current === 'sunset' ? 0x141021 : 0x5c94c8) },
       midColor: { value: new THREE.Color(skyModeRef.current === 'sunset' ? 0x5a2f4b : 0x9fc6e6) },
       horizonColor: { value: new THREE.Color(skyModeRef.current === 'sunset' ? 0xea934c : 0xdbe9f4) },
     };
-    const skyGeo = new THREE.SphereGeometry(220, 48, 24);
+    const skyGeo = new THREE.SphereGeometry(280, 48, 24);
     const skyMat = new THREE.ShaderMaterial({
       uniforms: skyUniforms,
       side: THREE.BackSide,
@@ -477,92 +489,83 @@ export const Neighborhood3DMap: React.FC<Neighborhood3DMapProps> = ({
         }
       `,
     });
-    const skyDome = new THREE.Mesh(skyGeo, skyMat);
-    scene.add(skyDome);
+    scene.add(new THREE.Mesh(skyGeo, skyMat));
 
-    // Ground Basin + Subtle Urban Coordinate Grid
+    // Ground Basin + Subtle Coordinate Grid
     const groundMat = new THREE.MeshStandardMaterial({
       color: skyModeRef.current === 'sunset' ? 0x202226 : 0xdde1dc,
       roughness: 0.92,
       metalness: 0.04,
     });
-    const groundMesh = new THREE.Mesh(new THREE.PlaneGeometry(420, 420), groundMat);
+    const groundMesh = new THREE.Mesh(new THREE.PlaneGeometry(540, 540), groundMat);
     groundMesh.rotation.x = -Math.PI / 2;
     groundMesh.receiveShadow = true;
     scene.add(groundMesh);
 
-    const gridHelper = new THREE.GridHelper(130, 52, 0xcab07a, 0x8e959c);
-    gridHelper.position.y = 0.025;
+    const gridHelper = new THREE.GridHelper(180, 64, 0xcab07a, 0x8e959c);
+    gridHelper.position.y = 0.02;
     (gridHelper.material as THREE.Material).transparent = true;
-    (gridHelper.material as THREE.Material).opacity = 0.16;
+    (gridHelper.material as THREE.Material).opacity = 0.14;
     scene.add(gridHelper);
 
-    // North Waterfront: Vasai Creek Shimmering Water Plane (-Z < -32 clear to horizon)
+    // Diagonal Vasai Creek Polygon (True NW-to-SE coastal waterway matching Google Maps)
     const waterMat = new THREE.MeshStandardMaterial({
       color: skyModeRef.current === 'sunset' ? 0x1a2c3d : 0x4b87a8,
       roughness: 0.16,
       metalness: 0.62,
       emissive: new THREE.Color(skyModeRef.current === 'sunset' ? 0x2c1b29 : 0x0f2d42),
       emissiveIntensity: 0.35,
+      side: THREE.DoubleSide,
     });
-    const waterMesh = new THREE.Mesh(new THREE.PlaneGeometry(420, 180, 24, 10), waterMat);
-    waterMesh.rotation.x = -Math.PI / 2;
-    waterMesh.position.set(-4, 0.04, -122);
+    const creekGeo = new THREE.ShapeGeometry(buildPolygonShape(VASAI_CREEK_POLYGON));
+    creekGeo.rotateX(-Math.PI / 2);
+    const waterMesh = new THREE.Mesh(creekGeo, waterMat);
+    waterMesh.position.y = 0.04;
     scene.add(waterMesh);
 
-    // East Horizon: Yeoor Hills / Sanjay Gandhi National Park Sculpted Ridge (+X > 52)
-    const hillsGroup = new THREE.Group();
-    const hillMat = new THREE.MeshStandardMaterial({
-      color: skyModeRef.current === 'sunset' ? 0x1c2b21 : 0x466d4a,
-      roughness: 0.92,
-    });
-    const hillPeaks: [number, number, number, number][] = [
-      [58, -32, 16, 13],
-      [62, -14, 18, 16],
-      [66, 8, 22, 19],
-      [61, 28, 17, 14],
-      [69, 44, 20, 15],
-    ];
-    hillPeaks.forEach(([hx, hz, hr, hh]) => {
-      const hill = new THREE.Mesh(new THREE.ConeGeometry(hr, hh, 7), hillMat);
-      hill.position.set(hx, hh * 0.44, hz);
-      hill.rotation.y = hx * 0.2;
-      hillsGroup.add(hill);
-    });
-    scene.add(hillsGroup);
-
-    // Parks & Kanakia Traffic Garden (matched directly from 360 drone geometry)
+    // Opposite Northern Creek Shore (Fountain City / Royal Garden peninsula across Vasai Creek Bridge)
     const grassMat = new THREE.MeshStandardMaterial({
       color: skyModeRef.current === 'sunset' ? 0x284d30 : 0x5c9b5d,
       roughness: 0.88,
     });
+    const northBankGeo = new THREE.ShapeGeometry(buildPolygonShape(NORTH_CREEK_BANK_POLYGON));
+    northBankGeo.rotateX(-Math.PI / 2);
+    const northBankMesh = new THREE.Mesh(northBankGeo, grassMat);
+    northBankMesh.position.y = 0.05;
+    scene.add(northBankMesh);
+
+    // Yeoor / SGNP East & SE Forested Mountain Ridge (exact match to Google Maps East/SE mountains)
+    const hillMat = new THREE.MeshStandardMaterial({
+      color: skyModeRef.current === 'sunset' ? 0x1c2b21 : 0x426b46,
+      roughness: 0.92,
+    });
+    YEOOR_HILL_PEAKS.forEach(([hx, hz, hr, hh]) => {
+      const hill = new THREE.Mesh(new THREE.ConeGeometry(hr, hh, 7), hillMat);
+      hill.position.set(hx, hh * 0.44, hz);
+      hill.rotation.y = hx * 0.23;
+      scene.add(hill);
+    });
+
+    // Parks, Mangroves & Detailed Kanakia Traffic Garden (matched directly to Pixeldo 360 & Google Maps)
     const mangroveMat = new THREE.MeshStandardMaterial({
       color: skyModeRef.current === 'sunset' ? 0x1f3c29 : 0x3b7646,
       roughness: 0.9,
-    });
-    const parkWalkMat = new THREE.MeshStandardMaterial({
-      color: skyModeRef.current === 'sunset' ? 0x625747 : 0xd5cbb8,
-      roughness: 0.85,
     });
     const canopyMat = new THREE.MeshStandardMaterial({
       color: skyModeRef.current === 'sunset' ? 0x2d5a36 : 0x3d8248,
       roughness: 0.85,
     });
     const trunkMat = new THREE.MeshStandardMaterial({ color: 0x5c4331, roughness: 0.9 });
+    const terracottaWalkMat = new THREE.MeshStandardMaterial({ color: 0xc26e4b, roughness: 0.72 });
+    const creamWalkMat = new THREE.MeshStandardMaterial({ color: 0xe6dcc8, roughness: 0.78 });
 
     const treeMatrices: THREE.Matrix4[] = [];
     const trunkMatrices: THREE.Matrix4[] = [];
     const dummy = new THREE.Object3D();
 
     MAP_PARKS.forEach((park) => {
-      const shape = new THREE.Shape();
-      park.polygon.forEach(([px, pz], idx) => {
-        if (idx === 0) shape.moveTo(px, -pz);
-        else shape.lineTo(px, -pz);
-      });
-      shape.closePath();
-
-      const extrudeGeo = new THREE.ExtrudeGeometry(shape, { depth: 0.14, bevelEnabled: false });
+      const shape = buildPolygonShape(park.polygon);
+      const extrudeGeo = new THREE.ExtrudeGeometry(shape, { depth: 0.12, bevelEnabled: false });
       extrudeGeo.rotateX(-Math.PI / 2);
       const parkMesh = new THREE.Mesh(
         extrudeGeo,
@@ -572,35 +575,30 @@ export const Neighborhood3DMap: React.FC<Neighborhood3DMapProps> = ({
       parkMesh.receiveShadow = true;
       scene.add(parkMesh);
 
-      // Detailed Kanakia Traffic Garden circular tracks & gazebo
+      // Authentic Traffic Garden terracotta walkways & circular traffic roundabouts (observed in Pixeldo 360)
       if (park.id === 'traffic-garden') {
-        const cx = -2.8;
-        const cz = -9.4;
-        const outerTrack = new THREE.Mesh(
-          new THREE.RingGeometry(1.75, 2.25, 36),
-          new THREE.MeshStandardMaterial({ color: 0x363b42, roughness: 0.78 })
-        );
-        outerTrack.rotation.x = -Math.PI / 2;
-        outerTrack.position.set(cx, 0.19, cz);
-        scene.add(outerTrack);
+        const cx = -1.9;
+        const cz = -3.1;
+        const ring1 = new THREE.Mesh(new THREE.RingGeometry(0.65, 0.95, 28), terracottaWalkMat);
+        ring1.rotation.x = -Math.PI / 2;
+        ring1.position.set(cx + 0.45, 0.17, cz - 0.15);
+        scene.add(ring1);
 
-        const crossWalk1 = new THREE.Mesh(new THREE.BoxGeometry(5.6, 0.04, 0.42), parkWalkMat);
-        crossWalk1.position.set(cx, 0.19, cz);
-        scene.add(crossWalk1);
+        const ring2 = new THREE.Mesh(new THREE.RingGeometry(0.45, 0.7, 24), creamWalkMat);
+        ring2.rotation.x = -Math.PI / 2;
+        ring2.position.set(cx - 0.65, 0.17, cz + 0.65);
+        scene.add(ring2);
 
-        const crossWalk2 = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.04, 4.8), parkWalkMat);
-        crossWalk2.position.set(cx, 0.19, cz);
-        scene.add(crossWalk2);
+        const walkway = new THREE.Mesh(new THREE.BoxGeometry(2.8, 0.03, 0.28), terracottaWalkMat);
+        walkway.position.set(cx - 0.1, 0.17, cz + 0.25);
+        walkway.rotation.y = -0.58;
+        scene.add(walkway);
 
-        const gazebo = new THREE.Mesh(
-          new THREE.ConeGeometry(0.7, 0.65, 6),
-          new THREE.MeshStandardMaterial({ color: 0xc26e4b, roughness: 0.65 })
-        );
-        gazebo.position.set(cx, 0.62, cz);
+        const gazebo = new THREE.Mesh(new THREE.ConeGeometry(0.42, 0.45, 6), terracottaWalkMat);
+        gazebo.position.set(cx + 0.45, 0.42, cz - 0.15);
         scene.add(gazebo);
       }
 
-      // Compute polygon bounds to populate procedural trees cleanly inside polygon
       let minX = Infinity,
         maxX = -Infinity,
         minZ = Infinity,
@@ -614,28 +612,26 @@ export const Neighborhood3DMap: React.FC<Neighborhood3DMapProps> = ({
 
       let placed = 0;
       let tries = 0;
-      // Deterministic pseudo-random per park id
       let seed = park.id.split('').reduce((acc, ch) => acc + ch.charCodeAt(0) * 13, 17);
       const rand = () => {
         seed = (seed * 16807) % 2147483647;
         return (seed - 1) / 2147483646;
       };
 
-      while (placed < park.treeCount && tries < park.treeCount * 10) {
+      while (placed < park.treeCount && tries < park.treeCount * 12) {
         tries++;
         const tx = minX + rand() * (maxX - minX);
         const tz = minZ + rand() * (maxZ - minZ);
         if (pointInPolygon(tx, tz, park.polygon)) {
-          // Keep trees out of Traffic Garden center gazebo
-          if (park.id === 'traffic-garden' && Math.hypot(tx - -2.8, tz - -9.4) < 1.35) continue;
-          const sc = 0.72 + rand() * 0.55;
-          dummy.position.set(tx, 0.25 * sc, tz);
+          if (park.id === 'traffic-garden' && Math.hypot(tx - -1.9, tz - -3.1) < 1.05) continue;
+          const sc = 0.52 + rand() * 0.45;
+          dummy.position.set(tx, 0.2 * sc, tz);
           dummy.scale.set(sc, sc, sc);
           dummy.updateMatrix();
           trunkMatrices.push(dummy.matrix.clone());
 
-          dummy.position.set(tx, 0.68 * sc, tz);
-          dummy.scale.set(sc * 1.1, sc * 1.25, sc * 1.1);
+          dummy.position.set(tx, 0.55 * sc, tz);
+          dummy.scale.set(sc * 1.1, sc * 1.2, sc * 1.1);
           dummy.updateMatrix();
           treeMatrices.push(dummy.matrix.clone());
           placed++;
@@ -645,12 +641,12 @@ export const Neighborhood3DMap: React.FC<Neighborhood3DMapProps> = ({
 
     if (treeMatrices.length > 0) {
       const canopyInst = new THREE.InstancedMesh(
-        new THREE.DodecahedronGeometry(0.42, 0),
+        new THREE.DodecahedronGeometry(0.36, 0),
         canopyMat,
         treeMatrices.length
       );
       const trunkInst = new THREE.InstancedMesh(
-        new THREE.CylinderGeometry(0.06, 0.08, 0.36, 5),
+        new THREE.CylinderGeometry(0.05, 0.07, 0.32, 5),
         trunkMat,
         trunkMatrices.length
       );
@@ -661,7 +657,7 @@ export const Neighborhood3DMap: React.FC<Neighborhood3DMapProps> = ({
       scene.add(canopyInst);
     }
 
-    // Roads, Expressways, Western Railway & Elevated Metro Line 9
+    // Roads, Expressways (NH-48 + Vasai Crk Bridge), Western Railway & Metro Line 9 Viaduct
     const animatedMetroCars: { mesh: THREE.Mesh; curve: THREE.CatmullRomCurve3; offset: number }[] = [];
     const animatedTrafficPulses: { mesh: THREE.Mesh; curve: THREE.CatmullRomCurve3; offset: number }[] = [];
 
@@ -676,7 +672,7 @@ export const Neighborhood3DMap: React.FC<Neighborhood3DMapProps> = ({
       side: THREE.DoubleSide,
     });
     const highwayMat = new THREE.MeshStandardMaterial({
-      color: skyModeRef.current === 'sunset' ? 0x1f242c : 0x343a44,
+      color: skyModeRef.current === 'sunset' ? 0x1f242c : 0x323842,
       roughness: 0.72,
       side: THREE.DoubleSide,
     });
@@ -686,10 +682,7 @@ export const Neighborhood3DMap: React.FC<Neighborhood3DMapProps> = ({
       metalness: 0.15,
       side: THREE.DoubleSide,
     });
-    const metroStripMat = new THREE.MeshBasicMaterial({
-      color: 0xef4444,
-      side: THREE.DoubleSide,
-    });
+    const metroStripMat = new THREE.MeshBasicMaterial({ color: 0xef4444, side: THREE.DoubleSide });
     const dividerMat = new THREE.MeshBasicMaterial({
       color: 0xe2c07d,
       transparent: true,
@@ -699,22 +692,23 @@ export const Neighborhood3DMap: React.FC<Neighborhood3DMapProps> = ({
 
     MAP_ROADS.forEach((road) => {
       if (road.kind === 'metro') {
-        const y = road.elevatedY ?? 1.55;
+        const y = road.elevatedY ?? 1.65;
         const curve = new THREE.CatmullRomCurve3(
           road.points.map(([x, z]) => new THREE.Vector3(x, y, z))
         );
-        const deckGeo = buildRibbonGeometry(road.points, road.width, y, 22);
-        const deckMesh = new THREE.Mesh(deckGeo, metroViaductMat);
+        const deckMesh = new THREE.Mesh(
+          buildRibbonGeometry(road.points, road.width, y, 22),
+          metroViaductMat
+        );
         deckMesh.castShadow = true;
         scene.add(deckMesh);
 
-        // Red-Line edge glow trace
-        const redLineGeo = buildRibbonGeometry(road.points, 0.14, y + 0.05, 22);
-        scene.add(new THREE.Mesh(redLineGeo, metroStripMat));
+        scene.add(
+          new THREE.Mesh(buildRibbonGeometry(road.points, 0.14, y + 0.05, 22), metroStripMat)
+        );
 
-        // Cylindrical concrete viaduct piers
-        const pierPoints = curve.getPoints(18);
-        const pierGeo = new THREE.CylinderGeometry(0.18, 0.24, y, 8);
+        const pierPoints = curve.getPoints(20);
+        const pierGeo = new THREE.CylinderGeometry(0.16, 0.22, y, 8);
         pierPoints.forEach((pt, idx) => {
           if (idx % 2 === 0) {
             const pier = new THREE.Mesh(pierGeo, metroViaductMat);
@@ -724,14 +718,13 @@ export const Neighborhood3DMap: React.FC<Neighborhood3DMapProps> = ({
           }
         });
 
-        // Two sleek Red Line trains gliding along Metro 9 viaduct
-        [0.12, 0.62].forEach((offset) => {
+        [0.14, 0.62].forEach((offset) => {
           const train = new THREE.Mesh(
             new THREE.BoxGeometry(0.45, 0.36, 1.85),
             new THREE.MeshStandardMaterial({
               color: 0xf8fafc,
               emissive: new THREE.Color(0xef4444),
-              emissiveIntensity: 0.75,
+              emissiveIntensity: 0.78,
               roughness: 0.25,
             })
           );
@@ -742,45 +735,44 @@ export const Neighborhood3DMap: React.FC<Neighborhood3DMapProps> = ({
       }
 
       if (road.kind === 'rail') {
-        const ballastGeo = buildRibbonGeometry(road.points, road.width, 0.06, 16);
         const ballastMat = new THREE.MeshStandardMaterial({
           color: 0x5c554c,
           roughness: 0.92,
           side: THREE.DoubleSide,
         });
-        scene.add(new THREE.Mesh(ballastGeo, ballastMat));
-
-        const railGlow = new THREE.Mesh(
-          buildRibbonGeometry(road.points, 0.22, 0.09, 16),
-          new THREE.MeshBasicMaterial({ color: 0xcbd5e1, side: THREE.DoubleSide })
+        scene.add(new THREE.Mesh(buildRibbonGeometry(road.points, road.width, 0.07, 16), ballastMat));
+        scene.add(
+          new THREE.Mesh(
+            buildRibbonGeometry(road.points, 0.22, 0.1, 16),
+            new THREE.MeshBasicMaterial({ color: 0xcbd5e1, side: THREE.DoubleSide })
+          )
         );
-        scene.add(railGlow);
         return;
       }
 
-      const y = road.kind === 'highway' ? 0.08 : road.kind === 'dp-road' ? 0.07 : 0.06;
+      const y = road.kind === 'highway' ? 0.09 : road.kind === 'dp-road' ? 0.075 : 0.065;
       const mat =
         road.kind === 'highway' ? highwayMat : road.kind === 'dp-road' ? dpRoadMat : roadMat;
-      const roadGeo = buildRibbonGeometry(road.points, road.width, y, 18);
-      const roadMesh = new THREE.Mesh(roadGeo, mat);
+      const roadMesh = new THREE.Mesh(buildRibbonGeometry(road.points, road.width, y, 18), mat);
       roadMesh.receiveShadow = true;
       scene.add(roadMesh);
 
-      if (road.kind === 'highway' || road.kind === 'dp-road') {
-        const strip = new THREE.Mesh(
-          buildRibbonGeometry(road.points, 0.1, y + 0.02, 18),
-          dividerMat
+      if (road.kind === 'highway' || road.kind === 'arterial' || road.kind === 'dp-road') {
+        scene.add(
+          new THREE.Mesh(
+            buildRibbonGeometry(road.points, road.kind === 'highway' ? 0.12 : 0.07, y + 0.02, 18),
+            dividerMat
+          )
         );
-        scene.add(strip);
       }
 
       if (road.id === 'weh-nh48') {
         const curve = new THREE.CatmullRomCurve3(
-          road.points.map(([x, z]) => new THREE.Vector3(x, y + 0.1, z))
+          road.points.map(([x, z]) => new THREE.Vector3(x, y + 0.12, z))
         );
-        [0.15, 0.48, 0.82].forEach((offset) => {
+        [0.12, 0.44, 0.76].forEach((offset) => {
           const car = new THREE.Mesh(
-            new THREE.BoxGeometry(0.24, 0.14, 0.55),
+            new THREE.BoxGeometry(0.28, 0.16, 0.65),
             new THREE.MeshBasicMaterial({ color: 0xfde68a })
           );
           scene.add(car);
@@ -789,7 +781,31 @@ export const Neighborhood3DMap: React.FC<Neighborhood3DMapProps> = ({
       }
     });
 
-    // Surrounding Towers (including Shweta Heights w/ solar panels & red court + Kanakia skyline)
+    // MBMC Circular White & Blue Overhead Water Tank (landmark observed beside Ekaanta plot in Aerial01/02 & Pixeldo)
+    const waterTankGroup = new THREE.Group();
+    waterTankGroup.position.set(-1.3, 0, 2.2);
+    const tankLegs = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.45, 0.52, 0.9, 10),
+      new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.75 })
+    );
+    tankLegs.position.y = 0.45;
+    waterTankGroup.add(tankLegs);
+    const tankBowl = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.7, 0.65, 0.55, 18),
+      new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.5 })
+    );
+    tankBowl.position.y = 1.15;
+    tankBowl.castShadow = true;
+    waterTankGroup.add(tankBowl);
+    const tankRim = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.72, 0.72, 0.16, 18),
+      new THREE.MeshStandardMaterial({ color: 0x0ea5e9, roughness: 0.4 })
+    );
+    tankRim.position.y = 1.38;
+    waterTankGroup.add(tankRim);
+    scene.add(waterTankGroup);
+
+    // Surrounding Context Towers (Pixeldo & Google Maps matched)
     const contextWallMat = new THREE.MeshStandardMaterial({
       color: skyModeRef.current === 'sunset' ? 0x3b4252 : 0xe4e0d8,
       roughness: 0.7,
@@ -803,7 +819,7 @@ export const Neighborhood3DMap: React.FC<Neighborhood3DMapProps> = ({
     const contextWindowEmissiveMat = new THREE.MeshStandardMaterial({
       color: skyModeRef.current === 'sunset' ? 0x262d3a : 0xcbd5e1,
       emissive: new THREE.Color(skyModeRef.current === 'sunset' ? 0xf59e0b : 0x000000),
-      emissiveIntensity: skyModeRef.current === 'sunset' ? 0.22 : 0,
+      emissiveIntensity: skyModeRef.current === 'sunset' ? 0.25 : 0,
       roughness: 0.65,
     });
 
@@ -815,30 +831,90 @@ export const Neighborhood3DMap: React.FC<Neighborhood3DMapProps> = ({
       if (b.style === 'shweta') {
         const body = new THREE.Mesh(
           new THREE.BoxGeometry(b.w, b.h, b.d),
-          new THREE.MeshStandardMaterial({ color: 0xeae5dc, roughness: 0.58 })
+          new THREE.MeshStandardMaterial({ color: 0xebe6dd, roughness: 0.58 })
         );
         body.position.y = b.h / 2;
         body.castShadow = true;
         body.receiveShadow = true;
         buildingGroup.add(body);
 
-        // Red terrace court + blue solar arrays spotted directly in Ekaanta's 360 drone shoots
-        const redCourt = new THREE.Mesh(
-          new THREE.BoxGeometry(b.w * 0.44, 0.08, b.d * 0.66),
-          new THREE.MeshStandardMaterial({ color: 0xb94735, roughness: 0.7 })
+        // Signature green astroturf rooftop + blue solar panels observed in Pixeldo nadir shot
+        const greenTurf = new THREE.Mesh(
+          new THREE.BoxGeometry(b.w * 0.48, 0.08, b.d * 0.72),
+          new THREE.MeshStandardMaterial({ color: 0x22c55e, roughness: 0.75 })
         );
-        redCourt.position.set(-b.w * 0.22, b.h + 0.04, 0);
-        buildingGroup.add(redCourt);
+        greenTurf.position.set(-b.w * 0.2, b.h + 0.04, 0);
+        buildingGroup.add(greenTurf);
 
         const solarPanel = new THREE.Mesh(
-          new THREE.BoxGeometry(b.w * 0.36, 0.08, b.d * 0.68),
+          new THREE.BoxGeometry(b.w * 0.36, 0.08, b.d * 0.72),
           new THREE.MeshStandardMaterial({ color: 0x1e3a8a, metalness: 0.65, roughness: 0.22 })
         );
-        solarPanel.position.set(b.w * 0.25, b.h + 0.05, 0);
+        solarPanel.position.set(b.w * 0.26, b.h + 0.05, 0);
         buildingGroup.add(solarPanel);
+      } else if (b.style === 'hermitage-tower') {
+        // KD Hermitage landscaped podium w/ azure kidney pool + purple multi-sport court directly across street
+        const podium = new THREE.Mesh(
+          new THREE.BoxGeometry(b.w, b.h, b.d),
+          new THREE.MeshStandardMaterial({ color: 0xdfd8cb, roughness: 0.68 })
+        );
+        podium.position.y = b.h / 2;
+        podium.receiveShadow = true;
+        buildingGroup.add(podium);
+
+        const azurePool = new THREE.Mesh(
+          new THREE.BoxGeometry(b.w * 0.38, 0.06, b.d * 0.52),
+          new THREE.MeshStandardMaterial({
+            color: 0x38bdf8,
+            roughness: 0.15,
+            emissive: new THREE.Color(0x0284c7),
+            emissiveIntensity: 0.35,
+          })
+        );
+        azurePool.position.set(b.w * 0.18, b.h + 0.04, -b.d * 0.15);
+        buildingGroup.add(azurePool);
+
+        const purpleCourt = new THREE.Mesh(
+          new THREE.BoxGeometry(b.w * 0.44, 0.06, b.d * 0.42),
+          new THREE.MeshStandardMaterial({ color: 0x7c3aed, roughness: 0.65 })
+        );
+        purpleCourt.position.set(-b.w * 0.18, b.h + 0.04, b.d * 0.2);
+        buildingGroup.add(purpleCourt);
+      } else if (b.style === 'cinema-mall') {
+        // MovieMax / Star Bazaar / Maxus / Thakur Mall grey volume with signature crimson band
+        const body = new THREE.Mesh(
+          new THREE.BoxGeometry(b.w, b.h, b.d),
+          new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.5 })
+        );
+        body.position.y = b.h / 2;
+        body.castShadow = true;
+        buildingGroup.add(body);
+
+        const redStrip = new THREE.Mesh(
+          new THREE.BoxGeometry(b.w * 1.02, 0.32, b.d * 1.02),
+          new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.4 })
+        );
+        redStrip.position.y = b.h * 0.72;
+        buildingGroup.add(redStrip);
+      } else if (b.style === 'brown-tower') {
+        const body = new THREE.Mesh(
+          new THREE.BoxGeometry(b.w, b.h, b.d),
+          new THREE.MeshStandardMaterial({ color: 0x7c5846, roughness: 0.62 })
+        );
+        body.position.y = b.h / 2;
+        body.castShadow = true;
+        buildingGroup.add(body);
+      } else if (b.style === 'twin-tall') {
+        const body = new THREE.Mesh(
+          new THREE.BoxGeometry(b.w, b.h, b.d),
+          new THREE.MeshStandardMaterial({ color: 0x525866, roughness: 0.55 })
+        );
+        body.position.y = b.h / 2;
+        body.castShadow = true;
+        buildingGroup.add(body);
       } else {
         const mat =
-          b.style === 'commercial' || b.style === 'mall' ? contextCommercialMat : contextWallMat;
+          b.style === 'commercial' ? contextCommercialMat : contextWallMat;
         const body = new THREE.Mesh(new THREE.BoxGeometry(b.w, b.h, b.d), mat);
         body.position.y = b.h / 2;
         body.castShadow = true;
@@ -846,10 +922,10 @@ export const Neighborhood3DMap: React.FC<Neighborhood3DMapProps> = ({
         buildingGroup.add(body);
 
         const roofBand = new THREE.Mesh(
-          new THREE.BoxGeometry(b.w * 0.92, 0.16, b.d * 0.92),
+          new THREE.BoxGeometry(b.w * 0.92, 0.14, b.d * 0.92),
           contextWindowEmissiveMat
         );
-        roofBand.position.y = b.h + 0.08;
+        roofBand.position.y = b.h + 0.07;
         buildingGroup.add(roofBand);
       }
 
@@ -860,7 +936,7 @@ export const Neighborhood3DMap: React.FC<Neighborhood3DMapProps> = ({
     let ekaantaGroup = buildEkaantaElevationMesh(skyModeRef.current === 'sunset');
     scene.add(ekaantaGroup);
 
-    // Dynamic Route Group for Selected Landmark
+    // Dynamic Glowing Road-Aligned Route Spline
     const routeGroup = new THREE.Group();
     scene.add(routeGroup);
     let activeRouteCurve: THREE.CatmullRomCurve3 | null = null;
@@ -884,42 +960,37 @@ export const Neighborhood3DMap: React.FC<Neighborhood3DMapProps> = ({
       const curve = new THREE.CatmullRomCurve3(pts);
       activeRouteCurve = curve;
 
-      const tubeGeo = new THREE.TubeGeometry(curve, 64, 0.13, 8, false);
-      const tubeMat = new THREE.MeshBasicMaterial({
-        color: 0xf4c465,
-        transparent: true,
-        opacity: 0.9,
-      });
-      routeGroup.add(new THREE.Mesh(tubeGeo, tubeMat));
+      routeGroup.add(
+        new THREE.Mesh(
+          new THREE.TubeGeometry(curve, 72, 0.14, 8, false),
+          new THREE.MeshBasicMaterial({ color: 0xf4c465, transparent: true, opacity: 0.92 })
+        )
+      );
+      routeGroup.add(
+        new THREE.Mesh(
+          new THREE.TubeGeometry(curve, 72, 0.3, 8, false),
+          new THREE.MeshBasicMaterial({ color: 0xe2c07d, transparent: true, opacity: 0.24 })
+        )
+      );
 
-      const haloGeo = new THREE.TubeGeometry(curve, 64, 0.28, 8, false);
-      const haloMat = new THREE.MeshBasicMaterial({
-        color: 0xe2c07d,
-        transparent: true,
-        opacity: 0.24,
-      });
-      routeGroup.add(new THREE.Mesh(haloGeo, haloMat));
-
-      // Moving pulse orb along route
       routePulseOrb = new THREE.Mesh(
-        new THREE.SphereGeometry(0.28, 14, 14),
+        new THREE.SphereGeometry(0.32, 14, 14),
         new THREE.MeshBasicMaterial({ color: 0xffffff })
       );
       routeGroup.add(routePulseOrb);
 
-      // Destination halo beacon
       const [dx, , dz] = landmark.coords;
       const destRing = new THREE.Mesh(
-        new THREE.RingGeometry(0.7, 1.05, 32),
+        new THREE.RingGeometry(0.75, 1.15, 32),
         new THREE.MeshBasicMaterial({
           color: 0xf4c465,
           side: THREE.DoubleSide,
           transparent: true,
-          opacity: 0.85,
+          opacity: 0.88,
         })
       );
       destRing.rotation.x = -Math.PI / 2;
-      destRing.position.set(dx, 0.12, dz);
+      destRing.position.set(dx, 0.14, dz);
       routeGroup.add(destRing);
     };
 
@@ -950,13 +1021,12 @@ export const Neighborhood3DMap: React.FC<Neighborhood3DMapProps> = ({
       };
     };
 
-    // Atmosphere updater (Morning vs Sunset horizon dome + directional tone + Ekaanta warm interior glow)
     updateAtmosphereRef.current = (mode: 'morning' | 'sunset') => {
       const sunset = mode === 'sunset';
       scene.background = new THREE.Color(sunset ? 0x16111c : 0xcde3f0);
       if (scene.fog instanceof THREE.FogExp2) {
         scene.fog.color.set(sunset ? 0x1e1526 : 0xcde3f0);
-        scene.fog.density = sunset ? 0.0072 : 0.0056;
+        scene.fog.density = sunset ? 0.0046 : 0.0036;
       }
       skyUniforms.topColor.value.set(sunset ? 0x141021 : 0x5c94c8);
       skyUniforms.midColor.value.set(sunset ? 0x5a2f4b : 0x9fc6e6);
@@ -968,23 +1038,22 @@ export const Neighborhood3DMap: React.FC<Neighborhood3DMapProps> = ({
 
       sunLight.color.set(sunset ? 0xffa652 : 0xfff4dd);
       sunLight.intensity = sunset ? 1.55 : 1.85;
-      sunLight.position.set(sunset ? -28 : 28, sunset ? 18 : 42, sunset ? -16 : 24);
+      sunLight.position.set(sunset ? -32 : 36, sunset ? 20 : 54, sunset ? -20 : 30);
 
       groundMat.color.set(sunset ? 0x202226 : 0xdde1dc);
       waterMat.color.set(sunset ? 0x1a2c3d : 0x4b87a8);
       waterMat.emissive.set(sunset ? 0x2c1b29 : 0x0f2d42);
-      hillMat.color.set(sunset ? 0x1c2b21 : 0x466d4a);
+      hillMat.color.set(sunset ? 0x1c2b21 : 0x426b46);
       grassMat.color.set(sunset ? 0x284d30 : 0x5c9b5d);
       mangroveMat.color.set(sunset ? 0x1f3c29 : 0x3b7646);
       roadMat.color.set(sunset ? 0x262930 : 0x454a52);
-      dpRoadMat.color.set(sunset ? 0x2a2f39 : 0x4f5661);
-      highwayMat.color.set(sunset ? 0x1f242c : 0x383e47);
+      dpRoadMat.color.set(sunset ? 0x2a2f39 : 0x3b424c);
+      highwayMat.color.set(sunset ? 0x1f242c : 0x323842);
       metroViaductMat.color.set(sunset ? 0x625e57 : 0xbdb9af);
       contextWallMat.color.set(sunset ? 0x3b4252 : 0xe4e0d8);
       contextWindowEmissiveMat.emissive.set(sunset ? 0xf59e0b : 0x000000);
       contextWindowEmissiveMat.emissiveIntensity = sunset ? 0.25 : 0;
 
-      // Dispose previous Ekaanta tower geometries/materials cleanly before swapping
       scene.remove(ekaantaGroup);
       ekaantaGroup.traverse((obj) => {
         if (obj instanceof THREE.Mesh) {
@@ -997,7 +1066,6 @@ export const Neighborhood3DMap: React.FC<Neighborhood3DMapProps> = ({
       scene.add(ekaantaGroup);
     };
 
-    // Resize observer
     const handleResize = () => {
       if (!container) return;
       const nw = container.clientWidth || window.innerWidth;
@@ -1008,7 +1076,6 @@ export const Neighborhood3DMap: React.FC<Neighborhood3DMapProps> = ({
     };
     window.addEventListener('resize', handleResize);
 
-    // Animation loop & HTML 3D pin screen projection
     let rafId = 0;
     let lastPinSync = 0;
     const clock = new THREE.Clock();
@@ -1029,16 +1096,14 @@ export const Neighborhood3DMap: React.FC<Neighborhood3DMapProps> = ({
 
       controls.update();
 
-      // Subtle pulse on Ekaanta beacon ring
       const beaconRing = ekaantaGroup.getObjectByName('ekaanta-beacon-ring');
       if (beaconRing) {
         const s = 1 + Math.sin(elapsed * 2.2) * 0.06;
         beaconRing.scale.set(s, s, 1);
       }
 
-      // Move Metro Line 9 trains & NH-48 traffic dots
       animatedMetroCars.forEach(({ mesh, curve, offset }) => {
-        const u = (elapsed * 0.045 + offset) % 1;
+        const u = (elapsed * 0.038 + offset) % 1;
         const p = curve.getPointAt(u);
         const nextP = curve.getPointAt(Math.min(0.999, u + 0.01));
         mesh.position.set(p.x, p.y + 0.24, p.z);
@@ -1046,14 +1111,13 @@ export const Neighborhood3DMap: React.FC<Neighborhood3DMapProps> = ({
       });
 
       animatedTrafficPulses.forEach(({ mesh, curve, offset }) => {
-        const u = (elapsed * 0.065 + offset) % 1;
+        const u = (elapsed * 0.055 + offset) % 1;
         const p = curve.getPointAt(u);
         const nextP = curve.getPointAt(Math.min(0.999, u + 0.01));
         mesh.position.set(p.x, p.y, p.z);
         mesh.lookAt(nextP.x, nextP.y, nextP.z);
       });
 
-      // Route glow pulse orb traveling from Ekaanta -> Selected Landmark
       if (activeRouteCurve && routePulseOrb) {
         const u = (elapsed * 0.35) % 1;
         const p = activeRouteCurve.getPointAt(u);
@@ -1062,15 +1126,20 @@ export const Neighborhood3DMap: React.FC<Neighborhood3DMapProps> = ({
 
       renderer.render(scene, camera);
 
-      // Update projected pin coordinates (~30fps throttle for crisp React smoothness)
-      if (elapsed - lastPinSync > 0.025) {
+      if (elapsed - lastPinSync > 0.03) {
         lastPinSync = elapsed;
         const cw = container.clientWidth || window.innerWidth;
         const ch = container.clientHeight || window.innerHeight;
         const nextPins: Record<string, ProjectedPin> = {};
 
-        // Hero Ekaanta Spire Pin
-        tempVec.set(0, 14.5, 0).project(camera);
+        // Azimuth for live North compass rotation
+        const dirX = controls.target.x - camera.position.x;
+        const dirZ = controls.target.z - camera.position.z;
+        const bearingRad = Math.atan2(dirX, -dirZ);
+        setNorthAngleDeg(Math.round((-bearingRad * 180) / Math.PI));
+
+        // Hero Ekaanta Pin
+        tempVec.set(0, 11.4, 0).project(camera);
         nextPins.ekaanta = {
           id: 'ekaanta',
           x: (tempVec.x * 0.5 + 0.5) * cw,
@@ -1078,7 +1147,6 @@ export const Neighborhood3DMap: React.FC<Neighborhood3DMapProps> = ({
           visible: tempVec.z > 0 && tempVec.z < 1,
         };
 
-        // Visible landmarks
         const allowed = visibleLandmarkIdsRef.current;
         MAP_3D_LANDMARKS.forEach((lm) => {
           if (!allowed.has(lm.id)) return;
@@ -1113,9 +1181,7 @@ export const Neighborhood3DMap: React.FC<Neighborhood3DMapProps> = ({
   const handlePresetClick = (presetId: CameraPresetId) => {
     setActivePreset(presetId);
     const preset = CAMERA_PRESETS[presetId];
-    if (flyCameraToRef.current) {
-      flyCameraToRef.current(preset.pos, preset.target);
-    }
+    flyCameraToRef.current?.(preset.pos, preset.target);
   };
 
   const handleCopyAddress = () => {
@@ -1137,14 +1203,14 @@ export const Neighborhood3DMap: React.FC<Neighborhood3DMapProps> = ({
         background: skyMode === 'sunset' ? '#16111c' : '#cde3f0',
       }}
     >
-      {/* Full-Bleed Three.js Canvas Mount */}
+      {/* Full-Bleed Three.js Canvas */}
       <div
         ref={mountRef}
         id="neighborhood-3d-canvas-host"
         style={{ width: '100%', height: '100%', cursor: 'grab' }}
       />
 
-      {/* Projected Interactive 3D Pin Layer */}
+      {/* Projected 3D Pin Layer */}
       <div
         style={{
           position: 'absolute',
@@ -1153,7 +1219,6 @@ export const Neighborhood3DMap: React.FC<Neighborhood3DMapProps> = ({
           overflow: 'hidden',
         }}
       >
-        {/* Hero Salasar Ekaanta Tower Beacon Pin */}
         {heroPin?.visible && (
           <button
             type="button"
@@ -1201,7 +1266,6 @@ export const Neighborhood3DMap: React.FC<Neighborhood3DMapProps> = ({
           </button>
         )}
 
-        {/* Surrounding Landmarks Projected Pins */}
         {visibleLandmarks.map((lm) => {
           const pin = pinPositions[lm.id];
           if (!pin || !pin.visible) return null;
@@ -1241,7 +1305,6 @@ export const Neighborhood3DMap: React.FC<Neighborhood3DMapProps> = ({
                 whiteSpace: 'nowrap',
                 cursor: 'pointer',
                 zIndex: isSelected ? 10 : 5,
-                transition: 'transform 0.16s ease, background 0.2s ease',
               }}
             >
               <span
@@ -1271,7 +1334,7 @@ export const Neighborhood3DMap: React.FC<Neighborhood3DMapProps> = ({
         })}
       </div>
 
-      {/* Top-Left Architectural Camera Angle Presets + 360 Sky Mode Switch */}
+      {/* Top-Left Camera Angle Presets + Horizon Toggle + Maps Action */}
       <div
         style={{
           position: 'absolute',
@@ -1281,7 +1344,7 @@ export const Neighborhood3DMap: React.FC<Neighborhood3DMapProps> = ({
           flexDirection: 'column',
           gap: '10px',
           zIndex: 14,
-          maxWidth: '280px',
+          maxWidth: '305px',
         }}
       >
         <div
@@ -1314,7 +1377,7 @@ export const Neighborhood3DMap: React.FC<Neighborhood3DMapProps> = ({
                   fontWeight: 600,
                 }}
               >
-                3D Surroundings & Corridor
+                GPS Surroundings Model
               </span>
             </div>
             <span style={{ fontSize: '10px', color: 'rgba(244,240,230,0.6)' }}>
@@ -1371,15 +1434,7 @@ export const Neighborhood3DMap: React.FC<Neighborhood3DMapProps> = ({
           </div>
         </div>
 
-        {/* 360 Horizon Sky Toggle & Address Utility */}
-        <div
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: '8px',
-            flexWrap: 'wrap',
-          }}
-        >
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
           <button
             type="button"
             id="btn-3d-sky-toggle"
@@ -1400,11 +1455,11 @@ export const Neighborhood3DMap: React.FC<Neighborhood3DMapProps> = ({
           >
             {skyMode === 'morning' ? (
               <>
-                <Sun size={13} color="#e2c07d" /> Morning 360° Horizon
+                <Sun size={13} color="#e2c07d" /> Morning Horizon
               </>
             ) : (
               <>
-                <Sunset size={13} color="#f59e0b" /> Sunset 360° Horizon
+                <Sunset size={13} color="#f59e0b" /> Sunset Horizon
               </>
             )}
           </button>
@@ -1453,82 +1508,93 @@ export const Neighborhood3DMap: React.FC<Neighborhood3DMapProps> = ({
         </div>
       </div>
 
-      {/* Top-Right Compact Context Legend (Parks, Roads, Metro Line 9, Shweta Heights & Ekaanta Elevation) */}
+      {/* Top-Right Context Legend + Live North Compass Needle */}
       <div
         style={{
           position: 'absolute',
           top: '76px',
           right: '24px',
-          background: 'rgba(14, 16, 15, 0.82)',
-          border: '1px solid rgba(255,255,255,0.14)',
-          backdropFilter: 'blur(16px)',
-          borderRadius: '14px',
-          padding: '12px 14px',
-          color: '#f4f0e6',
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'flex-end',
+          gap: '10px',
           zIndex: 14,
-          maxWidth: '250px',
-          fontSize: '11px',
         }}
       >
         <div
           style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: '6px',
-            color: '#e2c07d',
-            fontWeight: 600,
-            letterSpacing: '0.12em',
-            textTransform: 'uppercase',
-            fontSize: '10px',
-            marginBottom: '8px',
+            background: 'rgba(14, 16, 15, 0.84)',
+            border: '1px solid rgba(255,255,255,0.14)',
+            backdropFilter: 'blur(16px)',
+            borderRadius: '14px',
+            padding: '12px 14px',
+            color: '#f4f0e6',
+            maxWidth: '255px',
+            fontSize: '11px',
           }}
         >
-          <Layers size={12} /> Modeled Context Data
-        </div>
-        <div style={{ display: 'grid', gap: '5px', color: 'rgba(244,240,230,0.84)' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '7px' }}>
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              gap: '8px',
+              color: '#e2c07d',
+              fontWeight: 600,
+              letterSpacing: '0.12em',
+              textTransform: 'uppercase',
+              fontSize: '10px',
+              marginBottom: '8px',
+            }}
+          >
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
+              <Layers size={12} /> WGS84 Real Scale
+            </span>
             <span
+              id="compass-north-indicator"
+              title="True North Bearing"
               style={{
-                width: '8px',
-                height: '8px',
-                borderRadius: '2px',
-                background: '#e2c07d',
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '4px',
+                padding: '2px 7px',
+                borderRadius: '999px',
+                background: 'rgba(226,192,125,0.16)',
+                color: '#f4f0e6',
+                fontSize: '10px',
               }}
-            />
-            <span>Ekaanta Twin-Wing Elevation + Plaza</span>
+            >
+              <span
+                style={{
+                  display: 'inline-block',
+                  transform: `rotate(${northAngleDeg}deg)`,
+                  color: '#ef4444',
+                  fontWeight: 700,
+                  lineHeight: 1,
+                }}
+              >
+                ▲
+              </span>
+              N
+            </span>
           </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '7px' }}>
-            <span
-              style={{
-                width: '8px',
-                height: '8px',
-                borderRadius: '2px',
-                background: '#4ade80',
-              }}
-            />
-            <span>Traffic Garden Opp. Site & Parks</span>
-          </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '7px' }}>
-            <span
-              style={{
-                width: '8px',
-                height: '8px',
-                borderRadius: '2px',
-                background: '#ef4444',
-              }}
-            />
-            <span>Metro Line 9 Viaduct + NH-48 (WEH)</span>
-          </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '7px' }}>
-            <span
-              style={{
-                width: '8px',
-                height: '8px',
-                borderRadius: '2px',
-                background: '#60a5fa',
-              }}
-            />
-            <span>Shweta Heights & Kanakia Towers</span>
+          <div style={{ display: 'grid', gap: '5px', color: 'rgba(244,240,230,0.84)' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '7px' }}>
+              <span style={{ width: '8px', height: '8px', borderRadius: '2px', background: '#e2c07d' }} />
+              <span>Ekaanta Plot · Kanakia Rd (NE-SW)</span>
+            </div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '7px' }}>
+              <span style={{ width: '8px', height: '8px', borderRadius: '2px', background: '#4ade80' }} />
+              <span>Traffic Garden NNW &amp; KD Hermitage</span>
+            </div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '7px' }}>
+              <span style={{ width: '8px', height: '8px', borderRadius: '2px', background: '#ef4444' }} />
+              <span>Metro 9 (Kashigaon/Miragaon) + NH-48</span>
+            </div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '7px' }}>
+              <span style={{ width: '8px', height: '8px', borderRadius: '2px', background: '#38bdf8' }} />
+              <span>Vasai Creek &amp; Yeoor / SGNP Hills</span>
+            </div>
           </div>
         </div>
       </div>
@@ -1552,14 +1618,7 @@ export const Neighborhood3DMap: React.FC<Neighborhood3DMapProps> = ({
             zIndex: 15,
           }}
         >
-          <div
-            style={{
-              display: 'flex',
-              justifyContent: 'space-between',
-              alignItems: 'flex-start',
-              gap: '8px',
-            }}
-          >
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '8px' }}>
             <div>
               <span
                 style={{
@@ -1648,13 +1707,12 @@ export const Neighborhood3DMap: React.FC<Neighborhood3DMapProps> = ({
             <button
               type="button"
               onClick={() => {
-                if (flyCameraToRef.current) {
-                  const [lx, ly, lz] = selectedLandmark.coords;
-                  flyCameraToRef.current(
-                    [lx * 0.45 + 10, 12, lz * 0.45 + 12],
-                    [lx * 0.45, Math.max(1.2, ly * 0.4), lz * 0.45]
-                  );
-                }
+                const [lx, ly, lz] = selectedLandmark.coords;
+                const dist = Math.hypot(lx, lz);
+                flyCameraToRef.current?.(
+                  [lx * 0.5 + 10, Math.max(12, dist * 0.5), lz * 0.5 + Math.max(14, dist * 0.55)],
+                  [lx * 0.5, Math.max(1.2, ly * 0.4), lz * 0.5]
+                );
               }}
               style={{
                 display: 'inline-flex',
@@ -1676,7 +1734,7 @@ export const Neighborhood3DMap: React.FC<Neighborhood3DMapProps> = ({
         </div>
       )}
 
-      {/* Floating Landmark List Popover Above Bottom Category Dock (matching Rustomjee 3D map) */}
+      {/* Floating Landmark List Popover (Bottom-Left) */}
       {showDrawer && (
         <div
           id="landmark-popover-drawer"
@@ -1739,14 +1797,7 @@ export const Neighborhood3DMap: React.FC<Neighborhood3DMapProps> = ({
                     {lm.distance}
                   </div>
                 </div>
-                <span
-                  style={{
-                    fontSize: '10.5px',
-                    fontWeight: 600,
-                    color: '#e2c07d',
-                    flexShrink: 0,
-                  }}
-                >
+                <span style={{ fontSize: '10.5px', fontWeight: 600, color: '#e2c07d', flexShrink: 0 }}>
                   {lm.driveTime}
                 </span>
               </button>

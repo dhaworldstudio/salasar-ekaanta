@@ -27,6 +27,32 @@
       "embedUrl": "https://www.youtube.com/embed/GviN5tbSobA?rel=0&modestbranding=1",
       "watchUrl": "https://youtu.be/GviN5tbSobA"
     },
+    "siteVideos": [
+      {
+        "id": "walkthrough",
+        "title": "EKAANTA — Official Architectural Walkthrough Film",
+        "subtitle": "Residences, Podium Amenity Deck & Gagana Sky Lounge Walkthrough",
+        "kind": "youtube",
+        "embedUrl": "https://www.youtube.com/embed/GviN5tbSobA?rel=0&modestbranding=1",
+        "watchUrl": "https://youtu.be/GviN5tbSobA"
+      },
+      {
+        "id": "drone-animation",
+        "title": "3D Tower Aerial Reveal Animation",
+        "subtitle": "Elevated Approach Above Kanakia & Traffic Garden",
+        "kind": "mp4",
+        "src": "./assets/06_Videos_and_Brochure/EKAANTA_Drone_Animation.mp4",
+        "poster": "./assets/06_Videos_and_Brochure/EKAANTA_Drone_Animation_poster.jpg"
+      },
+      {
+        "id": "site-drone-shoot",
+        "title": "Live Site Sunset Drone Footage (DJI Mavic 4 Pro)",
+        "subtitle": "Actual Aerial Site Shoot · Vasai Creek, Metro Line 9 & Kanakia",
+        "kind": "mp4",
+        "src": "./assets/06_Videos_and_Brochure/EKAANTA_Site_Drone_Footage.mp4",
+        "poster": "./assets/06_Videos_and_Brochure/EKAANTA_Site_Drone_Footage_poster.jpg"
+      }
+    ],
     "virtualTours": {
       "exteriorPixeldo": "https://view.pixeldo.com/SalasarEkaanta/",
       "interiorKuula": "https://kuula.co/share/collection/7MzT3?logo=1&info=0&logosize=100&fs=1&vr=1&initload=0&theme=000000ff&thumbs=1"
@@ -261,6 +287,9 @@
     }
   ],
   "exteriorAndTerraceGallery": [
+    { "title": "Salasar Ekaanta — Aerial Panorama I (Daylight)", "category": "Aerial", "sanctuary": "Drstih", "src": "./assets/02_Exterior/EKANTA_Aerial01.jpg" },
+    { "title": "Salasar Ekaanta — Aerial Panorama II (Skyline View)", "category": "Aerial", "sanctuary": "Drstih", "src": "./assets/02_Exterior/EKANTA_Aerial02.jpg" },
+    { "title": "Actual Site Sunset Aerial — Vasai Creek & Metro 9", "category": "Aerial", "sanctuary": "Drstih", "src": "./assets/05_360_Photos/DJI_Site_Sunset_Aerial.jpg" },
     { "title": "Salasar Ekaanta — Signature Elevation", "category": "Architecture", "sanctuary": "Drstih", "src": "./assets/02_Exterior/EKAANTA_TOWER_HERO.jpg" },
     { "title": "Retail Plaza & Arrival Portico", "category": "Retail", "sanctuary": "Podium", "src": "./assets/02_Exterior/EKAANTA_RETAIL_04.jpg" },
     { "title": "Curved Wraparound Balcony Detail", "category": "Architecture", "sanctuary": "Sutra", "src": "./assets/02_Exterior/Balcony CLoseup.jpg" },
@@ -362,6 +391,16 @@
       "isEquirectangular": false,
       "src": "./assets/05_360_Photos/site-360.jpg",
       "note": "Sweeping panoramic view across Mira Road (East), mangroves, Vasai Creek, and Yeoor Hills."
+    },
+    {
+      "id": "dji-site-sunset-aerial",
+      "title": "Actual Site Sunset Overflight — Metro Line 9 & Vasai Creek",
+      "shortLabel": "Sunset Aerial",
+      "elevation": "Hasselblad L3D-100c · 6:33 PM",
+      "compassOffset": 295,
+      "isEquirectangular": false,
+      "src": "./assets/05_360_Photos/DJI_Site_Sunset_Aerial.jpg",
+      "note": "High-resolution sunset aerial over Mira-Bhayandar looking toward Metro Line 9 viaduct, wetlands, and Vasai Creek."
     }
   ],
   "connectivity": [
