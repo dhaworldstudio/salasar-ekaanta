@@ -56,7 +56,7 @@ export const BottomDock: React.FC<BottomDockProps> = ({ activeTab, onSelect }) =
               aria-label={label}
               title={label}
             >
-              <Icon size={20} strokeWidth={1.55} />
+              <Icon size={25} strokeWidth={1.65} />
               <span className="dock-item__label">{label}</span>
             </button>
           );

@@ -184,8 +184,8 @@
       "isometricImage": "./assets/04_Floor_Plans/3 BHK ISOMETRIC.jpg",
       "rooms": [
         { "name": "Foyer Entry", "dimensions": "5'10\" × 6'0\"", "zone": "Circulation" },
-        { "name": "Living Room", "dimensions": "18'0\" × 14'6\"", "zone": "Living" },
-        { "name": "Dining Area", "dimensions": "9'6\" × 11'6\"", "zone": "Living" },
+        { "name": "Living Room", "dimensions": "18'0\" × 14'6\"", "zone": "Living", "renderCategory": "Living" },
+        { "name": "Dining Area", "dimensions": "9'6\" × 11'6\"", "zone": "Living", "renderCategory": "Living" },
         { "name": "Contemporary Kitchen", "dimensions": "8'0\" × 11'0\"", "zone": "Kitchen", "renderCategory": "Kitchen" },
         { "name": "Master Bedroom", "dimensions": "11'0\" × 14'0\"", "zone": "Bedroom", "renderCategory": "Master Bedroom" },
         { "name": "Walk-In Wardrobe (WIW)", "dimensions": "5'6\" × 8'0\"", "zone": "Bedroom", "renderCategory": "Master Bedroom" },
@@ -327,6 +327,7 @@
       { "title": "2 BHK Common Bath", "roomType": "Bath", "src": "./assets/03_Interior/2BHK/Ekaanta_2BHK_Comman Toilet.jpg" }
     ],
     "3bhk": [
+      { "title": "3 BHK Living & Dining Room", "roomType": "Living", "src": "./assets/03_Interior/3BHK/Ekaanta_3BHK_Living RM.jpg" },
       { "title": "3 BHK Master Bedroom — Suite I", "roomType": "Master Bedroom", "src": "./assets/03_Interior/3BHK/Ekaanta_3BHK_Master Bedroom_01.jpg" },
       { "title": "3 BHK Master Bedroom — Suite II", "roomType": "Master Bedroom", "src": "./assets/03_Interior/3BHK/Ekaanta_3BHK_Master Bedroom_02.jpg" },
       { "title": "3 BHK Master Bedroom — Suite III", "roomType": "Master Bedroom", "src": "./assets/03_Interior/3BHK/Ekaanta_3BHK_Master Bedroom_03.jpg" },

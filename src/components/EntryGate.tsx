@@ -4,14 +4,16 @@ import { projectData } from '../data/projectData';
 
 interface EntryGateProps {
   onEnter: () => void;
+  onUnlockAudio?: () => void;
 }
 
-export const EntryGate: React.FC<EntryGateProps> = ({ onEnter }) => {
+export const EntryGate: React.FC<EntryGateProps> = ({ onEnter, onUnlockAudio }) => {
   const [phase, setPhase] = useState<'idle' | 'curtain' | 'leaving'>('idle');
 
   const handleTrigger = async (e?: React.MouseEvent) => {
     if (e) e.stopPropagation();
     if (phase !== 'idle') return;
+    onUnlockAudio?.();
     setPhase('curtain');
 
     try {

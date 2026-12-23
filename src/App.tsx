@@ -204,7 +204,15 @@ export function App() {
   return (
     <main className="stage-shell">
       {/* Phase 1: Fullscreen Entry Gate */}
-      {phase === 'gate' && <EntryGate onEnter={() => setPhase('intro')} />}
+      {phase === 'gate' && (
+        <EntryGate
+          onUnlockAudio={() => {
+            const playing = ambientAudio.start();
+            setAudioOn(playing);
+          }}
+          onEnter={() => setPhase('intro')}
+        />
+      )}
 
       {/* Phase 2: 3-Scene Cinematic Intro */}
       {phase === 'intro' && <CinematicIntro onComplete={() => setPhase('main')} />}
