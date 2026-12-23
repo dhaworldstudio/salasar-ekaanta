@@ -53,9 +53,10 @@ export const BottomDock: React.FC<BottomDockProps> = ({ activeTab, onSelect }) =
               className={`dock-item ${active ? 'active' : ''}`}
               onClick={() => onSelect(id)}
               aria-pressed={active}
+              aria-label={label}
               title={label}
             >
-              <Icon size={17} strokeWidth={1.75} />
+              <Icon size={18} strokeWidth={1.65} />
               <span className="dock-item__label">{label}</span>
             </button>
           );

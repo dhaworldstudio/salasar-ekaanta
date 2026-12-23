@@ -214,18 +214,8 @@ export function App() {
         onSelectZone={handleSelectZone}
       />
 
-      {/* Top-Left HUD: Emblem Mark + Atmospheric Mood Toggle */}
+      {/* Top-Left HUD: Atmospheric Mood Toggle */}
       <div className="hud-top-left">
-        <button
-          id="hud-brand-reset"
-          type="button"
-          className="hud-brand-btn glass-pill"
-          onClick={handleResetHome}
-          title="Reset Elevation View"
-        >
-          <img src={projectData.branding.projectLogoPng} alt="Salasar Ekaanta" />
-        </button>
-
         <div className="lighting-toggle glass-pill" role="group" aria-label="Lighting mood">
           <button
             id="lighting-daylight"
@@ -251,6 +241,7 @@ export function App() {
       {/* Top-Center HUD: Rustomjee-style Masthead Centered Above Spire */}
       <div className="hud-top-center">
         <button
+          id="hud-brand-reset"
           type="button"
           className={`hud-masthead-btn ${lighting === 'golden' ? 'is-sunset' : ''}`}
           onClick={handleResetHome}

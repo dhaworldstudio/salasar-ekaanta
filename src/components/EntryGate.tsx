@@ -7,12 +7,12 @@ interface EntryGateProps {
 }
 
 export const EntryGate: React.FC<EntryGateProps> = ({ onEnter }) => {
-  const [leaving, setLeaving] = useState(false);
+  const [phase, setPhase] = useState<'idle' | 'curtain' | 'leaving'>('idle');
 
   const handleTrigger = async (e?: React.MouseEvent) => {
     if (e) e.stopPropagation();
-    if (leaving) return;
-    setLeaving(true);
+    if (phase !== 'idle') return;
+    setPhase('curtain');
 
     try {
       if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
@@ -23,14 +23,15 @@ export const EntryGate: React.FC<EntryGateProps> = ({ onEnter }) => {
     }
 
     window.setTimeout(() => {
-      onEnter();
-    }, 450);
+      setPhase('leaving');
+      window.setTimeout(onEnter, 420);
+    }, 520);
   };
 
   return (
     <div
       id="entry-gate"
-      className={`entry-gate ${leaving ? 'leaving' : ''}`}
+      className={`entry-gate ${phase === 'leaving' ? 'leaving' : ''}`}
       onClick={() => void handleTrigger()}
       role="button"
       tabIndex={0}
@@ -42,39 +43,43 @@ export const EntryGate: React.FC<EntryGateProps> = ({ onEnter }) => {
         }
       }}
     >
-      <div className="entry-gate__content">
-        <div className="entry-gate__logos">
-          <img
-            src={projectData.branding.projectLogoPng}
-            alt="Salasar Ekaanta"
-            className="entry-gate__project-logo"
-          />
-          <div className="entry-gate__divider" aria-hidden="true" />
-          <div className="entry-gate__dev-mark">
-            <span className="entry-gate__dev-eyebrow">A Signature Development By</span>
-            <span className="entry-gate__dev-name">{projectData.project.developer}</span>
+      {phase === 'idle' ? (
+        <div className="entry-gate__content">
+          <div className="entry-gate__logos entry-gate__logos--stacked">
+            <img
+              src={projectData.branding.projectLogoPng}
+              alt="Salasar Ekaanta"
+              className="entry-gate__project-logo"
+            />
+            <span className="entry-gate__dev-eyebrow">{projectData.project.developer}</span>
           </div>
+
+          <p className="entry-gate__prompt">CLICK ANYWHERE TO ENTER</p>
+          <p className="entry-gate__subtitle">
+            Fullscreen mode required for best experience
+          </p>
+
+          <button
+            id="enter-fullscreen-btn"
+            type="button"
+            className="entry-gate__btn"
+            onClick={(e) => void handleTrigger(e)}
+          >
+            <Maximize2 size={18} strokeWidth={1.75} />
+            <span>Enter Fullscreen</span>
+          </button>
+
+          <p className="entry-gate__hint">
+            Press F11 or click the button above
+          </p>
         </div>
-
-        <p className="entry-gate__prompt">CLICK ANYWHERE TO ENTER</p>
-        <p className="entry-gate__subtitle">
-          Fullscreen mode recommended for the best architectural experience
-        </p>
-
-        <button
-          id="enter-fullscreen-btn"
-          type="button"
-          className="entry-gate__btn"
-          onClick={(e) => void handleTrigger(e)}
-        >
-          <Maximize2 size={18} strokeWidth={1.75} />
-          <span>Enter Fullscreen</span>
-        </button>
-
-        <p className="entry-gate__hint">
-          Press F11 or click the button above · {projectData.project.taglineReveal}
-        </p>
-      </div>
+      ) : (
+        <div className="entry-curtain-loader" aria-live="polite">
+          <span className="entry-curtain-loader__label">Loading 100%</span>
+          <div className="entry-curtain-loader__bar" />
+          <span className="entry-curtain-loader__ring" aria-hidden="true" />
+        </div>
+      )}
     </div>
   );
 };

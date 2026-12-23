@@ -74,7 +74,6 @@ export const FloorPlansModal: React.FC<FloorPlansModalProps> = ({
   const [offset, setOffset] = useState({ x: 0, y: 0 });
   const [dragging, setDragging] = useState(false);
   const [selectedRoomIdx, setSelectedRoomIdx] = useState<number>(0);
-  const [zoneFilter, setZoneFilter] = useState<string>('All');
   const dragStartRef = useRef({ x: 0, y: 0, origX: 0, origY: 0 });
 
   useEffect(() => {
@@ -89,9 +88,7 @@ export const FloorPlansModal: React.FC<FloorPlansModalProps> = ({
   const masterPlan =
     projectData.masterPlans.find((m) => m.id === masterId) ?? projectData.masterPlans[0];
 
-  const zones = ['All', ...Array.from(new Set(plan.rooms.map((r) => r.zone)))];
-  const filteredRooms =
-    zoneFilter === 'All' ? plan.rooms : plan.rooms.filter((r) => r.zone === zoneFilter);
+  const filteredRooms = plan.rooms;
 
   const linkedMediaMap: Record<LinkedRenderDeck, { label: string; items: DeckMediaItem[] }> = useMemo(() => {
     const podiumItems: DeckMediaItem[] = projectData.exteriorAndTerraceGallery
@@ -179,7 +176,6 @@ export const FloorPlansModal: React.FC<FloorPlansModalProps> = ({
 
   const switchPlan = (id: '2bhk' | '3bhk') => {
     setConfig(id);
-    setZoneFilter('All');
     setSelectedRoomIdx(0);
     resetView();
   };
@@ -252,110 +248,101 @@ export const FloorPlansModal: React.FC<FloorPlansModalProps> = ({
         onClick={(e) => e.stopPropagation()}
         aria-label="Unit Plans, 3D Isometric Views, Master Plans and Linked Amenities"
       >
-        {/* Top Rustomjee-Matched Header: Huge FLOOR Label + Inline Pill Switcher + Stepper + Close */}
-        <header className="paper-header" style={{ flexWrap: 'wrap', gap: 12 }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 16, flexWrap: 'wrap' }}>
+        {/* Top Rustomjee-Matched Header: Huge FLOOR Label + Level Picker + Floor/Unit Plan Slider + Minimal Tabs + Close */}
+        <header className="paper-header">
+          <div style={{ display: 'flex', alignItems: 'center', gap: 18, flexWrap: 'wrap' }}>
+            {/* Floor / Zone Heading + Quick Jump & Stepper */}
             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-              <h2
-                className="font-geometric"
-                style={{
-                  fontSize: 'clamp(20px, 2vw, 28px)',
-                  fontWeight: 500,
-                  letterSpacing: '0.1em',
-                  textTransform: 'uppercase',
-                  color: 'var(--ink-primary)',
-                }}
+              <button
+                id="zone-step-next"
+                type="button"
+                title="Step Up One Level"
+                aria-label="Step Up One Level"
+                className="zoom-circle-btn"
+                onClick={() => stepZone(-1)}
               >
-                {currentZone.label}
-              </h2>
-              <div style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
-                <button
-                  id="zone-step-next"
-                  type="button"
-                  title="Step Up One Level"
-                  aria-label="Step Up One Level"
-                  className="paper-pill"
-                  style={{ padding: '4px 7px' }}
-                  onClick={() => stepZone(-1)}
+                <ChevronLeft size={14} />
+              </button>
+
+              <div className="floor-title-select-wrap">
+                <h2 className="floor-header-title">{currentZone.label}</h2>
+                <select
+                  id="floor-jump-select"
+                  aria-label="Select tower floor or level"
+                  className="floor-header-select"
+                  value={currentZone.id}
+                  onChange={(e) => {
+                    const next = BUILDING_ZONES.find((z) => z.id === e.target.value);
+                    if (next) syncModalToZone(next);
+                  }}
                 >
-                  <ChevronLeft size={14} />
-                </button>
-                <button
-                  id="zone-step-prev"
-                  type="button"
-                  title="Step Down One Level"
-                  aria-label="Step Down One Level"
-                  className="paper-pill"
-                  style={{ padding: '4px 7px' }}
-                  onClick={() => stepZone(1)}
-                >
-                  <ChevronRight size={14} />
-                </button>
+                  {BUILDING_ZONES.map((z) => (
+                    <option key={z.id} value={z.id}>
+                      {z.label}
+                    </option>
+                  ))}
+                </select>
               </div>
+
+              <button
+                id="zone-step-prev"
+                type="button"
+                title="Step Down One Level"
+                aria-label="Step Down One Level"
+                className="zoom-circle-btn"
+                onClick={() => stepZone(1)}
+              >
+                <ChevronRight size={14} />
+              </button>
             </div>
 
-            {/* Mode Pills */}
-            <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
-              <button
-                id="plan-mode-unit"
-                type="button"
-                className={`paper-pill ${mode === 'unit' ? 'active' : ''}`}
-                style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}
-                onClick={() => {
-                  setMode('unit');
-                  resetView();
-                }}
-              >
-                <Layers size={12} />
-                <span>Unit Plans &amp; Iso</span>
-              </button>
+            {/* Rustomjee Signature Pill Toggle: FLOOR PLAN ( ○ ) UNIT PLAN */}
+            <div className="floor-switch-group" role="group" aria-label="Switch between Floor Plan and Unit Plan">
               <button
                 id="plan-mode-master"
                 type="button"
-                className={`paper-pill ${mode === 'master' ? 'active' : ''}`}
-                style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}
+                className={`floor-switch-group__lbl ${mode === 'master' ? 'active' : ''}`}
                 onClick={() => {
                   setMode('master');
                   resetView();
                 }}
               >
-                <Building size={12} />
-                <span>Master Plans</span>
+                Floor Plan
               </button>
               <button
-                id="plan-mode-renders"
                 type="button"
-                className={`paper-pill ${mode === 'renders' ? 'active' : ''}`}
-                style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}
+                aria-label="Toggle Floor Plan or Unit Plan"
+                className={`floor-switch-track ${mode !== 'master' ? 'is-unit' : ''}`}
                 onClick={() => {
-                  setMode('renders');
+                  setMode((prev) => (prev === 'master' ? 'unit' : 'master'));
                   resetView();
                 }}
               >
-                <Sparkles size={12} />
-                <span>Amenity Renders</span>
+                <span className="floor-switch-knob" />
               </button>
               <button
-                id="plan-mode-compare"
+                id="plan-mode-unit"
                 type="button"
-                className={`paper-pill ${mode === 'compare' ? 'active' : ''}`}
-                style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}
-                onClick={() => setMode('compare')}
+                className={`floor-switch-group__lbl ${mode === 'unit' ? 'active' : ''}`}
+                onClick={() => {
+                  setMode('unit');
+                  resetView();
+                }}
               >
-                <Columns2 size={12} />
-                <span>Compare</span>
+                Unit Plan
               </button>
             </div>
           </div>
 
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginLeft: 'auto', flexWrap: 'wrap' }}>
+          {/* Right Contextual Hairline Segmented Controls + Circular Close */}
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginLeft: 'auto', flexWrap: 'wrap' }}>
             {mode === 'unit' && (
               <>
-                <div style={{ display: 'inline-flex', gap: 4 }}>
+                <div className="paper-seg-group">
                   <button
                     id="plan-tab-2bhk"
                     type="button"
-                    className={`paper-pill ${config === '2bhk' ? 'active' : ''}`}
+                    className={`paper-seg-btn ${config === '2bhk' ? 'active' : ''}`}
                     onClick={() => switchPlan('2bhk')}
                   >
                     2 BHK · 500+
@@ -363,18 +350,18 @@ export const FloorPlansModal: React.FC<FloorPlansModalProps> = ({
                   <button
                     id="plan-tab-3bhk"
                     type="button"
-                    className={`paper-pill ${config === '3bhk' ? 'active' : ''}`}
+                    className={`paper-seg-btn ${config === '3bhk' ? 'active' : ''}`}
                     onClick={() => switchPlan('3bhk')}
                   >
                     3 BHK · 825+
                   </button>
                 </div>
 
-                <div style={{ display: 'inline-flex', gap: 4 }}>
+                <div className="paper-seg-group">
                   <button
                     id="unit-style-2d"
                     type="button"
-                    className={`paper-pill ${unitStyle === 'plan2d' ? 'active' : ''}`}
+                    className={`paper-seg-btn ${unitStyle === 'plan2d' ? 'active' : ''}`}
                     onClick={() => {
                       setUnitStyle('plan2d');
                       resetView();
@@ -385,7 +372,7 @@ export const FloorPlansModal: React.FC<FloorPlansModalProps> = ({
                   <button
                     id="unit-style-iso"
                     type="button"
-                    className={`paper-pill ${unitStyle === 'isometric' ? 'active' : ''}`}
+                    className={`paper-seg-btn ${unitStyle === 'isometric' ? 'active' : ''}`}
                     onClick={() => {
                       setUnitStyle('isometric');
                       resetView();
@@ -398,7 +385,7 @@ export const FloorPlansModal: React.FC<FloorPlansModalProps> = ({
             )}
 
             {mode === 'master' && (
-              <div style={{ display: 'inline-flex', gap: 4, flexWrap: 'wrap' }}>
+              <div className="paper-seg-group">
                 {(
                   [
                     { id: 'typical', label: 'Typical Floor' },
@@ -411,7 +398,7 @@ export const FloorPlansModal: React.FC<FloorPlansModalProps> = ({
                     key={m.id}
                     id={`master-tab-${m.id}`}
                     type="button"
-                    className={`paper-pill ${masterId === m.id ? 'active' : ''}`}
+                    className={`paper-seg-btn ${masterId === m.id ? 'active' : ''}`}
                     onClick={() => switchMaster(m.id)}
                   >
                     {m.label}
@@ -421,12 +408,12 @@ export const FloorPlansModal: React.FC<FloorPlansModalProps> = ({
             )}
 
             {mode === 'renders' && (
-              <div style={{ display: 'inline-flex', gap: 4, flexWrap: 'wrap' }}>
+              <div className="paper-seg-group">
                 {(
                   [
-                    { id: 'podium', label: 'Podium Renders' },
-                    { id: 'terrace', label: 'Terrace Amenities' },
-                    { id: 'topfloor', label: 'Top-Floor Indoor Club' },
+                    { id: 'podium', label: 'Podium' },
+                    { id: 'terrace', label: 'Terrace' },
+                    { id: 'topfloor', label: 'Sky Club' },
                     { id: 'retail', label: 'Retail & Ground' },
                   ] as const
                 ).map((dk) => (
@@ -434,7 +421,7 @@ export const FloorPlansModal: React.FC<FloorPlansModalProps> = ({
                     key={dk.id}
                     id={`render-deck-${dk.id}`}
                     type="button"
-                    className={`paper-pill ${renderDeck === dk.id ? 'active' : ''}`}
+                    className={`paper-seg-btn ${renderDeck === dk.id ? 'active' : ''}`}
                     onClick={() => {
                       setRenderDeck(dk.id);
                       setRenderIdx(0);
@@ -446,6 +433,30 @@ export const FloorPlansModal: React.FC<FloorPlansModalProps> = ({
                 ))}
               </div>
             )}
+
+            <div className="paper-seg-group">
+              <button
+                id="plan-mode-compare"
+                type="button"
+                className={`paper-seg-btn ${mode === 'compare' ? 'active' : ''}`}
+                onClick={() => setMode(mode === 'compare' ? 'unit' : 'compare')}
+              >
+                <Columns2 size={12} />
+                <span>Compare</span>
+              </button>
+              <button
+                id="plan-mode-renders"
+                type="button"
+                className={`paper-seg-btn ${mode === 'renders' ? 'active' : ''}`}
+                onClick={() => {
+                  setMode('renders');
+                  resetView();
+                }}
+              >
+                <Sparkles size={12} />
+                <span>Renders</span>
+              </button>
+            </div>
 
             <button
               id="close-floorplans-btn"
@@ -474,26 +485,28 @@ export const FloorPlansModal: React.FC<FloorPlansModalProps> = ({
                 background: mode === 'compare' ? '#f9f7f2' : '#fffef9',
               }}
             >
-              {/* Top-Left Gold Pill Tag */}
-              <div
-                style={{
-                  position: 'absolute',
-                  top: 12,
-                  left: 14,
-                  zIndex: 6,
-                  padding: '5px 11px',
-                  borderRadius: 4,
-                  background: '#b78d3c',
-                  color: '#ffffff',
-                  fontFamily: 'var(--font-geometric)',
-                  fontSize: 10.5,
-                  fontWeight: 600,
-                  letterSpacing: '0.12em',
-                  textTransform: 'uppercase',
-                }}
-              >
-                {stageTagLabel}
-              </div>
+              {/* Top-Left Gold Pill Tag (for Compare & Renders overlays) */}
+              {(mode === 'compare' || mode === 'renders') && (
+                <div
+                  style={{
+                    position: 'absolute',
+                    top: 12,
+                    left: 14,
+                    zIndex: 6,
+                    padding: '4px 10px',
+                    borderRadius: 4,
+                    background: '#b78d3c',
+                    color: '#ffffff',
+                    fontFamily: 'var(--font-geometric)',
+                    fontSize: 10,
+                    fontWeight: 600,
+                    letterSpacing: '0.12em',
+                    textTransform: 'uppercase',
+                  }}
+                >
+                  {stageTagLabel}
+                </div>
+              )}
 
               {/* Compare View */}
               {mode === 'compare' ? (
@@ -681,135 +694,185 @@ export const FloorPlansModal: React.FC<FloorPlansModalProps> = ({
                   style={{
                     flex: 1,
                     display: 'grid',
-                    gridTemplateColumns: 'minmax(230px, 310px) minmax(0, 1fr)',
+                    gridTemplateColumns: 'minmax(250px, 315px) minmax(0, 1fr)',
                     minHeight: 0,
                   }}
                 >
-                  {/* Editorial Spec Column on Paper (frame_045 left column style!) */}
+                  {/* Editorial Spec Column on Paper (frame_045 left column style — zero overlap!) */}
                   <div
                     className="thin-scrollbar"
                     style={{
-                      padding: '50px 18px 18px',
+                      padding: '16px 18px 14px',
                       borderRight: '1px solid var(--border-paper-subtle)',
                       overflowY: 'auto',
                       display: 'flex',
                       flexDirection: 'column',
-                      gap: 12,
+                      gap: 10,
                       background: '#fffdf8',
                     }}
                   >
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+                      <span
+                        style={{
+                          padding: '3px 9px',
+                          borderRadius: 3,
+                          background: '#b78d3c',
+                          color: '#ffffff',
+                          fontFamily: 'var(--font-geometric)',
+                          fontSize: 9.5,
+                          fontWeight: 600,
+                          letterSpacing: '0.14em',
+                          textTransform: 'uppercase',
+                        }}
+                      >
+                        {stageTagLabel}
+                      </span>
+                      <span style={{ fontSize: 10, letterSpacing: '0.1em', color: 'var(--ink-muted)', textTransform: 'uppercase' }}>
+                        {currentZone.shortCode}
+                      </span>
+                    </div>
+
                     <div>
-                      <div className="font-geometric" style={{ fontSize: 12.5, fontWeight: 700, letterSpacing: '0.14em', color: 'var(--ink-primary)' }}>
+                      <div className="font-geometric" style={{ fontSize: 11.5, fontWeight: 700, letterSpacing: '0.16em', color: 'var(--ink-primary)' }}>
                         SALASAR EKAANTA
                       </div>
-                      <div className="font-geometric" style={{ fontSize: 17, fontWeight: 400, letterSpacing: '0.06em', color: 'var(--ink-secondary)', marginTop: 2 }}>
-                        {mode === 'master' ? masterPlan.label.toUpperCase() : `${plan.label.toUpperCase()}`}
+                      <div className="font-geometric" style={{ fontSize: 15.5, fontWeight: 400, letterSpacing: '0.06em', color: 'var(--ink-secondary)', marginTop: 1 }}>
+                        {mode === 'master' ? masterPlan.label.toUpperCase() : `${plan.label.toUpperCase()} · ${currentZone.label.toUpperCase()}`}
                       </div>
-                      <p style={{ fontSize: 11.5, color: 'var(--ink-muted)', marginTop: 5, lineHeight: 1.5 }}>
-                        {mode === 'master' ? masterPlan.description : plan.tagline}
-                      </p>
                     </div>
 
                     {mode === 'unit' ? (
                       <>
-                        {/* Compact Area Table */}
-                        <div style={{ border: '1px solid var(--border-paper-subtle)', borderRadius: 6, overflow: 'hidden', fontSize: 11.5 }}>
-                          <div style={{ background: '#ede8dd', padding: '6px 10px', fontWeight: 600, color: 'var(--ink-primary)', display: 'flex', justifyContent: 'space-between' }}>
-                            <span>CARPET AREA</span>
-                            <span>{plan.carpetAreaSqFt}</span>
+                        {/* Rustomjee Particulars Table */}
+                        <div style={{ borderTop: '1px solid rgba(23,26,32,0.16)', borderBottom: '1px solid rgba(23,26,32,0.12)', fontSize: 10.5 }}>
+                          <div style={{ background: '#e7e4dc', padding: '5px 8px', fontWeight: 600, letterSpacing: '0.08em', color: '#1b1d22', display: 'flex', justifyContent: 'space-between' }}>
+                            <span>PARTICULARS (AS PER RERA)</span>
+                            <span>AREA</span>
                           </div>
-                          <div style={{ padding: '6px 10px', color: 'var(--ink-secondary)', borderTop: '1px solid var(--border-paper-subtle)' }}>
-                            {plan.decksSummary}
+                          <div style={{ padding: '4px 8px', display: 'flex', justifyContent: 'space-between', color: 'var(--ink-primary)', borderBottom: '1px solid var(--border-paper-subtle)' }}>
+                            <span>RERA CARPET AREA</span>
+                            <strong>{plan.carpetAreaSqFt}</strong>
+                          </div>
+                          <div style={{ padding: '4px 8px', display: 'flex', justifyContent: 'space-between', color: 'var(--ink-secondary)' }}>
+                            <span>PRIVATE DECKS</span>
+                            <span>{plan.decksSummary.split('(')[0].trim()}</span>
                           </div>
                         </div>
 
-                        {/* Room Zone Filter */}
-                        <div className="no-scrollbar" style={{ display: 'flex', gap: 4, overflowX: 'auto' }}>
-                          {zones.map((z) => (
-                            <button
-                              key={z}
-                              type="button"
-                              className={`paper-pill ${zoneFilter === z ? 'active' : ''}`}
-                              style={{ padding: '4px 9px', fontSize: 10 }}
-                              onClick={() => setZoneFilter(z)}
-                            >
-                              {z}
-                            </button>
-                          ))}
+                        {/* Disclaimer Micro-Note */}
+                        <p style={{ fontSize: 9.2, color: 'var(--ink-muted)', lineHeight: 1.42 }}>
+                          Note: Room dimensions are architectural reference measurements to unfinished wall surfaces (tolerance +/- 3%).
+                        </p>
+
+                        {/* Compact Key Plan Thumbnail + Mini Compass (Matching frame_045) */}
+                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '4px 4px 2px', borderBottom: '1px solid var(--border-paper-subtle)' }}>
+                          <div>
+                            <div style={{ fontSize: 8.5, letterSpacing: '0.16em', color: 'var(--ink-muted)', marginBottom: 4, textTransform: 'uppercase' }}>
+                              KEY PLAN
+                            </div>
+                            <svg viewBox="0 0 110 58" width="96" height="50" aria-label="Floor key plan orientation">
+                              {/* Outer butterfly tower floorplate */}
+                              <path
+                                d="M8 14 L44 6 L44 20 L66 20 L66 6 L102 14 L98 46 L68 50 L62 34 L48 34 L42 50 L12 46 Z"
+                                fill={config === '2bhk' ? '#ece8df' : '#dce2e7'}
+                                stroke="#8d929c"
+                                strokeWidth="1"
+                              />
+                              {/* Active Wing Shade */}
+                              {config === '2bhk' ? (
+                                <path d="M8 14 L44 6 L44 36 L42 50 L12 46 Z" fill="#2c4452" opacity="0.88" />
+                              ) : (
+                                <path d="M66 6 L102 14 L98 46 L68 50 L66 36 Z" fill="#2c4452" opacity="0.88" />
+                              )}
+                              <rect x="46" y="20" width="18" height="14" fill="#d3cec3" stroke="#8d929c" strokeWidth="0.7" />
+                              <text x="27" y="30" textAnchor="middle" fontSize="6.5" fill={config === '2bhk' ? '#fff' : '#4a4e57'} fontWeight="700">2BHK</text>
+                              <text x="83" y="30" textAnchor="middle" fontSize="6.5" fill={config === '3bhk' ? '#fff' : '#4a4e57'} fontWeight="700">3BHK</text>
+                            </svg>
+                          </div>
+
+                          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 2 }}>
+                            <Compass size={22} strokeWidth={1.3} style={{ color: '#2b2f38' }} />
+                            <span style={{ fontSize: 8, letterSpacing: '0.12em', color: 'var(--ink-muted)' }}>NORTH UP</span>
+                          </div>
                         </div>
 
-                        {/* Room Schedule */}
-                        <div className="thin-scrollbar" style={{ flex: 1, overflowY: 'auto', border: '1px solid var(--border-paper-subtle)', borderRadius: 6 }}>
+                        {/* Numbered Room Schedule Table (Matching frame_045 tabular look!) */}
+                        <div className="thin-scrollbar" style={{ flex: 1, overflowY: 'auto', fontSize: 10.8 }}>
+                          <div style={{ display: 'flex', justifyContent: 'space-between', padding: '4px 6px', borderBottom: '1px solid rgba(23,26,32,0.18)', fontWeight: 700, fontSize: 9.5, letterSpacing: '0.08em', color: 'var(--ink-primary)' }}>
+                            <span>SPACE SCHEDULE</span>
+                            <span>FEET / INCHES</span>
+                          </div>
                           {filteredRooms.map((room, idx) => {
                             const isSelected = selectedRoomIdx === idx;
                             return (
                               <div
                                 key={`${room.name}-${idx}`}
                                 onClick={() => setSelectedRoomIdx(idx)}
+                                onDoubleClick={() => {
+                                  if (room.renderCategory) onInspectRoomRender(config, room.renderCategory);
+                                }}
                                 style={{
                                   display: 'flex',
                                   alignItems: 'center',
                                   justifyContent: 'space-between',
                                   gap: 8,
-                                  padding: '7px 10px',
+                                  padding: '5px 6px',
                                   cursor: 'pointer',
-                                  fontSize: 11.5,
                                   borderBottom: '1px solid var(--border-paper-subtle)',
                                   background: isSelected ? 'rgba(184, 145, 70, 0.14)' : 'transparent',
                                 }}
                               >
                                 <span style={{ color: 'var(--ink-primary)', fontWeight: isSelected ? 600 : 400 }}>
+                                  <span style={{ color: '#8c6522', marginRight: 5, fontWeight: 600 }}>{idx + 1}</span>
                                   {room.name}
                                 </span>
-                                <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-                                  <span style={{ fontWeight: 600, color: '#7a591e', fontVariantNumeric: 'tabular-nums' }}>
-                                    {room.dimensions}
-                                  </span>
-                                  {room.renderCategory && (
-                                    <button
-                                      type="button"
-                                      title={`View ${room.name} render`}
-                                      onClick={(e) => {
-                                        e.stopPropagation();
-                                        onInspectRoomRender(config, room.renderCategory!);
-                                      }}
-                                      style={{
-                                        padding: 3,
-                                        borderRadius: 4,
-                                        background: 'rgba(184, 145, 70, 0.2)',
-                                        color: '#7a591e',
-                                        display: 'inline-flex',
-                                      }}
-                                    >
-                                      <ArrowUpRight size={11} />
-                                    </button>
-                                  )}
-                                </div>
+                                <span style={{ fontWeight: 600, color: '#2b2f38', fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }}>
+                                  {room.dimensions}
+                                </span>
                               </div>
                             );
                           })}
                         </div>
+
+                        {filteredRooms[selectedRoomIdx]?.renderCategory && (
+                          <button
+                            type="button"
+                            className="paper-seg-btn active"
+                            style={{ alignSelf: 'flex-start', padding: '5px 10px' }}
+                            onClick={() =>
+                              onInspectRoomRender(config, filteredRooms[selectedRoomIdx]!.renderCategory!)
+                            }
+                          >
+                            <span>Inspect {filteredRooms[selectedRoomIdx]!.name} Render</span>
+                            <ArrowUpRight size={11} />
+                          </button>
+                        )}
                       </>
                     ) : (
                       /* Master Plan Zone Legend */
-                      <div className="thin-scrollbar" style={{ flex: 1, overflowY: 'auto', border: '1px solid var(--border-paper-subtle)', borderRadius: 6 }}>
-                        {masterPlan.legend.map((item) => (
-                          <div
-                            key={item.code}
-                            style={{
-                              display: 'flex',
-                              gap: 8,
-                              padding: '7px 10px',
-                              fontSize: 11.5,
-                              borderBottom: '1px solid var(--border-paper-subtle)',
-                              color: 'var(--ink-primary)',
-                            }}
-                          >
-                            <span style={{ fontWeight: 700, color: '#8c6522', minWidth: 24 }}>{item.code}</span>
-                            <span>{item.label}</span>
-                          </div>
-                        ))}
-                      </div>
+                      <>
+                        <p style={{ fontSize: 11, color: 'var(--ink-muted)', lineHeight: 1.5 }}>
+                          {masterPlan.description}
+                        </p>
+                        <div className="thin-scrollbar" style={{ flex: 1, overflowY: 'auto', borderTop: '1px solid rgba(23,26,32,0.16)' }}>
+                          {masterPlan.legend.map((item) => (
+                            <div
+                              key={item.code}
+                              style={{
+                                display: 'flex',
+                                gap: 8,
+                                padding: '6px 6px',
+                                fontSize: 11,
+                                borderBottom: '1px solid var(--border-paper-subtle)',
+                                color: 'var(--ink-primary)',
+                              }}
+                            >
+                              <span style={{ fontWeight: 700, color: '#8c6522', minWidth: 24 }}>{item.code}</span>
+                              <span>{item.label}</span>
+                            </div>
+                          ))}
+                        </div>
+                      </>
                     )}
                   </div>
 
@@ -846,20 +909,19 @@ export const FloorPlansModal: React.FC<FloorPlansModalProps> = ({
                         transform: `translate3d(${offset.x}px, ${offset.y}px, 0) scale(${zoom})`,
                         transition: dragging ? 'none' : 'transform 0.2s cubic-bezier(0.22,1,0.36,1)',
                         pointerEvents: 'none',
-                        padding: 16,
+                        padding: 20,
                       }}
                     />
 
                     {/* Top-Right Rustomjee Zoom Circle Stack */}
                     <div
-                      style={{ position: 'absolute', top: 12, right: 12, display: 'flex', flexDirection: 'column', gap: 6, zIndex: 5 }}
+                      style={{ position: 'absolute', top: 14, right: 14, display: 'flex', flexDirection: 'column', gap: 6, zIndex: 5 }}
                       onClick={(e) => e.stopPropagation()}
                     >
                       <button
                         type="button"
                         aria-label="Zoom in"
-                        className="paper-pill"
-                        style={{ width: 32, height: 32, padding: 0, display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}
+                        className="zoom-circle-btn"
                         onClick={() => setZoom((z) => Math.min(Number((z + 0.35).toFixed(2)), 3.6))}
                       >
                         <ZoomIn size={14} />
@@ -867,8 +929,7 @@ export const FloorPlansModal: React.FC<FloorPlansModalProps> = ({
                       <button
                         type="button"
                         aria-label="Zoom out"
-                        className="paper-pill"
-                        style={{ width: 32, height: 32, padding: 0, display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}
+                        className="zoom-circle-btn"
                         onClick={() =>
                           setZoom((z) => {
                             const next = Math.max(Number((z - 0.35).toFixed(2)), 1);
@@ -882,8 +943,7 @@ export const FloorPlansModal: React.FC<FloorPlansModalProps> = ({
                       <button
                         type="button"
                         aria-label="Reset zoom"
-                        className="paper-pill"
-                        style={{ width: 32, height: 32, padding: 0, display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}
+                        className="zoom-circle-btn"
                         onClick={resetView}
                       >
                         <RotateCcw size={13} />
@@ -894,8 +954,8 @@ export const FloorPlansModal: React.FC<FloorPlansModalProps> = ({
                     <span
                       style={{
                         position: 'absolute',
-                        left: 14,
-                        bottom: 10,
+                        left: 16,
+                        bottom: 12,
                         fontSize: 11,
                         fontWeight: 500,
                         color: isDarkCanvas ? 'rgba(255,255,255,0.6)' : 'var(--ink-muted)',
@@ -906,8 +966,8 @@ export const FloorPlansModal: React.FC<FloorPlansModalProps> = ({
                     <div
                       style={{
                         position: 'absolute',
-                        right: 14,
-                        bottom: 10,
+                        right: 16,
+                        bottom: 12,
                         display: 'inline-flex',
                         alignItems: 'center',
                         gap: 5,
@@ -929,7 +989,7 @@ export const FloorPlansModal: React.FC<FloorPlansModalProps> = ({
               <div
                 className="paper-frame"
                 style={{
-                  height: '48%',
+                  height: '50%',
                   minHeight: 220,
                   overflow: 'hidden',
                   position: 'relative',
@@ -943,17 +1003,19 @@ export const FloorPlansModal: React.FC<FloorPlansModalProps> = ({
                   style={{
                     position: 'absolute',
                     left: 10,
-                    bottom: 10,
-                    padding: '5px 10px',
-                    borderRadius: 6,
-                    background: 'rgba(18, 20, 26, 0.84)',
-                    color: '#ffffff',
-                    fontSize: 10.5,
-                    letterSpacing: '0.08em',
+                    top: 10,
+                    padding: '4px 9px',
+                    borderRadius: 4,
+                    background: 'rgba(255, 255, 255, 0.86)',
+                    border: '1px solid rgba(23,26,32,0.14)',
+                    color: '#1b1d22',
+                    fontSize: 9.5,
+                    fontWeight: 600,
+                    letterSpacing: '0.1em',
                     textTransform: 'uppercase',
                   }}
                 >
-                  Active: <strong style={{ color: '#f2ca68' }}>{currentZone.label}</strong> · Click tower to switch
+                  {currentZone.label} · Click tower
                 </div>
               </div>
 

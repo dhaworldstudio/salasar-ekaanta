@@ -195,45 +195,31 @@ export const TowerElevationStage: React.FC<TowerElevationStageProps> = ({
         </g>
       </svg>
 
-      {/* Rustomjee-style Large Sky Callout + Linked Zone Pill on Left of Tower */}
+      {/* Rustomjee-style Large Sky Callout + Clean Floating Micro-Label (No Dark Box) */}
       {calloutZone && (
-        <div
+        <button
           id="floor-sky-callout"
-          className="floor-sky-callout"
+          type="button"
+          className={`floor-sky-callout ${lighting === 'golden' ? 'is-sunset' : ''}`}
           style={{ top: `${calloutTopPercent}%` }}
+          onClick={() => onSelectZone(calloutZone)}
         >
-          <div
+          <span
             className={`floor-sky-callout__num ${
               calloutZone.floorNumber ? '' : 'floor-sky-callout__num--word'
             }`}
           >
             {calloutZone.shortCode}
-          </div>
+          </span>
 
-          <button
-            type="button"
-            className="floor-sky-callout__card glass-pill"
-            onClick={() => onSelectZone(calloutZone)}
-          >
-            <span className="floor-sky-callout__eyebrow">{calloutZone.eyebrow}</span>
+          <span className="floor-sky-callout__meta">
             <span className="floor-sky-callout__title">{calloutZone.label}</span>
-            <span className="floor-sky-callout__sub">{calloutZone.subtitle}</span>
             <span className="floor-sky-callout__cta">
-              <span>
-                {calloutZone.kind === 'residential'
-                  ? 'Open Floor Plan, Isometric & Interiors'
-                  : calloutZone.kind === 'podium'
-                    ? 'Open Podium Plan & Amenity Renders'
-                    : calloutZone.kind === 'topfloor'
-                      ? 'Explore Top-Floor Indoor Club'
-                      : calloutZone.kind === 'terrace'
-                        ? 'Explore Terrace Plan & Sky Amenities'
-                        : 'Open Ground Plan & Retail Showcase'}
-              </span>
-              <ArrowUpRight size={13} />
+              <span>{calloutZone.subtitle.split('·')[0].trim()}</span>
+              <ArrowUpRight size={12} />
             </span>
-          </button>
-        </div>
+          </span>
+        </button>
       )}
     </div>
   );
@@ -278,13 +264,13 @@ export const TowerMiniHighlightSvg: React.FC<TowerMiniHighlightSvgProps> = ({
             points={pts}
             fill={
               isActive
-                ? 'rgba(232, 184, 56, 0.72)'
+                ? 'rgba(236, 186, 68, 0.78)'
                 : isHover
-                  ? 'rgba(232, 184, 56, 0.36)'
+                  ? 'rgba(236, 186, 68, 0.42)'
                   : 'transparent'
             }
-            stroke={isActive ? '#fff3c4' : isHover ? 'rgba(255,255,255,0.7)' : 'transparent'}
-            strokeWidth={isActive ? 4 : 2}
+            stroke={isActive ? '#fff7d6' : isHover ? 'rgba(255,255,255,0.75)' : 'transparent'}
+            strokeWidth={isActive ? 4.5 : 2}
             style={{ cursor: onSelectZone ? 'pointer' : 'default', transition: 'all 0.14s ease' }}
             onMouseEnter={() => setMiniHoverId(zone.id)}
             onMouseLeave={() => setMiniHoverId((p) => (p === zone.id ? null : p))}
