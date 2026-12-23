@@ -1237,3 +1237,12 @@ a {
     display: none !important;
   }
 }
+
+#interior-kuula-360-embed > iframe,
+#interior-kuula-360-embed > .ku-embed {
+  width: 100% !important;
+  height: 100% !important;
+  min-height: 100% !important;
+  border: none !important;
+  display: block !important;
+}
