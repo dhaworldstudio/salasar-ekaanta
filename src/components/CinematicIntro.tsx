@@ -186,6 +186,13 @@ export const CinematicIntro: React.FC<CinematicIntroProps> = ({
             </p>
           </div>
 
+          <p
+            id="intro-opening-tagline"
+            className={`intro-opening-tagline ${interactive ? 'is-animating' : ''}`}
+          >
+            A New Horizon, Quietly Above It All
+          </p>
+
           <button
             id="intro-scroll-down-btn"
             type="button"
