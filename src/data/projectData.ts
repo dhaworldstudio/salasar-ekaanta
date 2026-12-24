@@ -125,6 +125,10 @@ export interface ProjectData {
     virtualTours: {
       exteriorPixeldo: string;
       interiorKuula: string;
+      interiorKuulaByConfig: {
+        '2bhk': string;
+        '3bhk': string;
+      };
     };
   };
   branding: {

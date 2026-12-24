@@ -45,7 +45,9 @@ export const InteriorsModal: React.FC<InteriorsModalProps> = ({
   }, [roomFilter]);
 
   const active = filtered[selectedIdx] ?? filtered[0] ?? items[0];
-  const kuulaUrl = projectData.project.virtualTours.interiorKuula;
+  const kuulaUrl =
+    projectData.project.virtualTours.interiorKuulaByConfig?.[config] ??
+    projectData.project.virtualTours.interiorKuula;
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -84,7 +86,8 @@ export const InteriorsModal: React.FC<InteriorsModalProps> = ({
             >
               <iframe
                 id="interior-kuula-360-iframe"
-                title="Salasar Ekaanta Interactive Interior 360° Virtual Tour (Kuula)"
+                key={kuulaUrl}
+                title={`Salasar Ekaanta ${config.toUpperCase()} Interactive Interior 360° Virtual Tour (Kuula)`}
                 src={kuulaUrl}
                 allow="xr-spatial-tracking; gyroscope; accelerometer; fullscreen"
                 allowFullScreen
@@ -145,6 +148,8 @@ export const InteriorsModal: React.FC<InteriorsModalProps> = ({
                 <button
                   id="interior-mode-renders"
                   type="button"
+                  role="tab"
+                  aria-selected={viewMode === 'renders'}
                   className={`lighting-toggle__opt ${viewMode === 'renders' ? 'active' : ''}`}
                   onClick={() => setViewMode('renders')}
                 >
@@ -154,6 +159,8 @@ export const InteriorsModal: React.FC<InteriorsModalProps> = ({
                 <button
                   id="interior-mode-tour360"
                   type="button"
+                  role="tab"
+                  aria-selected={viewMode === 'tour360'}
                   className={`lighting-toggle__opt ${viewMode === 'tour360' ? 'active' : ''}`}
                   onClick={() => setViewMode('tour360')}
                 >
@@ -162,38 +169,43 @@ export const InteriorsModal: React.FC<InteriorsModalProps> = ({
                 </button>
               </div>
 
-              {viewMode === 'renders' && (
-                <>
-                  <div className="lighting-toggle glass-pill">
-                    <button
-                      type="button"
-                      className={`lighting-toggle__opt ${config === '2bhk' ? 'active' : ''}`}
-                      onClick={() => setConfig('2bhk')}
-                    >
-                      2 BHK ({projectData.interiors['2bhk'].length})
-                    </button>
-                    <button
-                      type="button"
-                      className={`lighting-toggle__opt ${config === '3bhk' ? 'active' : ''}`}
-                      onClick={() => setConfig('3bhk')}
-                    >
-                      3 BHK ({projectData.interiors['3bhk'].length})
-                    </button>
-                  </div>
+              {/* 2 BHK / 3 BHK Configuration Switcher for Both Renders and 360° Tour */}
+              <div className="lighting-toggle glass-pill" role="tablist" aria-label="Residence configuration">
+                <button
+                  id="interior-config-2bhk"
+                  type="button"
+                  role="tab"
+                  aria-selected={config === '2bhk'}
+                  className={`lighting-toggle__opt ${config === '2bhk' ? 'active' : ''}`}
+                  onClick={() => setConfig('2bhk')}
+                >
+                  {viewMode === 'tour360' ? '2 BHK' : `2 BHK (${projectData.interiors['2bhk'].length})`}
+                </button>
+                <button
+                  id="interior-config-3bhk"
+                  type="button"
+                  role="tab"
+                  aria-selected={config === '3bhk'}
+                  className={`lighting-toggle__opt ${config === '3bhk' ? 'active' : ''}`}
+                  onClick={() => setConfig('3bhk')}
+                >
+                  {viewMode === 'tour360' ? '3 BHK' : `3 BHK (${projectData.interiors['3bhk'].length})`}
+                </button>
+              </div>
 
-                  <div className="no-scrollbar" style={{ display: 'flex', gap: 6, overflowX: 'auto' }}>
-                    {roomTypes.map((rt) => (
-                      <button
-                        key={rt}
-                        type="button"
-                        className={`chip ${roomFilter === rt ? 'active' : ''}`}
-                        onClick={() => setRoomFilter(rt)}
-                      >
-                        {rt}
-                      </button>
-                    ))}
-                  </div>
-                </>
+              {viewMode === 'renders' && (
+                <div className="no-scrollbar" style={{ display: 'flex', gap: 6, overflowX: 'auto' }}>
+                  {roomTypes.map((rt) => (
+                    <button
+                      key={rt}
+                      type="button"
+                      className={`chip ${roomFilter === rt ? 'active' : ''}`}
+                      onClick={() => setRoomFilter(rt)}
+                    >
+                      {rt}
+                    </button>
+                  ))}
+                </div>
               )}
             </div>
 
