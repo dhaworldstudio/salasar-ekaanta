@@ -73,7 +73,7 @@ export const EntryGate: React.FC<EntryGateProps> = ({
             className="entry-gate__btn"
             onClick={(e) => void handleTrigger(e)}
           >
-            <Maximize2 size={18} strokeWidth={1.75} />
+            <Maximize2 size={23} strokeWidth={1.75} />
             <span>Enter Fullscreen</span>
           </button>
 
