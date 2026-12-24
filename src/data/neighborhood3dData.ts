@@ -549,7 +549,7 @@ export const MAP_PARKS: ParkZoneSpec[] = [
     id: 'mangrove-sw',
     name: 'Bhayandar-Gorai Creek Wetlands',
     kind: 'mangrove',
-    treeCount: 72,
+    treeCount: 28,
     polygon: [
       [-82, 2],
       [-46, 12],
@@ -562,7 +562,7 @@ export const MAP_PARKS: ParkZoneSpec[] = [
     id: 'sgnp-forest-east',
     name: 'Sanjay Gandhi National Park & Yeoor Hills',
     kind: 'forest',
-    treeCount: 120,
+    treeCount: 48,
     polygon: [
       [28, -4],
       [115, 22],
@@ -602,24 +602,24 @@ export const SURROUNDING_BUILDINGS: SurroundingBlockSpec[] = [
   { x: 70.0, z: -108.0, w: 4.0, d: 2.8, h: 4.5, rotY: 0.15, style: 'commercial' }, // Vasai / Naigaon Hwy Hub
 ];
 
-// Dense 5-10 km Urban District Zones for 2,600+ crisp InstancedMesh buildings
+// Dense 5-10 km Urban District Zones for fast crisp InstancedMesh city blocks
 export const CITY_DENSITY_ZONES: CityDensityZone[] = [
   // Immediate 0-2 km Kanakia / Beverly Park / Ramdev Park / Gaurav City
-  { id: 'kanakia-core', centerX: -2, centerZ: 0, radiusX: 22, radiusZ: 22, count: 320, minH: 1.6, maxH: 5.6, rotY: 0.35 },
+  { id: 'kanakia-core', centerX: -2, centerZ: 0, radiusX: 22, radiusZ: 22, count: 160, minH: 1.8, maxH: 5.6, rotY: 0.35 },
   // 2-4.5 km Mira Road East / Shanti Nagar / Hatkesh / Kashimira
-  { id: 'mira-east-belt', centerX: -6, centerZ: 34, radiusX: 34, radiusZ: 30, count: 480, minH: 1.4, maxH: 5.8, rotY: 0.2 },
+  { id: 'mira-east-belt', centerX: -6, centerZ: 34, radiusX: 34, radiusZ: 30, count: 210, minH: 1.6, maxH: 5.8, rotY: 0.2 },
   // Bhayandar East & West (2-5.5 km NW/W)
-  { id: 'bhayandar-basin', centerX: -52, centerZ: -12, radiusX: 36, radiusZ: 32, count: 460, minH: 1.2, maxH: 4.8, rotY: 0.08 },
+  { id: 'bhayandar-basin', centerX: -52, centerZ: -12, radiusX: 36, radiusZ: 32, count: 190, minH: 1.4, maxH: 4.8, rotY: 0.08 },
   // Golden Nest / Shivar Garden / Queens Park West
-  { id: 'golden-nest-west', centerX: -28, centerZ: 12, radiusX: 22, radiusZ: 26, count: 280, minH: 1.4, maxH: 4.6, rotY: 0.14 },
+  { id: 'golden-nest-west', centerX: -28, centerZ: 12, radiusX: 22, radiusZ: 26, count: 120, minH: 1.5, maxH: 4.6, rotY: 0.14 },
   // Dahisar East & West (4.5-6.5 km South)
-  { id: 'dahisar-corridor', centerX: -16, centerZ: 88, radiusX: 44, radiusZ: 28, count: 440, minH: 1.4, maxH: 6.2, rotY: 0.06 },
+  { id: 'dahisar-corridor', centerX: -16, centerZ: 88, radiusX: 44, radiusZ: 28, count: 185, minH: 1.6, maxH: 6.2, rotY: 0.06 },
   // Borivali North & Kandivali Edge (6.5-8.5 km South)
-  { id: 'borivali-horizon', centerX: -18, centerZ: 142, radiusX: 48, radiusZ: 30, count: 380, minH: 1.6, maxH: 6.8, rotY: 0.04 },
+  { id: 'borivali-horizon', centerX: -18, centerZ: 142, radiusX: 48, radiusZ: 30, count: 155, minH: 1.7, maxH: 6.8, rotY: 0.04 },
   // Ghodbunder Rd / Kasarvadavali / Thane West (5-9 km SE)
-  { id: 'thane-ghodbunder', centerX: 98, centerZ: 74, radiusX: 42, radiusZ: 46, count: 340, minH: 1.6, maxH: 6.6, rotY: -0.35 },
+  { id: 'thane-ghodbunder', centerX: 98, centerZ: 74, radiusX: 42, radiusZ: 46, count: 130, minH: 1.7, maxH: 6.6, rotY: -0.35 },
   // Naigaon / Sasunavghar / Vasai South across Vasai Creek (5-8 km North)
-  { id: 'vasai-naigaon-north', centerX: 18, centerZ: -96, radiusX: 68, radiusZ: 36, count: 340, minH: 1.1, maxH: 4.4, rotY: 0.1 },
+  { id: 'vasai-naigaon-north', centerX: 18, centerZ: -96, radiusX: 68, radiusZ: 36, count: 120, minH: 1.3, maxH: 4.4, rotY: 0.1 },
 ];
 
 export const MAP_3D_LANDMARKS: Map3DLandmark[] = [

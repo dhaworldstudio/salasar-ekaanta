@@ -875,7 +875,7 @@ export const Neighborhood3DMap: React.FC<Neighborhood3DMapProps> = ({
     };
     let cityTrees = 0;
     let treeTries = 0;
-    while (cityTrees < 420 && treeTries < 2200) {
+    while (cityTrees < 160 && treeTries < 1200) {
       treeTries++;
       const tx = -125 + tRand() * 255;
       const tz = -125 + tRand() * 275;
@@ -1148,14 +1148,8 @@ export const Neighborhood3DMap: React.FC<Neighborhood3DMapProps> = ({
     // DENSE 5-10 KM PROCEDURAL INSTANCED URBAN FABRIC (~2,800 buildings @ 60fps!)
     // =========================================================================
     let facadeTex = createFacadeCanvasTexture(skyModeRef.current === 'sunset');
-    const instBuildingMat = new THREE.MeshStandardMaterial({
+    const instBuildingMat = new THREE.MeshLambertMaterial({
       map: facadeTex,
-      roughness: 0.62,
-      metalness: 0.08,
-    });
-    const instRoofMat = new THREE.MeshStandardMaterial({
-      color: skyModeRef.current === 'sunset' ? 0x262d3a : 0xdad6ce,
-      roughness: 0.72,
     });
 
     const buildingTransforms: {
@@ -1193,8 +1187,8 @@ export const Neighborhood3DMap: React.FC<Neighborhood3DMapProps> = ({
         if (isNearRoadFast(bx, bz, fineRoadSegs)) continue;
         if (SURROUNDING_BUILDINGS.some((sb) => Math.hypot(bx - sb.x, bz - sb.z) < 2.2)) continue;
 
-        const w = 1.1 + bRand() * 1.3;
-        const d = 1.0 + bRand() * 1.1;
+        const w = 1.45 + bRand() * 1.45;
+        const d = 1.25 + bRand() * 1.25;
         const h = zone.minH + Math.pow(bRand(), 1.25) * (zone.maxH - zone.minH);
         const rotY = zone.rotY + (bRand() - 0.5) * 0.45;
         buildingTransforms.push({ x: bx, z: bz, w, h, d, rotY, tone: bRand() });
@@ -1207,11 +1201,6 @@ export const Neighborhood3DMap: React.FC<Neighborhood3DMapProps> = ({
       instBuildingMat,
       Math.max(1, buildingTransforms.length)
     );
-    const instRoofs = new THREE.InstancedMesh(
-      new THREE.BoxGeometry(1, 1, 1),
-      instRoofMat,
-      Math.max(1, buildingTransforms.length)
-    );
     instBodies.castShadow = false;
     instBodies.receiveShadow = true;
 
@@ -1220,9 +1209,9 @@ export const Neighborhood3DMap: React.FC<Neighborhood3DMapProps> = ({
     const applyInstancedColors = (sunset: boolean) => {
       buildingTransforms.forEach((b, i) => {
         if (sunset) {
-          tmpColor.setHSL(0.62, 0.14, 0.28 + b.tone * 0.16);
+          tmpColor.setHSL(0.62, 0.14, 0.3 + b.tone * 0.16);
         } else {
-          tmpColor.setHSL(0.11, 0.14, 0.84 + b.tone * 0.14);
+          tmpColor.setHSL(0.11, 0.14, 0.85 + b.tone * 0.14);
         }
         instBodies.setColorAt(i, tmpColor);
       });
@@ -1235,15 +1224,9 @@ export const Neighborhood3DMap: React.FC<Neighborhood3DMapProps> = ({
       bDummy.scale.set(b.w, b.h, b.d);
       bDummy.updateMatrix();
       instBodies.setMatrixAt(i, bDummy.matrix);
-
-      bDummy.position.set(b.x, b.h + 0.08, b.z);
-      bDummy.scale.set(b.w * 0.62, 0.16, b.d * 0.62);
-      bDummy.updateMatrix();
-      instRoofs.setMatrixAt(i, bDummy.matrix);
     });
     applyInstancedColors(skyModeRef.current === 'sunset');
     scene.add(instBodies);
-    scene.add(instRoofs);
 
     // Hero & Civic Named Landmark Blocks
     const contextWallMat = new THREE.MeshStandardMaterial({
@@ -1410,11 +1393,19 @@ export const Neighborhood3DMap: React.FC<Neighborhood3DMapProps> = ({
       endTarget: THREE.Vector3;
       progress: number;
     } | null = null;
+    let isInteracting = false;
+    let lastRenderTime = -1;
 
-    const cancelAnim = () => {
+    const onControlStart = () => {
       camAnim = null;
+      isInteracting = true;
+      lastRenderTime = -1;
     };
-    controls.addEventListener('start', cancelAnim);
+    const onControlEnd = () => {
+      isInteracting = false;
+    };
+    controls.addEventListener('start', onControlStart);
+    controls.addEventListener('end', onControlEnd);
 
     flyCameraToRef.current = (pos, target) => {
       camAnim = {
@@ -1424,6 +1415,7 @@ export const Neighborhood3DMap: React.FC<Neighborhood3DMapProps> = ({
         endTarget: new THREE.Vector3(...target),
         progress: 0,
       };
+      lastRenderTime = -1;
     };
 
     updateAtmosphereRef.current = (mode: 'morning' | 'sunset') => {
@@ -1475,7 +1467,6 @@ export const Neighborhood3DMap: React.FC<Neighborhood3DMapProps> = ({
       oldFacade.dispose();
 
       applyInstancedColors(sunset);
-      instRoofMat.color.set(sunset ? 0x262d3a : 0xdad6ce);
       shoreSandMat.color.set(sunset ? 0x5e4a38 : 0xcfa978);
       hillMat.color.set(sunset ? 0x1b2b20 : 0x447548);
       grassMat.color.set(sunset ? 0x284d30 : 0x5c9b5d);
@@ -1494,6 +1485,7 @@ export const Neighborhood3DMap: React.FC<Neighborhood3DMapProps> = ({
       });
       ekaantaGroup = buildEkaantaElevationMesh(sunset);
       scene.add(ekaantaGroup);
+      lastRenderTime = -1;
     };
 
     const handleResize = () => {
@@ -1503,6 +1495,7 @@ export const Neighborhood3DMap: React.FC<Neighborhood3DMapProps> = ({
       camera.aspect = nw / nh;
       camera.updateProjectionMatrix();
       renderer.setSize(nw, nh);
+      lastRenderTime = -1;
     };
     window.addEventListener('resize', handleResize);
 
@@ -1525,7 +1518,22 @@ export const Neighborhood3DMap: React.FC<Neighborhood3DMapProps> = ({
         if (camAnim.progress >= 1) camAnim = null;
       }
 
+      const prevCamX = camera.position.x;
+      const prevCamY = camera.position.y;
+      const prevCamZ = camera.position.z;
       controls.update();
+
+      const cameraMoving =
+        isInteracting ||
+        camAnim !== null ||
+        Math.abs(camera.position.x - prevCamX) > 1e-4 ||
+        Math.abs(camera.position.y - prevCamY) > 1e-4 ||
+        Math.abs(camera.position.z - prevCamZ) > 1e-4;
+
+      if (!cameraMoving && lastRenderTime >= 0 && elapsed - lastRenderTime < 0.085) {
+        return;
+      }
+      lastRenderTime = elapsed;
 
       const beaconRing = ekaantaGroup.getObjectByName('ekaanta-beacon-ring');
       if (beaconRing) {
@@ -1629,13 +1637,13 @@ export const Neighborhood3DMap: React.FC<Neighborhood3DMapProps> = ({
     return () => {
       cancelAnimationFrame(rafId);
       window.removeEventListener('resize', handleResize);
-      controls.removeEventListener('start', cancelAnim);
+      controls.removeEventListener('start', onControlStart);
+      controls.removeEventListener('end', onControlEnd);
       controls.dispose();
       terrainTex.dispose();
       waterTex.dispose();
       facadeTex.dispose();
       instBodies.geometry.dispose();
-      instRoofs.geometry.dispose();
       skyGeo.dispose();
       skyMat.dispose();
       renderer.dispose();
