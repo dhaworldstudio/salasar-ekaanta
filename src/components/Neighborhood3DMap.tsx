@@ -1022,11 +1022,11 @@ export const Neighborhood3DMap: React.FC<Neighborhood3DMapProps> = ({
 
         // Bhayandar - Panju Island - Naigaon Rail Bridge over Vasai Creek
         const railBridge = new THREE.Mesh(
-          new THREE.BoxGeometry(1.7, 0.5, 36),
-          new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.6 })
+          new THREE.BoxGeometry(1.5, 0.22, 30),
+          new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.62 })
         );
-        railBridge.position.set(-46, 0.38, -58);
-        railBridge.rotation.y = -0.35;
+        railBridge.position.set(-46, 0.08, -58);
+        railBridge.rotation.y = -0.45;
         scene.add(railBridge);
         return;
       }
@@ -1927,13 +1927,14 @@ export const Neighborhood3DMap: React.FC<Neighborhood3DMapProps> = ({
             gap: '5px',
             padding: '6px 11px',
             borderRadius: '999px',
-            background: showRadiusRings ? 'rgba(226,192,125,0.22)' : 'rgba(14, 17, 20, 0.76)',
+            background: showRadiusRings ? 'rgba(14, 17, 20, 0.88)' : 'rgba(14, 17, 20, 0.72)',
             border: showRadiusRings
               ? '1px solid rgba(226, 192, 125, 0.65)'
               : '1px solid rgba(255,255,255,0.16)',
             backdropFilter: 'blur(12px)',
-            color: '#f4f0e6',
+            color: showRadiusRings ? '#e2c07d' : 'rgba(244, 240, 230, 0.76)',
             fontSize: '10.5px',
+            fontWeight: showRadiusRings ? 600 : 400,
             cursor: 'pointer',
           }}
         >
