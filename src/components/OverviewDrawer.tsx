@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   X,
   MapPin,
@@ -118,27 +118,54 @@ const ARCHITECTURAL_FEATURES = [
 
 export const OverviewDrawer: React.FC<OverviewDrawerProps> = ({ onClose, onNavigate }) => {
   const [chapterIndex, setChapterIndex] = useState<number>(0);
+  const [slideDir, setSlideDir] = useState<'next' | 'prev'>('next');
   const [activeSanctuary, setActiveSanctuary] = useState<string>(projectData.sanctuaries[0].id);
   const [interiorPreview, setInteriorPreview] = useState<'3bhk' | '2bhk' | 'kitchen'>('3bhk');
   const [activeArchFeatureId, setActiveArchFeatureId] = useState<string>(ARCHITECTURAL_FEATURES[0].id);
-  const [visionColorMode, setVisionColorMode] = useState<'mono' | 'color'>('mono');
   const [copiedAddr, setCopiedAddr] = useState(false);
+
+  const sectionRef = useRef<HTMLElement | null>(null);
+  const stageRef = useRef<HTMLDivElement | null>(null);
+  const wheelAccumRef = useRef<number>(0);
+  const wheelLastEventRef = useRef<number>(0);
+  const wheelLockUntilRef = useRef<number>(0);
 
   const currentChapter = CHAPTERS[chapterIndex] ?? CHAPTERS[0];
 
-  const selectChapterById = useCallback((id: OverviewChapterId) => {
-    const idx = CHAPTERS.findIndex((c) => c.id === id);
-    if (idx >= 0) setChapterIndex(idx);
+  const jumpToIndex = useCallback((nextIdx: number, explicitDir?: 'next' | 'prev') => {
+    setChapterIndex((prev) => {
+      if (nextIdx === prev || nextIdx < 0 || nextIdx >= CHAPTERS.length) return prev;
+      setSlideDir(explicitDir ?? (nextIdx > prev ? 'next' : 'prev'));
+      return nextIdx;
+    });
   }, []);
 
+  const selectChapterById = useCallback(
+    (id: OverviewChapterId) => {
+      const idx = CHAPTERS.findIndex((c) => c.id === id);
+      if (idx >= 0) jumpToIndex(idx);
+    },
+    [jumpToIndex],
+  );
+
   const goPrev = useCallback(() => {
+    setSlideDir('prev');
     setChapterIndex((prev) => (prev > 0 ? prev - 1 : CHAPTERS.length - 1));
   }, []);
 
   const goNext = useCallback(() => {
+    setSlideDir('next');
     setChapterIndex((prev) => (prev < CHAPTERS.length - 1 ? prev + 1 : 0));
   }, []);
 
+  // Reset inner vertical scroll position on sub-menu switch
+  useEffect(() => {
+    if (stageRef.current) {
+      stageRef.current.scrollTop = 0;
+    }
+  }, [chapterIndex]);
+
+  // Keyboard Arrow navigation
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'ArrowRight') {
@@ -152,6 +179,56 @@ export const OverviewDrawer: React.FC<OverviewDrawerProps> = ({ onClose, onNavig
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [goNext, goPrev]);
+
+  // Mouse wheel & trackpad gesture sub-menu navigation
+  useEffect(() => {
+    const el = sectionRef.current;
+    if (!el) return;
+
+    const onWheel = (e: WheelEvent) => {
+      const delta = Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
+      if (Math.abs(delta) < 1) return;
+
+      const stage = stageRef.current;
+      if (stage && Math.abs(e.deltaY) >= Math.abs(e.deltaX)) {
+        const hasOverflow = stage.scrollHeight > stage.clientHeight + 8;
+        if (hasOverflow) {
+          const atTop = stage.scrollTop <= 4;
+          const atBottom = stage.scrollTop + stage.clientHeight >= stage.scrollHeight - 4;
+          if ((delta > 0 && !atBottom) || (delta < 0 && !atTop)) {
+            return;
+          }
+        }
+      }
+
+      e.preventDefault();
+      const now = performance.now();
+      if (now < wheelLockUntilRef.current) {
+        return;
+      }
+      if (now - wheelLastEventRef.current > 200 || Math.sign(delta) !== Math.sign(wheelAccumRef.current)) {
+        wheelAccumRef.current = 0;
+      }
+      wheelLastEventRef.current = now;
+      wheelAccumRef.current += delta;
+
+      if (Math.abs(wheelAccumRef.current) >= 44) {
+        const forward = wheelAccumRef.current > 0;
+        wheelAccumRef.current = 0;
+        wheelLockUntilRef.current = now + 460;
+        setChapterIndex((prev) => {
+          const target = forward ? Math.min(CHAPTERS.length - 1, prev + 1) : Math.max(0, prev - 1);
+          if (target !== prev) {
+            setSlideDir(forward ? 'next' : 'prev');
+          }
+          return target;
+        });
+      }
+    };
+
+    el.addEventListener('wheel', onWheel, { passive: false });
+    return () => el.removeEventListener('wheel', onWheel);
+  }, []);
 
   const handleCopyAddress = async () => {
     try {
@@ -172,11 +249,48 @@ export const OverviewDrawer: React.FC<OverviewDrawerProps> = ({ onClose, onNavig
   return (
     <div className="drawer-backdrop" onClick={onClose}>
       <section
+        ref={sectionRef}
         id="overview-drawer"
         className="overview-drawer paper-modal overview-cloud-canvas"
         onClick={(e) => e.stopPropagation()}
         aria-label="Salasar Ekaanta Features and Overview Storybook"
       >
+        {/* Global SVG Filter Definition for Monochrome Graphite Pencil-Sketch Rendering */}
+        <svg
+          aria-hidden="true"
+          width="0"
+          height="0"
+          style={{ position: 'absolute', width: 0, height: 0, overflow: 'hidden', pointerEvents: 'none' }}
+        >
+          <defs>
+            <filter id="ekaanta-pencil-sketch" colorInterpolationFilters="sRGB" x="0%" y="0%" width="100%" height="100%">
+              <feColorMatrix type="saturate" values="0" in="SourceGraphic" result="gray" />
+              <feGaussianBlur stdDeviation="2.0" in="gray" result="blurred" />
+              <feComposite
+                in="gray"
+                in2="blurred"
+                operator="arithmetic"
+                k1="0"
+                k2="3.2"
+                k3="-3.2"
+                k4="0.96"
+                result="inkLines"
+              />
+              <feComponentTransfer in="gray" result="paperShading">
+                <feFuncR type="linear" slope="0.54" intercept="0.42" />
+                <feFuncG type="linear" slope="0.54" intercept="0.42" />
+                <feFuncB type="linear" slope="0.54" intercept="0.42" />
+              </feComponentTransfer>
+              <feBlend in="paperShading" in2="inkLines" mode="multiply" result="sketchComp" />
+              <feComponentTransfer in="sketchComp" result="finalSketch">
+                <feFuncR type="linear" slope="0.96" intercept="0.04" />
+                <feFuncG type="linear" slope="0.955" intercept="0.038" />
+                <feFuncB type="linear" slope="0.94" intercept="0.032" />
+              </feComponentTransfer>
+            </filter>
+          </defs>
+        </svg>
+
         {/* Top Bar with Chapter Quick-Jump Pills + Utilities + Rustomjee Circular Close */}
         <header
           className="paper-header"
@@ -195,11 +309,12 @@ export const OverviewDrawer: React.FC<OverviewDrawerProps> = ({ onClose, onNavig
                 width: 'auto',
                 padding: 4,
                 borderRadius: 6,
-                background: '#17191f',
+                background: '#1c1f24',
+                filter: 'grayscale(100%) contrast(1.1)',
               }}
             />
             <div>
-              <span className="eyebrow-paper" style={{ fontSize: 10 }}>
+              <span className="eyebrow-paper" style={{ fontSize: 10, color: '#4e535e' }}>
                 Features &amp; Overview · {projectData.project.launchTimeline}
               </span>
               <h2
@@ -226,7 +341,7 @@ export const OverviewDrawer: React.FC<OverviewDrawerProps> = ({ onClose, onNavig
                   id={explicitId}
                   type="button"
                   className={`overview-chapter-pill ${isActive ? 'active' : ''}`}
-                  onClick={() => setChapterIndex(idx)}
+                  onClick={() => jumpToIndex(idx)}
                 >
                   {ch.shortTitle}
                 </button>
@@ -251,7 +366,7 @@ export const OverviewDrawer: React.FC<OverviewDrawerProps> = ({ onClose, onNavig
               style={{ display: 'inline-flex', alignItems: 'center', gap: 5, padding: '5px 11px' }}
               onClick={() => void handleCopyAddress()}
             >
-              {copiedAddr ? <Check size={12} style={{ color: '#8f6922' }} /> : <Copy size={12} />}
+              {copiedAddr ? <Check size={12} style={{ color: '#171a20' }} /> : <Copy size={12} />}
               <span>{copiedAddr ? 'Copied' : 'Address'}</span>
             </button>
             <button
@@ -270,33 +385,25 @@ export const OverviewDrawer: React.FC<OverviewDrawerProps> = ({ onClose, onNavig
         </header>
 
         {/* Main Chapter Viewport */}
-        <div className="overview-slide-stage thin-scrollbar">
-          {/* 01 · VISION & DEVELOPER MANIFESTO (Rustomjee Video Slide 1 Parity) */}
+        <div ref={stageRef} className="overview-slide-stage thin-scrollbar">
+          {/* 01 · VISION & DEVELOPER MANIFESTO */}
           {currentChapter.id === 'vision' && (
             <div
               key="vision"
               id="overview-chapter-vision"
-              className="overview-slide-inner split-equal"
+              className={`overview-slide-inner split-equal ${slideDir === 'prev' ? 'is-prev' : ''}`}
               style={{
                 gridTemplateColumns: 'minmax(280px, 38%) minmax(0, 1fr)',
                 gap: 'clamp(24px, 4vw, 64px)',
                 alignItems: 'center',
               }}
             >
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-                <div
-                  className="paper-frame"
-                  style={{
-                    padding: 6,
-                    overflow: 'hidden',
-                    background: '#17191f',
-                    borderColor: 'rgba(23, 26, 32, 0.2)',
-                  }}
-                >
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                <div className="overview-sketch-frame">
                   <img
                     src="./assets/02_Exterior/EKAANTA_LONGSHOT_01.jpg"
-                    alt="Salasar Ekaanta Signature 35-Storey Tower"
-                    className={visionColorMode === 'mono' ? 'overview-mono-photo' : undefined}
+                    alt="Salasar Ekaanta Signature 35-Storey Tower Sketch"
+                    className="overview-sketch-media"
                     style={{
                       width: '100%',
                       aspectRatio: '4 / 4.6',
@@ -308,27 +415,19 @@ export const OverviewDrawer: React.FC<OverviewDrawerProps> = ({ onClose, onNavig
                     }}
                   />
                 </div>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: 11.5 }}>
-                  <span style={{ color: 'var(--ink-muted)', letterSpacing: '0.1em', textTransform: 'uppercase' }}>
-                    Opp. Traffic Garden · Kanakia, Mira Road (E)
-                  </span>
-                  <button
-                    type="button"
-                    className="paper-pill"
-                    style={{ padding: '3px 10px', fontSize: 10 }}
-                    onClick={() => setVisionColorMode((m) => (m === 'mono' ? 'color' : 'mono'))}
-                  >
-                    {visionColorMode === 'mono' ? 'Show Daylight Tone' : 'Monochrome Plate'}
-                  </button>
-                </div>
+                <span style={{ fontSize: 11, color: 'var(--ink-muted)', letterSpacing: '0.1em', textTransform: 'uppercase' }}>
+                  Opp. Traffic Garden · Kanakia, Mira Road (E)
+                </span>
               </div>
 
               <div style={{ display: 'flex', flexDirection: 'column', gap: 22, textAlign: 'right', paddingLeft: 12 }}>
                 <div style={{ alignSelf: 'flex-end' }}>
-                  <span className="eyebrow-paper">Grham Śānte Nivāsa · {projectData.project.launchTimeline}</span>
+                  <span className="eyebrow-paper" style={{ color: '#4e535e' }}>
+                    Grham Śānte Nivāsa · {projectData.project.launchTimeline}
+                  </span>
                   <h3
                     className="font-display"
-                    style={{ fontSize: 'clamp(28px, 3vw, 40px)', fontStyle: 'italic', color: '#8c6522', marginTop: 4 }}
+                    style={{ fontSize: 'clamp(28px, 3vw, 40px)', fontStyle: 'italic', color: '#171a20', marginTop: 4 }}
                   >
                     &ldquo;{projectData.project.sanskritMotto}&rdquo; — A Quiet Luxury
                   </h3>
@@ -377,7 +476,7 @@ export const OverviewDrawer: React.FC<OverviewDrawerProps> = ({ onClose, onNavig
                   </div>
                   <div
                     className="font-geometric"
-                    style={{ fontSize: 10.5, letterSpacing: '0.16em', textTransform: 'uppercase', color: '#8c6522', fontWeight: 600 }}
+                    style={{ fontSize: 10.5, letterSpacing: '0.16em', textTransform: 'uppercase', color: '#4e535e', fontWeight: 600 }}
                   >
                     {projectData.project.developerLegacy} · Strategic Partner NAAUV
                   </div>
@@ -386,12 +485,12 @@ export const OverviewDrawer: React.FC<OverviewDrawerProps> = ({ onClose, onNavig
             </div>
           )}
 
-          {/* 02 · PILLARS OF PARTNERSHIP (Rustomjee "A Legacy Address, Legendary Partners" Parity) */}
+          {/* 02 · PILLARS OF PARTNERSHIP */}
           {currentChapter.id === 'partners' && (
             <div
               key="partners"
               id="overview-chapter-partners"
-              className="overview-slide-inner split-left-nav"
+              className={`overview-slide-inner split-left-nav ${slideDir === 'prev' ? 'is-prev' : ''}`}
               style={{
                 gridTemplateColumns: 'minmax(240px, 28%) minmax(0, 1fr)',
                 gap: 'clamp(24px, 3vw, 48px)',
@@ -399,7 +498,7 @@ export const OverviewDrawer: React.FC<OverviewDrawerProps> = ({ onClose, onNavig
               }}
             >
               <div style={{ paddingTop: 6 }}>
-                <span className="eyebrow-paper">Since 1982 · Kanakia, Mira Road (E)</span>
+                <span className="eyebrow-paper" style={{ color: '#4e535e' }}>Since 1982 · Kanakia, Mira Road (E)</span>
                 <h3
                   className="font-geometric"
                   style={{
@@ -424,7 +523,7 @@ export const OverviewDrawer: React.FC<OverviewDrawerProps> = ({ onClose, onNavig
                   <button
                     type="button"
                     className="paper-pill active"
-                    style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}
+                    style={{ display: 'inline-flex', alignItems: 'center', gap: 6, background: '#171a20', borderColor: '#171a20' }}
                     onClick={() => selectChapterById('architecture')}
                   >
                     <span>Explore Architectural Craft</span>
@@ -455,19 +554,12 @@ export const OverviewDrawer: React.FC<OverviewDrawerProps> = ({ onClose, onNavig
                   },
                 ].map((partner) => (
                   <article key={partner.name} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-                    <div
-                      style={{
-                        overflow: 'hidden',
-                        borderRadius: 3,
-                        border: '1px solid rgba(23, 26, 32, 0.14)',
-                        background: '#1c1f26',
-                      }}
-                    >
+                    <div className="overview-sketch-frame">
                       <img
                         src={partner.img}
                         alt={partner.name}
-                        className="overview-mono-photo"
-                        style={{ width: '100%', aspectRatio: '4 / 4.2', objectFit: 'cover', display: 'block' }}
+                        className="overview-sketch-media"
+                        style={{ width: '100%', aspectRatio: '4 / 4.2', objectFit: 'cover', display: 'block', borderRadius: 2 }}
                       />
                     </div>
                     <div style={{ textAlign: 'center' }}>
@@ -482,7 +574,7 @@ export const OverviewDrawer: React.FC<OverviewDrawerProps> = ({ onClose, onNavig
                           fontSize: 9.5,
                           letterSpacing: '0.14em',
                           textTransform: 'uppercase',
-                          color: '#8c6522',
+                          color: '#4e535e',
                           fontWeight: 600,
                           marginTop: 2,
                         }}
@@ -499,31 +591,24 @@ export const OverviewDrawer: React.FC<OverviewDrawerProps> = ({ onClose, onNavig
             </div>
           )}
 
-          {/* 03 · TOWER ARCHITECTURE (Rustomjee Sanjay Puri Editorial Slide Parity) */}
+          {/* 03 · TOWER ARCHITECTURE */}
           {currentChapter.id === 'architecture' && (
             <div
               key="architecture"
               id="overview-chapter-architecture"
-              className="overview-slide-inner split-equal"
+              className={`overview-slide-inner split-equal ${slideDir === 'prev' ? 'is-prev' : ''}`}
               style={{
                 gridTemplateColumns: 'minmax(300px, 52%) minmax(0, 1fr)',
                 gap: 'clamp(24px, 4vw, 56px)',
                 alignItems: 'center',
               }}
             >
-              <div
-                style={{
-                  overflow: 'hidden',
-                  borderRadius: 4,
-                  border: '1px solid rgba(23, 26, 32, 0.16)',
-                  background: '#14171d',
-                }}
-              >
+              <div className="overview-sketch-frame">
                 <img
                   src="./assets/02_Exterior/Balcony CLoseup.jpg"
-                  alt="Salasar Ekaanta Curved Facade and Wraparound Balcony Study"
-                  className="overview-mono-photo"
-                  style={{ width: '100%', aspectRatio: '16 / 10.8', objectFit: 'cover', display: 'block' }}
+                  alt="Salasar Ekaanta Curved Facade and Wraparound Balcony Sketch"
+                  className="overview-sketch-media"
+                  style={{ width: '100%', aspectRatio: '16 / 10.8', objectFit: 'cover', display: 'block', borderRadius: 2 }}
                 />
               </div>
 
@@ -537,7 +622,7 @@ export const OverviewDrawer: React.FC<OverviewDrawerProps> = ({ onClose, onNavig
                   </div>
                   <div
                     className="font-geometric"
-                    style={{ fontSize: 10.5, letterSpacing: '0.16em', textTransform: 'uppercase', color: '#8c6522', fontWeight: 600, marginTop: 3 }}
+                    style={{ fontSize: 10.5, letterSpacing: '0.16em', textTransform: 'uppercase', color: '#4e535e', fontWeight: 600, marginTop: 3 }}
                   >
                     GRHAM ŚĀNTE NIVĀSA · ARCHITECTURAL FORM
                   </div>
@@ -562,6 +647,7 @@ export const OverviewDrawer: React.FC<OverviewDrawerProps> = ({ onClose, onNavig
                   <button
                     type="button"
                     className="paper-pill active"
+                    style={{ background: '#171a20', borderColor: '#171a20' }}
                     onClick={() => selectChapterById('perfected')}
                   >
                     Inspect Tower Cutaway
@@ -581,12 +667,12 @@ export const OverviewDrawer: React.FC<OverviewDrawerProps> = ({ onClose, onNavig
             </div>
           )}
 
-          {/* 04 · NIVĀSA RESIDENCES & INTERIORS (Rustomjee Patty Mak Editorial Slide Parity) */}
+          {/* 04 · NIVĀSA RESIDENCES & INTERIORS */}
           {currentChapter.id === 'interiors' && (
             <div
               key="interiors"
               id="overview-chapter-interiors"
-              className="overview-slide-inner split-equal"
+              className={`overview-slide-inner split-equal ${slideDir === 'prev' ? 'is-prev' : ''}`}
               style={{
                 gridTemplateColumns: 'minmax(280px, 44%) minmax(0, 1fr)',
                 gap: 'clamp(24px, 3.6vw, 48px)',
@@ -603,7 +689,7 @@ export const OverviewDrawer: React.FC<OverviewDrawerProps> = ({ onClose, onNavig
                   </div>
                   <div
                     className="font-geometric"
-                    style={{ fontSize: 10.5, letterSpacing: '0.16em', textTransform: 'uppercase', color: '#8c6522', fontWeight: 600, marginTop: 3 }}
+                    style={{ fontSize: 10.5, letterSpacing: '0.16em', textTransform: 'uppercase', color: '#4e535e', fontWeight: 600, marginTop: 3 }}
                   >
                     2 BHK (500 SQFT+++) &amp; 3 BHK (825 SQFT+++)
                   </div>
@@ -635,6 +721,7 @@ export const OverviewDrawer: React.FC<OverviewDrawerProps> = ({ onClose, onNavig
                       key={btn.id}
                       type="button"
                       className={`paper-pill ${interiorPreview === btn.id ? 'active' : ''}`}
+                      style={interiorPreview === btn.id ? { background: '#171a20', borderColor: '#171a20' } : undefined}
                       onClick={() => setInteriorPreview(btn.id)}
                     >
                       {btn.label}
@@ -646,7 +733,7 @@ export const OverviewDrawer: React.FC<OverviewDrawerProps> = ({ onClose, onNavig
                   <button
                     type="button"
                     className="paper-pill active"
-                    style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}
+                    style={{ display: 'inline-flex', alignItems: 'center', gap: 6, background: '#171a20', borderColor: '#171a20' }}
                     onClick={() => {
                       onClose();
                       onNavigate('interiors');
@@ -668,10 +755,7 @@ export const OverviewDrawer: React.FC<OverviewDrawerProps> = ({ onClose, onNavig
                 </div>
               </div>
 
-              <div
-                className="paper-frame"
-                style={{ padding: 6, overflow: 'hidden', background: '#17191f', borderColor: 'rgba(23, 26, 32, 0.16)' }}
-              >
+              <div className="overview-sketch-frame">
                 <img
                   src={
                     interiorPreview === '2bhk'
@@ -680,19 +764,20 @@ export const OverviewDrawer: React.FC<OverviewDrawerProps> = ({ onClose, onNavig
                         ? './assets/03_Interior/3BHK/Ekaanta_3BHK_Kitchen.jpg'
                         : './assets/03_Interior/3BHK/Ekaanta_3BHK_Living RM.jpg'
                   }
-                  alt="Salasar Ekaanta Residence Interior"
-                  style={{ width: '100%', aspectRatio: '16 / 10.6', objectFit: 'cover', display: 'block', borderRadius: 3 }}
+                  alt="Salasar Ekaanta Residence Interior Sketch"
+                  className="overview-sketch-media"
+                  style={{ width: '100%', aspectRatio: '16 / 10.6', objectFit: 'cover', display: 'block', borderRadius: 2 }}
                 />
               </div>
             </div>
           )}
 
-          {/* 05 · PŪRNATVĀYA KALPITAM — 11 SANCTUARIES (Rustomjee Kunal Maniar + Ekaanta Brochure Spread 5–14) */}
+          {/* 05 · PŪRNATVĀYA KALPITAM — 11 SANCTUARIES */}
           {currentChapter.id === 'sanctuaries' && (
             <div
               key="sanctuaries"
               id="overview-chapter-sanctuaries"
-              className="overview-slide-inner split-equal"
+              className={`overview-slide-inner split-equal ${slideDir === 'prev' ? 'is-prev' : ''}`}
               style={{
                 gridTemplateColumns: 'minmax(300px, 46%) minmax(0, 1fr)',
                 gap: 'clamp(24px, 3.2vw, 44px)',
@@ -700,19 +785,12 @@ export const OverviewDrawer: React.FC<OverviewDrawerProps> = ({ onClose, onNavig
               }}
             >
               <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-                <div
-                  className="paper-frame"
-                  style={{
-                    padding: 6,
-                    overflow: 'hidden',
-                    background: '#17191f',
-                    borderColor: 'rgba(23, 26, 32, 0.16)',
-                  }}
-                >
+                <div className="overview-sketch-frame">
                   <img
                     src={SANCTUARY_MEDIA[activeSanctuaryObj.id] ?? './assets/02_Exterior/EKANTA_01_POOL01A.jpg'}
                     alt={`${activeSanctuaryObj.name} — ${activeSanctuaryObj.subtitle}`}
-                    style={{ width: '100%', aspectRatio: '16 / 10.6', objectFit: 'cover', display: 'block', borderRadius: 3 }}
+                    className="overview-sketch-media"
+                    style={{ width: '100%', aspectRatio: '16 / 10.6', objectFit: 'cover', display: 'block', borderRadius: 2 }}
                   />
                 </div>
                 <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 11, color: 'var(--ink-muted)' }}>
@@ -723,7 +801,9 @@ export const OverviewDrawer: React.FC<OverviewDrawerProps> = ({ onClose, onNavig
 
               <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
                 <div>
-                  <span className="eyebrow-paper">Pūrnatvāya Kalpitam · Conceived for Wholeness</span>
+                  <span className="eyebrow-paper" style={{ color: '#4e535e' }}>
+                    Pūrnatvāya Kalpitam · Conceived for Wholeness
+                  </span>
                   <h3
                     className="font-geometric"
                     style={{ fontSize: 22, fontWeight: 500, letterSpacing: '0.1em', textTransform: 'uppercase', marginTop: 4 }}
@@ -739,6 +819,7 @@ export const OverviewDrawer: React.FC<OverviewDrawerProps> = ({ onClose, onNavig
                       id={`sanctuary-pill-${s.id}`}
                       type="button"
                       className={`paper-pill ${activeSanctuary === s.id ? 'active' : ''}`}
+                      style={activeSanctuary === s.id ? { background: '#171a20', borderColor: '#171a20' } : undefined}
                       onClick={() => setActiveSanctuary(s.id)}
                     >
                       {s.name}
@@ -746,12 +827,12 @@ export const OverviewDrawer: React.FC<OverviewDrawerProps> = ({ onClose, onNavig
                   ))}
                 </div>
 
-                <div className="paper-frame" style={{ padding: 18 }}>
+                <div className="paper-frame" style={{ padding: 18, borderColor: 'rgba(23, 26, 32, 0.16)' }}>
                   <div style={{ display: 'flex', alignItems: 'baseline', gap: 10, flexWrap: 'wrap' }}>
-                    <span className="font-display" style={{ fontSize: 28, fontWeight: 600, color: '#8c6522' }}>
+                    <span className="font-display" style={{ fontSize: 28, fontWeight: 600, color: '#171a20' }}>
                       {activeSanctuaryObj.name}
                     </span>
-                    <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--ink-primary)' }}>
+                    <span style={{ fontSize: 13, fontWeight: 600, color: '#4e535e' }}>
                       {activeSanctuaryObj.subtitle}
                     </span>
                   </div>
@@ -766,8 +847,8 @@ export const OverviewDrawer: React.FC<OverviewDrawerProps> = ({ onClose, onNavig
                           fontSize: 11,
                           padding: '4px 10px',
                           borderRadius: 999,
-                          background: 'rgba(184, 145, 70, 0.1)',
-                          border: '1px solid rgba(184, 145, 70, 0.35)',
+                          background: 'rgba(23, 26, 32, 0.05)',
+                          border: '1px solid rgba(23, 26, 32, 0.2)',
                           color: 'var(--ink-primary)',
                         }}
                       >
@@ -781,6 +862,7 @@ export const OverviewDrawer: React.FC<OverviewDrawerProps> = ({ onClose, onNavig
                   <button
                     type="button"
                     className="paper-pill active"
+                    style={{ background: '#171a20', borderColor: '#171a20' }}
                     onClick={() => {
                       onClose();
                       onNavigate('exterior');
@@ -803,12 +885,12 @@ export const OverviewDrawer: React.FC<OverviewDrawerProps> = ({ onClose, onNavig
             </div>
           )}
 
-          {/* 06 · AN ADDRESS THE SKYLINE WILL REMEMBER (Rustomjee Skyline Pointer Slide Parity) */}
+          {/* 06 · AN ADDRESS THE SKYLINE WILL REMEMBER */}
           {currentChapter.id === 'skyline' && (
             <div
               key="skyline"
               id="overview-chapter-skyline"
-              className="overview-slide-inner split-left-nav"
+              className={`overview-slide-inner split-left-nav ${slideDir === 'prev' ? 'is-prev' : ''}`}
               style={{
                 gridTemplateColumns: 'minmax(240px, 31%) minmax(0, 1fr)',
                 gap: 'clamp(24px, 3.2vw, 44px)',
@@ -835,25 +917,25 @@ export const OverviewDrawer: React.FC<OverviewDrawerProps> = ({ onClose, onNavig
                   Rising gracefully above Kanakia opposite Traffic Garden, Salasar Ekaanta commands uninterrupted horizons
                   across Vasai Creek to the north and the lush ridges of Sanjay Gandhi National Park to the east.
                 </p>
-                <div className="paper-frame" style={{ padding: '12px 16px', display: 'grid', gap: 7, fontSize: 12.2 }}>
+                <div className="paper-frame" style={{ padding: '12px 16px', display: 'grid', gap: 7, fontSize: 12.2, borderColor: 'rgba(23, 26, 32, 0.16)' }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between' }}>
                     <span>Tower Elevation</span>
-                    <strong style={{ color: '#8c6522' }}>35 Storeys + Crown</strong>
+                    <strong style={{ color: '#171a20' }}>35 Storeys + Crown</strong>
                   </div>
                   <div style={{ display: 'flex', justifyContent: 'space-between' }}>
                     <span>Foreground Park</span>
-                    <strong style={{ color: '#8c6522' }}>Traffic Garden (Opp.)</strong>
+                    <strong style={{ color: '#171a20' }}>Traffic Garden (Opp.)</strong>
                   </div>
                   <div style={{ display: 'flex', justifyContent: 'space-between' }}>
                     <span>Creek &amp; Forest Views</span>
-                    <strong style={{ color: '#8c6522' }}>Vasai Creek &amp; SGNP</strong>
+                    <strong style={{ color: '#171a20' }}>Vasai Creek &amp; SGNP</strong>
                   </div>
                 </div>
                 <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
                   <button
                     type="button"
                     className="paper-pill active"
-                    style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}
+                    style={{ display: 'inline-flex', alignItems: 'center', gap: 6, background: '#171a20', borderColor: '#171a20' }}
                     onClick={() => {
                       onClose();
                       onNavigate('views360');
@@ -865,21 +947,14 @@ export const OverviewDrawer: React.FC<OverviewDrawerProps> = ({ onClose, onNavig
                 </div>
               </div>
 
-              <div
-                style={{
-                  position: 'relative',
-                  overflow: 'hidden',
-                  borderRadius: 4,
-                  border: '1px solid rgba(23, 26, 32, 0.16)',
-                  background: '#171a20',
-                }}
-              >
+              <div className="overview-sketch-frame">
                 <img
                   src="./assets/02_Exterior/EKANTA_Aerial02.jpg"
-                  alt="Salasar Ekaanta Skyline Panorama Over Kanakia and Vasai Creek"
-                  style={{ width: '100%', aspectRatio: '16 / 9.8', objectFit: 'cover', display: 'block' }}
+                  alt="Salasar Ekaanta Skyline Panorama Sketch"
+                  className="overview-sketch-media"
+                  style={{ width: '100%', aspectRatio: '16 / 9.8', objectFit: 'cover', display: 'block', borderRadius: 2 }}
                 />
-                {/* Rustomjee-style Crisp Vertical Tower Callout Pointer */}
+                {/* Monochrome Architectural Callout Pointer */}
                 <div
                   style={{
                     position: 'absolute',
@@ -896,25 +971,26 @@ export const OverviewDrawer: React.FC<OverviewDrawerProps> = ({ onClose, onNavig
                     style={{
                       padding: '5px 12px',
                       borderRadius: 3,
-                      background: 'rgba(18, 22, 28, 0.72)',
-                      backdropFilter: 'blur(8px)',
-                      color: '#ffffff',
+                      background: 'rgba(23, 26, 32, 0.88)',
+                      color: '#f6f4ef',
                       textAlign: 'center',
-                      border: '1px solid rgba(255,255,255,0.28)',
+                      border: '1px solid rgba(255,255,255,0.45)',
                     }}
                   >
-                    <div style={{ fontSize: 9, letterSpacing: '0.2em', color: '#e2c07d' }}>SALASAR GROUP &amp; MAXUS</div>
+                    <div style={{ fontSize: 8.5, letterSpacing: '0.2em', color: 'rgba(246,244,239,0.72)' }}>
+                      SALASAR GROUP &amp; MAXUS
+                    </div>
                     <div style={{ fontSize: 13, fontWeight: 600, letterSpacing: '0.16em' }}>SALASAR EKAANTA</div>
-                    <div style={{ fontSize: 8.5, opacity: 0.85, letterSpacing: '0.12em' }}>KANAKIA · MIRA ROAD (E)</div>
+                    <div style={{ fontSize: 8.5, opacity: 0.82, letterSpacing: '0.12em' }}>KANAKIA · MIRA ROAD (E)</div>
                   </div>
-                  <div style={{ width: 1.5, height: 68, background: 'rgba(255,255,255,0.92)' }} />
+                  <div style={{ width: 1.5, height: 68, background: '#171a20' }} />
                   <div
                     style={{
                       width: 7,
                       height: 7,
                       borderRadius: '50%',
-                      background: '#ffffff',
-                      boxShadow: '0 0 0 3px rgba(213,174,130,0.45)',
+                      background: '#171a20',
+                      border: '2px solid #ffffff',
                     }}
                   />
                 </div>
@@ -922,10 +998,14 @@ export const OverviewDrawer: React.FC<OverviewDrawerProps> = ({ onClose, onNavig
             </div>
           )}
 
-          {/* 07 · ARCHITECTURE, PERFECTED — TECHNICAL TOWER CUTAWAY (Rustomjee Video Slide Parity) */}
+          {/* 07 · ARCHITECTURE, PERFECTED — TECHNICAL TOWER CUTAWAY */}
           {currentChapter.id === 'perfected' && (
-            <div key="perfected" id="overview-chapter-perfected" className="overview-slide-inner overview-perfected-grid">
-              {/* Left: 4 Interactive Technical Vignettes */}
+            <div
+              key="perfected"
+              id="overview-chapter-perfected"
+              className={`overview-slide-inner overview-perfected-grid ${slideDir === 'prev' ? 'is-prev' : ''}`}
+            >
+              {/* Left: 4 Interactive Technical Vignettes (Monochrome Sketch Thumbnails) */}
               <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
                 {ARCHITECTURAL_FEATURES.map((feat) => {
                   const active = feat.id === activeArchFeature.id;
@@ -943,16 +1023,24 @@ export const OverviewDrawer: React.FC<OverviewDrawerProps> = ({ onClose, onNavig
                         padding: 10,
                         textAlign: 'left',
                         alignItems: 'center',
-                        background: active ? '#fffef9' : 'rgba(255, 255, 255, 0.58)',
-                        borderColor: active ? '#b78d3c' : 'rgba(23, 26, 32, 0.14)',
-                        boxShadow: active ? '0 8px 22px rgba(140, 101, 34, 0.14)' : 'none',
+                        background: active ? '#fffef9' : 'rgba(255, 255, 255, 0.52)',
+                        borderColor: active ? '#171a20' : 'rgba(23, 26, 32, 0.16)',
+                        boxShadow: active ? '0 8px 20px rgba(23, 26, 32, 0.1)' : 'none',
                         transition: 'all 0.2s ease',
                       }}
                     >
                       <img
                         src={feat.thumb}
                         alt={feat.title}
-                        style={{ width: 64, height: 52, objectFit: 'cover', borderRadius: 4, display: 'block' }}
+                        className="overview-sketch-media"
+                        style={{
+                          width: 64,
+                          height: 52,
+                          objectFit: 'cover',
+                          borderRadius: 3,
+                          display: 'block',
+                          border: '1px solid rgba(23, 26, 32, 0.14)',
+                        }}
                       />
                       <div>
                         <div
@@ -962,7 +1050,7 @@ export const OverviewDrawer: React.FC<OverviewDrawerProps> = ({ onClose, onNavig
                             fontWeight: 600,
                             letterSpacing: '0.09em',
                             textTransform: 'uppercase',
-                            color: active ? '#8c6522' : 'var(--ink-primary)',
+                            color: '#171a20',
                           }}
                         >
                           {feat.title}
@@ -976,26 +1064,18 @@ export const OverviewDrawer: React.FC<OverviewDrawerProps> = ({ onClose, onNavig
                 })}
               </div>
 
-              {/* Center: Architectural Elevation Plate with Highlighted Zone Band */}
-              <div
-                className="paper-frame"
-                style={{
-                  position: 'relative',
-                  padding: 8,
-                  background: '#ffffff',
-                  borderColor: 'rgba(23, 26, 32, 0.16)',
-                  overflow: 'hidden',
-                }}
-              >
+              {/* Center: Monochrome Architectural Elevation Sketch Plate */}
+              <div className="overview-sketch-frame">
                 <img
                   src="./assets/02_Exterior/EKAANTA_LONGSHOT_01.jpg"
-                  alt="Salasar Ekaanta Architectural Elevation Breakdown"
+                  alt="Salasar Ekaanta Architectural Elevation Pencil Sketch"
+                  className="overview-sketch-media"
                   style={{
                     width: '100%',
                     height: 'min(58vh, 490px)',
                     objectFit: 'cover',
                     objectPosition: 'center 22%',
-                    borderRadius: 3,
+                    borderRadius: 2,
                     display: 'block',
                   }}
                 />
@@ -1006,10 +1086,9 @@ export const OverviewDrawer: React.FC<OverviewDrawerProps> = ({ onClose, onNavig
                     right: 16,
                     top: activeArchFeature.highlightTop,
                     height: activeArchFeature.highlightHeight,
-                    border: '2px solid rgba(226, 192, 125, 0.92)',
-                    background: 'rgba(226, 192, 125, 0.16)',
-                    borderRadius: 6,
-                    boxShadow: '0 0 24px rgba(183, 141, 60, 0.35)',
+                    border: '1.5px dashed rgba(23, 26, 32, 0.85)',
+                    background: 'rgba(23, 26, 32, 0.08)',
+                    borderRadius: 4,
                     pointerEvents: 'none',
                     transition: 'all 0.3s cubic-bezier(0.22, 1, 0.36, 1)',
                   }}
@@ -1019,7 +1098,9 @@ export const OverviewDrawer: React.FC<OverviewDrawerProps> = ({ onClose, onNavig
               {/* Right: Top Title + Focused Spec Detail + Summary Caption */}
               <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between', height: '100%', minHeight: 360, textAlign: 'right' }}>
                 <div>
-                  <span className="eyebrow-paper">Structural &amp; Facade Engineering</span>
+                  <span className="eyebrow-paper" style={{ color: '#4e535e' }}>
+                    Structural &amp; Facade Engineering
+                  </span>
                   <h3
                     className="font-geometric"
                     style={{
@@ -1034,8 +1115,8 @@ export const OverviewDrawer: React.FC<OverviewDrawerProps> = ({ onClose, onNavig
                   </h3>
                 </div>
 
-                <div className="paper-frame" style={{ padding: 18, textAlign: 'left' }}>
-                  <div className="eyebrow-paper" style={{ fontSize: 9.5 }}>Selected System</div>
+                <div className="paper-frame" style={{ padding: 18, textAlign: 'left', borderColor: 'rgba(23, 26, 32, 0.18)' }}>
+                  <div className="eyebrow-paper" style={{ fontSize: 9.5, color: '#4e535e' }}>Selected System</div>
                   <div style={{ fontSize: 16, fontWeight: 600, color: 'var(--ink-primary)', marginTop: 4 }}>
                     {activeArchFeature.title}
                   </div>
@@ -1052,12 +1133,12 @@ export const OverviewDrawer: React.FC<OverviewDrawerProps> = ({ onClose, onNavig
             </div>
           )}
 
-          {/* 08 · SUTRA FINISHES & KEY TOWER SPECIFICATIONS (Rustomjee Material Still-Life + Spec Matrix) */}
+          {/* 08 · SUTRA FINISHES & KEY TOWER SPECIFICATIONS */}
           {currentChapter.id === 'finishes' && (
             <div
               key="finishes"
               id="overview-chapter-finishes"
-              className="overview-slide-inner split-equal"
+              className={`overview-slide-inner split-equal ${slideDir === 'prev' ? 'is-prev' : ''}`}
               style={{
                 gridTemplateColumns: 'minmax(300px, 46%) minmax(0, 1fr)',
                 gap: 'clamp(24px, 3.6vw, 48px)',
@@ -1065,32 +1146,37 @@ export const OverviewDrawer: React.FC<OverviewDrawerProps> = ({ onClose, onNavig
               }}
             >
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
-                <div className="paper-frame" style={{ padding: 5, gridColumn: '1 / -1', overflow: 'hidden' }}>
+                <div className="overview-sketch-frame" style={{ gridColumn: '1 / -1' }}>
                   <img
                     src="./assets/03_Interior/3BHK/Ekaanta_3BHK_Master Bedroom_01.jpg"
-                    alt="Warm Timber Fluted Millwork and Sutra Finish"
-                    style={{ width: '100%', aspectRatio: '16 / 9.2', objectFit: 'cover', borderRadius: 3, display: 'block' }}
+                    alt="Warm Timber Fluted Millwork and Sutra Finish Sketch"
+                    className="overview-sketch-media"
+                    style={{ width: '100%', aspectRatio: '16 / 9.2', objectFit: 'cover', borderRadius: 2, display: 'block' }}
                   />
                 </div>
-                <div className="paper-frame" style={{ padding: 5, overflow: 'hidden' }}>
+                <div className="overview-sketch-frame">
                   <img
                     src="./assets/03_Interior/3BHK/Ekaanta_3BHK_Powder RM.jpg"
-                    alt="Travertine & Brushed Bronze Powder Suite"
-                    style={{ width: '100%', aspectRatio: '4 / 3', objectFit: 'cover', borderRadius: 3, display: 'block' }}
+                    alt="Travertine & Brushed Bronze Powder Suite Sketch"
+                    className="overview-sketch-media"
+                    style={{ width: '100%', aspectRatio: '4 / 3', objectFit: 'cover', borderRadius: 2, display: 'block' }}
                   />
                 </div>
-                <div className="paper-frame" style={{ padding: 5, overflow: 'hidden' }}>
+                <div className="overview-sketch-frame">
                   <img
                     src="./assets/02_Exterior/TERRACE_AMENITIES_01.jpg"
-                    alt="Gagana Sky Lounge Stone & Deck Finishes"
-                    style={{ width: '100%', aspectRatio: '4 / 3', objectFit: 'cover', borderRadius: 3, display: 'block' }}
+                    alt="Gagana Sky Lounge Stone & Deck Sketch"
+                    className="overview-sketch-media"
+                    style={{ width: '100%', aspectRatio: '4 / 3', objectFit: 'cover', borderRadius: 2, display: 'block' }}
                   />
                 </div>
               </div>
 
               <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
                 <div>
-                  <span className="eyebrow-paper">Sutra · The Signature Finish &amp; Specifications</span>
+                  <span className="eyebrow-paper" style={{ color: '#4e535e' }}>
+                    Sutra · The Signature Finish &amp; Specifications
+                  </span>
                   <h3
                     className="font-geometric"
                     style={{
@@ -1118,13 +1204,13 @@ export const OverviewDrawer: React.FC<OverviewDrawerProps> = ({ onClose, onNavig
                     { icon: Calendar, label: 'Launch Window', value: projectData.project.launchTimeline },
                     { icon: Phone, label: 'Vertical Core', value: '3 Passenger + 1 Service Lift' },
                   ].map(({ icon: Icon, label, value }) => (
-                    <div key={label} className="paper-frame" style={{ padding: '12px 14px' }}>
+                    <div key={label} className="paper-frame" style={{ padding: '12px 14px', borderColor: 'rgba(23, 26, 32, 0.16)' }}>
                       <div
                         style={{
                           display: 'flex',
                           alignItems: 'center',
                           gap: 6,
-                          color: '#8c6522',
+                          color: '#4e535e',
                           fontSize: 10,
                           fontWeight: 600,
                           letterSpacing: '0.14em',
@@ -1145,7 +1231,7 @@ export const OverviewDrawer: React.FC<OverviewDrawerProps> = ({ onClose, onNavig
                   <button
                     type="button"
                     className="paper-pill active"
-                    style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}
+                    style={{ display: 'inline-flex', alignItems: 'center', gap: 6, background: '#171a20', borderColor: '#171a20' }}
                     onClick={() => {
                       onClose();
                       onNavigate('floorplans');
@@ -1169,12 +1255,12 @@ export const OverviewDrawer: React.FC<OverviewDrawerProps> = ({ onClose, onNavig
             </div>
           )}
 
-          {/* 09 · SEAMLESSLY CONNECTED, SERENELY APART (5–10 km Vector Map + 3D Map Launch) */}
+          {/* 09 · SEAMLESSLY CONNECTED, SERENELY APART — MONOCHROME INK CARTOGRAPHY SKETCH */}
           {currentChapter.id === 'connectivity' && (
             <div
               key="connectivity"
               id="overview-connectivity-chapter"
-              className="overview-slide-inner split-left-nav"
+              className={`overview-slide-inner split-left-nav ${slideDir === 'prev' ? 'is-prev' : ''}`}
               style={{
                 gridTemplateColumns: 'minmax(300px, 38%) minmax(0, 1fr)',
                 gap: 32,
@@ -1183,7 +1269,7 @@ export const OverviewDrawer: React.FC<OverviewDrawerProps> = ({ onClose, onNavig
             >
               <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: 16 }}>
                 <div>
-                  <span className="eyebrow-paper">5–10 km MMR Growth Matrix</span>
+                  <span className="eyebrow-paper" style={{ color: '#4e535e' }}>5–10 km MMR Growth Matrix</span>
                   <h3
                     className="font-geometric"
                     style={{
@@ -1207,7 +1293,7 @@ export const OverviewDrawer: React.FC<OverviewDrawerProps> = ({ onClose, onNavig
                   </p>
                 </div>
 
-                <div className="paper-frame" style={{ padding: '14px 18px', display: 'grid', gap: 7 }}>
+                <div className="paper-frame" style={{ padding: '14px 18px', display: 'grid', gap: 7, borderColor: 'rgba(23, 26, 32, 0.16)' }}>
                   {[
                     { label: 'Kanakia Traffic Garden', dist: '160 m · 1 min walk' },
                     { label: 'RBK School & MovieMax Hub', dist: '0.4–0.5 km · 2 mins' },
@@ -1232,7 +1318,7 @@ export const OverviewDrawer: React.FC<OverviewDrawerProps> = ({ onClose, onNavig
                       }}
                     >
                       <span style={{ color: 'var(--ink-primary)', fontWeight: 500 }}>{item.label}</span>
-                      <span style={{ color: '#8c6522', fontWeight: 600, whiteSpace: 'nowrap' }}>{item.dist}</span>
+                      <span style={{ color: '#2b2e36', fontWeight: 600, whiteSpace: 'nowrap' }}>{item.dist}</span>
                     </div>
                   ))}
                 </div>
@@ -1242,7 +1328,15 @@ export const OverviewDrawer: React.FC<OverviewDrawerProps> = ({ onClose, onNavig
                     id="overview-launch-3d-map-btn"
                     type="button"
                     className="paper-pill active"
-                    style={{ padding: '10px 20px', fontSize: 12, display: 'inline-flex', alignItems: 'center', gap: 6 }}
+                    style={{
+                      padding: '10px 20px',
+                      fontSize: 12,
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: 6,
+                      background: '#171a20',
+                      borderColor: '#171a20',
+                    }}
                     onClick={() => {
                       onClose();
                       onNavigate('location');
@@ -1257,7 +1351,8 @@ export const OverviewDrawer: React.FC<OverviewDrawerProps> = ({ onClose, onNavig
               <div
                 className="paper-frame"
                 style={{
-                  background: '#131d28',
+                  background: '#f2efe7',
+                  borderColor: 'rgba(23, 26, 32, 0.22)',
                   padding: 0,
                   overflow: 'hidden',
                   position: 'relative',
@@ -1270,23 +1365,59 @@ export const OverviewDrawer: React.FC<OverviewDrawerProps> = ({ onClose, onNavig
                   width="100%"
                   height="100%"
                   preserveAspectRatio="xMidYMid meet"
-                  style={{ display: 'block', flex: 1, background: '#131d28' }}
-                  aria-label="Salasar Ekaanta 5 to 10 km Coastal and Expressway Connectivity Vector Map"
+                  style={{ display: 'block', flex: 1, background: '#f2efe7' }}
+                  aria-label="Salasar Ekaanta 5 to 10 km Monochrome Ink Sketch Cartography Map"
                 >
                   <defs>
-                    <radialGradient id="creekWaterGrad" cx="25%" cy="22%" r="75%">
-                      <stop offset="0%" stopColor="#f3f1ea" />
-                      <stop offset="100%" stopColor="#dfddd4" />
-                    </radialGradient>
+                    <pattern id="sketchWaterHatch" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(-24)">
+                      <line x1="0" y1="0" x2="0" y2="10" stroke="rgba(23,26,32,0.14)" strokeWidth="1" />
+                    </pattern>
+                    <pattern id="sketchHillHatch" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(32)">
+                      <line x1="0" y1="0" x2="0" y2="12" stroke="rgba(23,26,32,0.10)" strokeWidth="1" />
+                    </pattern>
                   </defs>
-                  <rect x="0" y="0" width="800" height="620" fill="#131d28" />
+
+                  {/* Land Base */}
+                  <rect x="0" y="0" width="800" height="620" fill="#f3f0e8" />
+
+                  {/* Arabian Sea & Vasai Creek with Sketched Hatching */}
                   <path
                     d="M 0 0 L 800 0 L 800 115 L 620 135 L 485 170 L 380 220 L 245 205 L 155 245 L 115 360 L 185 450 L 95 620 L 0 620 Z"
-                    fill="url(#creekWaterGrad)"
+                    fill="#e3e0d6"
                   />
-                  <path d="M 220 0 L 800 0 L 800 88 L 625 95 L 470 120 L 320 65 L 220 0 Z" fill="#182534" />
+                  <path
+                    d="M 0 0 L 800 0 L 800 115 L 620 135 L 485 170 L 380 220 L 245 205 L 155 245 L 115 360 L 185 450 L 95 620 L 0 620 Z"
+                    fill="url(#sketchWaterHatch)"
+                    stroke="#2b2f38"
+                    strokeWidth="1.5"
+                  />
+                  {/* Coastline Contour Shadow */}
+                  <path
+                    d="M 800 122 L 624 142 L 488 177 L 382 227 L 247 212 L 161 251 L 122 361 L 192 451 L 103 620"
+                    stroke="rgba(23,26,32,0.22)"
+                    strokeWidth="1"
+                    strokeDasharray="3 4"
+                    fill="none"
+                  />
 
-                  <g stroke="rgba(255,255,255,0.08)" strokeWidth="1" fill="none">
+                  {/* Vasai-Naigaon North Shore */}
+                  <path
+                    d="M 220 0 L 800 0 L 800 88 L 625 95 L 470 120 L 320 65 L 220 0 Z"
+                    fill="#f6f4ee"
+                    stroke="#2b2f38"
+                    strokeWidth="1.3"
+                  />
+
+                  {/* SGNP Forest Sketch Shading on East */}
+                  <path
+                    d="M 605 240 Q 675 305 715 445 L 800 480 L 800 225 Z"
+                    fill="url(#sketchHillHatch)"
+                    stroke="rgba(23,26,32,0.18)"
+                    strokeDasharray="4 4"
+                  />
+
+                  {/* Secondary Local Road Sketch Grid */}
+                  <g stroke="rgba(23,26,32,0.18)" strokeWidth="1" fill="none">
                     <path d="M 160 270 L 420 275 L 555 250" />
                     <path d="M 210 330 L 470 335 L 640 315" />
                     <path d="M 250 400 L 520 420 L 700 410" />
@@ -1295,57 +1426,71 @@ export const OverviewDrawer: React.FC<OverviewDrawerProps> = ({ onClose, onNavig
                     <path d="M 410 210 L 435 430 L 460 610" />
                   </g>
 
+                  {/* Western Railway Corridor */}
                   <path
                     d="M 325 18 L 285 190 L 248 335 L 228 495 L 210 610"
-                    stroke="#94a3b8"
-                    strokeWidth="2.5"
-                    strokeDasharray="6 5"
+                    stroke="#4a4e58"
+                    strokeWidth="2"
+                    strokeDasharray="6 4"
+                    fill="none"
+                  />
+                  {/* Western Express Highway (NH-48) Double Ink Stroke */}
+                  <path
+                    d="M 650 18 L 615 110 L 575 185 L 505 260 L 472 375 L 448 490 L 432 612"
+                    stroke="#171a20"
+                    strokeWidth="4.2"
                     fill="none"
                   />
                   <path
                     d="M 650 18 L 615 110 L 575 185 L 505 260 L 472 375 L 448 490 L 432 612"
-                    stroke="#d5ae82"
-                    strokeWidth="3.5"
+                    stroke="#f3f0e8"
+                    strokeWidth="1.2"
                     fill="none"
                   />
-                  <path d="M 575 185 Q 645 315 735 555" stroke="#d5ae82" strokeWidth="2.8" fill="none" />
+                  {/* Ghodbunder Road to Thane West */}
+                  <path d="M 575 185 Q 645 315 735 555" stroke="#1f232b" strokeWidth="2.8" fill="none" />
+
+                  {/* Metro Line 9 Alignment */}
                   <path
                     d="M 432 612 L 452 465 L 472 355 L 375 290 L 265 240"
-                    stroke="#fb7185"
+                    stroke="#2b2f38"
                     strokeWidth="2.2"
-                    strokeDasharray="5 4"
+                    strokeDasharray="3 4"
                     fill="none"
                   />
 
-                  <circle cx="388" cy="292" r="88" stroke="rgba(213,174,130,0.34)" strokeDasharray="4 4" fill="none" />
-                  <circle cx="388" cy="292" r="185" stroke="rgba(213,174,130,0.22)" strokeDasharray="5 5" fill="none" />
+                  {/* Compass Drafting Circles (5 km & 8 km) */}
+                  <circle cx="388" cy="292" r="88" stroke="rgba(23,26,32,0.34)" strokeDasharray="4 4" fill="none" />
+                  <circle cx="388" cy="292" r="185" stroke="rgba(23,26,32,0.22)" strokeDasharray="5 5" fill="none" />
 
-                  <text x="64" y="132" fill="#171a20" fontSize="12" fontWeight="600" letterSpacing="3">ARABIAN SEA</text>
-                  <text x="318" y="128" fill="#171a20" fontSize="11" fontWeight="600" letterSpacing="2">VASAI CREEK</text>
-                  <text x="455" y="45" fill="#d5ae82" fontSize="11" fontWeight="600" letterSpacing="2">VASAI · NAIGAON (6 KM)</text>
-                  <text x="468" y="218" fill="#f6f4ef" fontSize="10.5" fontWeight="600" letterSpacing="1.6">HOTEL FOUNTAIN · NH-48</text>
-                  <text x="530" y="390" fill="#f6f4ef" fontSize="10.5" fontWeight="600" letterSpacing="1.6">SGNP HILLS · GHODBUNDER</text>
-                  <text x="598" y="510" fill="#d5ae82" fontSize="10.5" fontWeight="600" letterSpacing="1.6">THANE WEST (8 KM)</text>
-                  <text x="458" y="540" fill="#f6f4ef" fontSize="10.5" fontWeight="600" letterSpacing="1.6">DAHISAR · BORIVALI (5–7 KM)</text>
-                  <text x="148" y="280" fill="#f6f4ef" fontSize="10.5" fontWeight="600" letterSpacing="1.6">BHAYANDAR · UTTAN</text>
-                  <text x="242" y="368" fill="#f6f4ef" fontSize="10" fontWeight="500" letterSpacing="1.4">MIRA RD STN</text>
-                  <text x="380" y="405" fill="#fb7185" fontSize="10" fontWeight="600" letterSpacing="1.4">METRO LINE 9</text>
+                  {/* Monochrome Ink Cartography Labels */}
+                  <text x="64" y="132" fill="#2c3038" fontSize="11.5" fontWeight="600" letterSpacing="3">ARABIAN SEA</text>
+                  <text x="318" y="128" fill="#2c3038" fontSize="11" fontWeight="600" letterSpacing="2">VASAI CREEK</text>
+                  <text x="455" y="45" fill="#171a20" fontSize="11" fontWeight="600" letterSpacing="2">VASAI · NAIGAON (6 KM)</text>
+                  <text x="468" y="218" fill="#171a20" fontSize="10.5" fontWeight="600" letterSpacing="1.6">HOTEL FOUNTAIN · NH-48</text>
+                  <text x="530" y="390" fill="#2c3038" fontSize="10.5" fontWeight="600" letterSpacing="1.6">SGNP HILLS · GHODBUNDER</text>
+                  <text x="598" y="510" fill="#171a20" fontSize="10.5" fontWeight="600" letterSpacing="1.6">THANE WEST (8 KM)</text>
+                  <text x="458" y="540" fill="#2c3038" fontSize="10.5" fontWeight="600" letterSpacing="1.6">DAHISAR · BORIVALI (5–7 KM)</text>
+                  <text x="148" y="280" fill="#2c3038" fontSize="10.5" fontWeight="600" letterSpacing="1.6">BHAYANDAR · UTTAN</text>
+                  <text x="242" y="368" fill="#3a3f4a" fontSize="10" fontWeight="500" letterSpacing="1.4">MIRA RD STN</text>
+                  <text x="380" y="405" fill="#171a20" fontSize="10" fontWeight="600" letterSpacing="1.4">METRO LINE 9</text>
 
-                  <circle cx="388" cy="292" r="14" fill="rgba(213,174,130,0.28)" />
-                  <circle cx="388" cy="292" r="6" fill="#ffffff" stroke="#d5ae82" strokeWidth="2.5" />
-                  <text x="404" y="287" fill="#d5ae82" fontSize="10" fontWeight="600" letterSpacing="2">KANAKIA · TRAFFIC GARDEN</text>
-                  <text x="404" y="304" fill="#ffffff" fontSize="16" fontWeight="700" letterSpacing="2.5">SALASAR EKAANTA</text>
+                  {/* Site Compass Pin */}
+                  <circle cx="388" cy="292" r="14" fill="rgba(23,26,32,0.12)" stroke="#171a20" strokeWidth="1" />
+                  <circle cx="388" cy="292" r="5.5" fill="#171a20" stroke="#f3f0e8" strokeWidth="2" />
+                  <text x="404" y="287" fill="#4e535e" fontSize="9.5" fontWeight="600" letterSpacing="2">KANAKIA · TRAFFIC GARDEN</text>
+                  <text x="404" y="304" fill="#171a20" fontSize="15.5" fontWeight="700" letterSpacing="2.4">SALASAR EKAANTA</text>
                 </svg>
               </div>
             </div>
           )}
 
-          {/* 10 · HERITAGE TRIPTYCH — "EVERY LANDMARK LEADS TO A RARER ONE" (Rustomjee Closing Slide Parity) */}
+          {/* 10 · HERITAGE TRIPTYCH — "EVERY LANDMARK LEADS TO A RARER ONE" */}
           {currentChapter.id === 'legacy' && (
             <div
               key="legacy"
               id="overview-chapter-legacy"
-              className="overview-slide-inner split-right-schedule"
+              className={`overview-slide-inner split-right-schedule ${slideDir === 'prev' ? 'is-prev' : ''}`}
               style={{
                 gridTemplateColumns: 'minmax(320px, 60%) minmax(0, 1fr)',
                 gap: 'clamp(24px, 3.6vw, 48px)',
@@ -1379,13 +1524,13 @@ export const OverviewDrawer: React.FC<OverviewDrawerProps> = ({ onClose, onNavig
                         left: 0,
                         right: 0,
                         padding: '12px 10px 26px',
-                        background: 'linear-gradient(to bottom, rgba(12,14,18,0.72), transparent)',
-                        color: '#ffffff',
+                        background: 'linear-gradient(to bottom, rgba(246,244,239,0.92), transparent)',
+                        color: '#171a20',
                         textAlign: 'center',
                       }}
                     >
-                      <div style={{ fontSize: 10, fontWeight: 600, letterSpacing: '0.14em' }}>{panel.title}</div>
-                      <div style={{ fontSize: 8.5, letterSpacing: '0.16em', color: '#e2c07d', marginTop: 2 }}>{panel.sub}</div>
+                      <div style={{ fontSize: 10, fontWeight: 700, letterSpacing: '0.14em' }}>{panel.title}</div>
+                      <div style={{ fontSize: 8.5, letterSpacing: '0.16em', color: '#4e535e', marginTop: 2 }}>{panel.sub}</div>
                     </div>
                   </div>
                 ))}
@@ -1393,7 +1538,9 @@ export const OverviewDrawer: React.FC<OverviewDrawerProps> = ({ onClose, onNavig
 
               <div style={{ display: 'flex', flexDirection: 'column', gap: 20, textAlign: 'right' }}>
                 <div>
-                  <span className="eyebrow-paper">Since 1982 · {projectData.project.launchTimeline}</span>
+                  <span className="eyebrow-paper" style={{ color: '#4e535e' }}>
+                    Since 1982 · {projectData.project.launchTimeline}
+                  </span>
                   <h3
                     className="font-geometric"
                     style={{
@@ -1416,7 +1563,7 @@ export const OverviewDrawer: React.FC<OverviewDrawerProps> = ({ onClose, onNavig
                       fontSize: 13.5,
                       letterSpacing: '0.1em',
                       textTransform: 'uppercase',
-                      color: '#8c6522',
+                      color: '#343842',
                       fontWeight: 600,
                       marginTop: 10,
                       lineHeight: 1.5,
@@ -1428,9 +1575,9 @@ export const OverviewDrawer: React.FC<OverviewDrawerProps> = ({ onClose, onNavig
                   </p>
                 </div>
 
-                <div className="paper-frame" style={{ padding: 16, textAlign: 'left', display: 'grid', gap: 8 }}>
+                <div className="paper-frame" style={{ padding: 16, textAlign: 'left', display: 'grid', gap: 8, borderColor: 'rgba(23, 26, 32, 0.16)' }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12, color: 'var(--ink-secondary)' }}>
-                    <MapPin size={13} style={{ color: '#8c6522', flexShrink: 0 }} />
+                    <MapPin size={13} style={{ color: '#171a20', flexShrink: 0 }} />
                     <span>{projectData.project.location}</span>
                   </div>
                   <div style={{ fontSize: 12, color: 'var(--ink-secondary)' }}>
@@ -1438,7 +1585,7 @@ export const OverviewDrawer: React.FC<OverviewDrawerProps> = ({ onClose, onNavig
                   </div>
                   <div style={{ fontSize: 12, color: 'var(--ink-secondary)' }}>
                     <strong>Private Preview Desk:</strong>{' '}
-                    <span style={{ color: '#8c6522', fontWeight: 600 }}>
+                    <span style={{ color: '#171a20', fontWeight: 600 }}>
                       {projectData.project.enquiryPhones.join(' · ')}
                     </span>
                   </div>
@@ -1460,6 +1607,7 @@ export const OverviewDrawer: React.FC<OverviewDrawerProps> = ({ onClose, onNavig
                   <button
                     type="button"
                     className="paper-pill active"
+                    style={{ background: '#171a20', borderColor: '#171a20' }}
                     onClick={() => {
                       onClose();
                       onNavigate('floorplans');
@@ -1503,7 +1651,7 @@ export const OverviewDrawer: React.FC<OverviewDrawerProps> = ({ onClose, onNavig
           )}
         </div>
 
-        {/* Rustomjee Bottom Scrub Bar + Prev/Next Controls + 3 Mood Swatches */}
+        {/* Bottom Scrub Bar + Scroll Cue + Prev/Next Controls + 3 Monochrome Swatches */}
         <footer className="overview-bottom-bar">
           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
             <button
@@ -1512,7 +1660,7 @@ export const OverviewDrawer: React.FC<OverviewDrawerProps> = ({ onClose, onNavig
               className="zoom-circle-btn"
               onClick={goPrev}
               aria-label="Previous chapter"
-              title="Previous chapter (Left arrow)"
+              title="Previous chapter (Scroll Up / Left arrow)"
             >
               <ChevronLeft size={15} />
             </button>
@@ -1535,7 +1683,7 @@ export const OverviewDrawer: React.FC<OverviewDrawerProps> = ({ onClose, onNavig
               className="zoom-circle-btn"
               onClick={goNext}
               aria-label="Next chapter"
-              title="Next chapter (Right arrow)"
+              title="Next chapter (Scroll Down / Right arrow)"
             >
               <ChevronRight size={15} />
             </button>
@@ -1555,7 +1703,7 @@ export const OverviewDrawer: React.FC<OverviewDrawerProps> = ({ onClose, onNavig
                   aria-label={`Jump to ${ch.label}`}
                   title={`${ch.code} · ${ch.label}`}
                   className={`overview-progress-seg ${active ? 'active' : ''} ${visited ? 'visited' : ''}`}
-                  onClick={() => setChapterIndex(idx)}
+                  onClick={() => jumpToIndex(idx)}
                 >
                   <span className="overview-progress-seg__bar" />
                 </button>
@@ -1563,34 +1711,36 @@ export const OverviewDrawer: React.FC<OverviewDrawerProps> = ({ onClose, onNavig
             })}
           </div>
 
-          {/* Bottom-Right 3 Signature Square Thumbnails (Matching Rustomjee Features Overlay) */}
-          <div className="overview-swatch-group" aria-label="Featured chapter shortcuts">
-            {(
-              [
-                { target: 'perfected' as const, label: 'Architecture, Perfected', src: './assets/02_Exterior/EKAANTA_LONGSHOT_01.jpg' },
-                { target: 'connectivity' as const, label: 'Connectivity Map (5–10 km)', src: './assets/02_Exterior/EKANTA_Aerial02.jpg' },
-                { target: 'legacy' as const, label: 'Legacy Journey', src: './assets/02_Exterior/TERRACE_AMENITIES_04.jpg' },
-              ] as const
-            ).map((swatch, sIdx) => {
-              const active = currentChapter.id === swatch.target;
-              return (
-                <button
-                  key={swatch.target}
-                  id={`overview-swatch-${sIdx}`}
-                  type="button"
-                  className={`overview-swatch-btn ${active ? 'active' : ''}`}
-                  onClick={() => selectChapterById(swatch.target)}
-                  title={swatch.label}
-                  aria-label={swatch.label}
-                >
-                  <img
-                    src={swatch.src}
-                    alt={swatch.label}
-                    style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
-                  />
-                </button>
-              );
-            })}
+          <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
+            <span className="overview-scroll-hint">Scroll Mouse · ← / →</span>
+            <div className="overview-swatch-group" aria-label="Featured chapter shortcuts">
+              {(
+                [
+                  { target: 'perfected' as const, label: 'Architecture, Perfected', src: './assets/02_Exterior/EKAANTA_LONGSHOT_01.jpg' },
+                  { target: 'connectivity' as const, label: 'Connectivity Map (5–10 km)', src: './assets/02_Exterior/EKANTA_Aerial02.jpg' },
+                  { target: 'legacy' as const, label: 'Legacy Journey', src: './assets/02_Exterior/TERRACE_AMENITIES_04.jpg' },
+                ] as const
+              ).map((swatch, sIdx) => {
+                const active = currentChapter.id === swatch.target;
+                return (
+                  <button
+                    key={swatch.target}
+                    id={`overview-swatch-${sIdx}`}
+                    type="button"
+                    className={`overview-swatch-btn ${active ? 'active' : ''}`}
+                    onClick={() => selectChapterById(swatch.target)}
+                    title={swatch.label}
+                    aria-label={swatch.label}
+                  >
+                    <img
+                      src={swatch.src}
+                      alt={swatch.label}
+                      style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
+                    />
+                  </button>
+                );
+              })}
+            </div>
           </div>
         </footer>
       </section>
