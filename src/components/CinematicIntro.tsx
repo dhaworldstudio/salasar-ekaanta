@@ -4,6 +4,7 @@ import { projectData } from '../data/projectData';
 
 interface CinematicIntroProps {
   onComplete: () => void;
+  interactive?: boolean;
 }
 
 type IntroStage = 'welcome' | 'reveal';
@@ -13,7 +14,10 @@ const WELCOME_POSTER_SRC = './assets/06_Videos_and_Brochure/EKAANTA_Welcome_Site
 const REVEAL_VIDEO_SRC = './assets/06_Videos_and_Brochure/EKAANTA_Drone_Animation.mp4';
 const REVEAL_POSTER_SRC = './assets/06_Videos_and_Brochure/EKAANTA_Drone_Animation_poster.jpg';
 
-export const CinematicIntro: React.FC<CinematicIntroProps> = ({ onComplete }) => {
+export const CinematicIntro: React.FC<CinematicIntroProps> = ({
+  onComplete,
+  interactive = true,
+}) => {
   const [stage, setStage] = useState<IntroStage>('welcome');
   const [exiting, setExiting] = useState(false);
   const [revealProgress, setRevealProgress] = useState(0);
@@ -60,8 +64,16 @@ export const CinematicIntro: React.FC<CinematicIntroProps> = ({ onComplete }) =>
     }
   }, []);
 
+  // Sync stage timer once entry curtain clears
+  useEffect(() => {
+    if (interactive) {
+      stageEnteredAtRef.current = Date.now();
+    }
+  }, [interactive]);
+
   // Keyboard navigation (ArrowDown / PageDown / Space triggers scroll down -> Video 2, Escape skips to Main)
   useEffect(() => {
+    if (!interactive) return;
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         finishIntro();
@@ -76,7 +88,7 @@ export const CinematicIntro: React.FC<CinematicIntroProps> = ({ onComplete }) =>
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [finishIntro, stage, startReveal]);
+  }, [finishIntro, interactive, stage, startReveal]);
 
   // Fallback timeout in case reveal video stalls without firing onEnded in constrained environments
   useEffect(() => {

@@ -35,6 +35,7 @@ type StagePhase = 'gate' | 'intro' | 'main';
 
 export function App() {
   const [phase, setPhase] = useState<StagePhase>('gate');
+  const [gateMounted, setGateMounted] = useState(true);
   const [lighting, setLighting] = useState<LightingMode>('daylight');
   const [zoneFilter, setZoneFilter] = useState<ZoneFilterMode>('none');
   const [tierMenuOpen, setTierMenuOpen] = useState(false);
@@ -200,30 +201,39 @@ export function App() {
   const closeOverlay = () => setActiveTab('home');
 
   const isViewsOpen = activeTab === 'views360' || activeTab === 'location';
+  const showMainStage = phase === 'main' || (phase === 'intro' && !gateMounted);
 
   return (
     <main className="stage-shell">
-      {/* Phase 1: Fullscreen Entry Gate */}
-      {phase === 'gate' && (
+      {/* Phase 1: Fullscreen Entry Gate (stays mounted over Intro during curtain + slide-out) */}
+      {gateMounted && (
         <EntryGate
           onUnlockAudio={() => {
             const playing = ambientAudio.start();
             setAudioOn(playing);
           }}
-          onEnter={() => setPhase('intro')}
+          onStartTransition={() => setPhase((prev) => (prev === 'gate' ? 'intro' : prev))}
+          onEnter={() => setGateMounted(false)}
         />
       )}
 
-      {/* Phase 2: 3-Scene Cinematic Intro */}
-      {phase === 'intro' && <CinematicIntro onComplete={() => setPhase('main')} />}
+      {/* Phase 2: Dual-Video Welcome & Approach Sequence */}
+      {phase === 'intro' && (
+        <CinematicIntro
+          interactive={!gateMounted}
+          onComplete={() => setPhase('main')}
+        />
+      )}
 
-      {/* Phase 3: Still-Image Full Project Elevation + Highlighted Floors / Zones */}
-      <TowerElevationStage
-        lighting={lighting}
-        activeZone={selectedZone}
-        zoneFilter={zoneFilter}
-        onSelectZone={handleSelectZone}
-      />
+      {/* Phase 3: Main Interactive Elevation + HUD (only mounted once EntryGate finishes leaving) */}
+      {showMainStage && (
+        <>
+          <TowerElevationStage
+            lighting={lighting}
+            activeZone={selectedZone}
+            zoneFilter={zoneFilter}
+            onSelectZone={handleSelectZone}
+          />
 
       {/* Top-Left HUD: Atmospheric Mood Toggle */}
       <div className="hud-top-left">
@@ -442,6 +452,8 @@ export function App() {
           initialFloorNote={enquiryFloorNote}
           onClose={closeOverlay}
         />
+      )}
+        </>
       )}
     </main>
   );

@@ -3,17 +3,23 @@ import { Maximize2 } from 'lucide-react';
 import { projectData } from '../data/projectData';
 
 interface EntryGateProps {
+  onStartTransition?: () => void;
   onEnter: () => void;
   onUnlockAudio?: () => void;
 }
 
-export const EntryGate: React.FC<EntryGateProps> = ({ onEnter, onUnlockAudio }) => {
+export const EntryGate: React.FC<EntryGateProps> = ({
+  onStartTransition,
+  onEnter,
+  onUnlockAudio,
+}) => {
   const [phase, setPhase] = useState<'idle' | 'curtain' | 'leaving'>('idle');
 
   const handleTrigger = async (e?: React.MouseEvent) => {
     if (e) e.stopPropagation();
     if (phase !== 'idle') return;
     onUnlockAudio?.();
+    onStartTransition?.();
     setPhase('curtain');
 
     try {
@@ -26,7 +32,7 @@ export const EntryGate: React.FC<EntryGateProps> = ({ onEnter, onUnlockAudio }) 
 
     window.setTimeout(() => {
       setPhase('leaving');
-      window.setTimeout(onEnter, 420);
+      window.setTimeout(onEnter, 560);
     }, 520);
   };
 
