@@ -56,17 +56,17 @@ const CHAPTERS: ChapterMeta[] = [
 ];
 
 const SANCTUARY_MEDIA: Record<string, string> = {
-  aqua: './assets/02_Exterior/EKANTA_01_POOL01A.jpg',
-  prana: './assets/02_Exterior/EXT_YOGA_DECK_01.jpg',
-  kreeda: './assets/02_Exterior/EXT_MULTISPORTS_01.jpg',
-  vana: './assets/02_Exterior/TERRACE_AMENITIES_03.jpg',
-  sama: './assets/02_Exterior/Multi Purpose Hall_02.jpeg',
-  ullasa: './assets/02_Exterior/EXT_TODDLER_01.jpg',
-  ananda: './assets/08_Indoor_Amenities_Top_Floor/MINI THEATRE_01.jpg',
-  gagana: './assets/02_Exterior/TERRACE_AMENITIES_02.jpg',
-  antara: './assets/08_Indoor_Amenities_Top_Floor/READING LOUNGE_01.jpg',
-  sutra: './assets/03_Interior/3BHK/Ekaanta_3BHK_Master Bedroom_01.jpg',
-  drstih: './assets/02_Exterior/EKANTA_Aerial01.jpg',
+  aqua: './assets/07_Overview_Sketches/EKANTA_01_POOL01A.jpg',
+  prana: './assets/07_Overview_Sketches/EXT_YOGA_DECK_01.jpg',
+  kreeda: './assets/07_Overview_Sketches/EXT_MULTISPORTS_01.jpg',
+  vana: './assets/07_Overview_Sketches/TERRACE_AMENITIES_03.jpg',
+  sama: './assets/07_Overview_Sketches/Multi Purpose Hall_02.jpeg',
+  ullasa: './assets/07_Overview_Sketches/EXT_TODDLER_01.jpg',
+  ananda: './assets/07_Overview_Sketches/MINI THEATRE_01.jpg',
+  gagana: './assets/07_Overview_Sketches/TERRACE_AMENITIES_02.jpg',
+  antara: './assets/07_Overview_Sketches/READING LOUNGE_01.jpg',
+  sutra: './assets/07_Overview_Sketches/Ekaanta_3BHK_Master Bedroom_01.jpg',
+  drstih: './assets/07_Overview_Sketches/EKANTA_Aerial01.jpg',
 };
 
 const ARCHITECTURAL_FEATURES = [
@@ -77,7 +77,7 @@ const ARCHITECTURAL_FEATURES = [
       'Outward-projected wraparound balcony decks with clear glass balustrades framing Kanakia Traffic Garden and Vasai Creek vistas.',
     detail:
       '2 BHK residences feature 3 continuous decks; 3 BHK corner residences expand to 5 wide perimeter decks across Living, Dining, and all three suites.',
-    thumb: './assets/02_Exterior/Balcony CLoseup.jpg',
+    thumb: './assets/07_Overview_Sketches/Balcony CLoseup.jpg',
     highlightTop: '24%',
     highlightHeight: '42%',
   },
@@ -88,7 +88,7 @@ const ARCHITECTURAL_FEATURES = [
       'Only 4 corner-free residences per floor arranged around a 2.45m central lobby with zero wasted corridor space.',
     detail:
       'Served by 3 high-speed passenger lifts (2.45m × 2.90m), 1 dedicated service lift (1.90m × 1.90m), and dual enclosed fire staircases.',
-    thumb: './assets/04_Floor_Plans/Ekanta Typical FloorPlan.jpg.jpeg',
+    thumb: './assets/07_Overview_Sketches/Ekanta Typical FloorPlan.jpg',
     highlightTop: '34%',
     highlightHeight: '30%',
   },
@@ -99,7 +99,7 @@ const ARCHITECTURAL_FEATURES = [
       '19-zone open-air podium recreation deck, twin climate-controlled indoor Sky Club levels (33–34), and Level 35 Gagana Sky Terrace.',
     detail:
       'Linked by a skylit spiral atrium stair, bringing leisure swimming, multiplay sports, mini theatre, spa, herb grove, and fireside pit together.',
-    thumb: './assets/02_Exterior/TERRACE_AMENITIES_02.jpg',
+    thumb: './assets/07_Overview_Sketches/TERRACE_AMENITIES_02.jpg',
     highlightTop: '8%',
     highlightHeight: '18%',
   },
@@ -110,7 +110,7 @@ const ARCHITECTURAL_FEATURES = [
       'Boutique high-street retail promenade facing the 18.00m D.P. Road with separated pedestrian drop-off portico and automated car lifts.',
     detail:
       'Dedicated perimeter vehicular driveway, landscaped arrival sculptures, and dual-entry circulation keep daily living peaceful above the retail plinth.',
-    thumb: './assets/02_Exterior/EKAANTA_RETAIL_04.jpg',
+    thumb: './assets/07_Overview_Sketches/EKAANTA_RETAIL_04.jpg',
     highlightTop: '72%',
     highlightHeight: '22%',
   },
@@ -255,43 +255,7 @@ export const OverviewDrawer: React.FC<OverviewDrawerProps> = ({ onClose, onNavig
         onClick={(e) => e.stopPropagation()}
         aria-label="Salasar Ekaanta Features and Overview Storybook"
       >
-        {/* Global SVG Filter Definition for Monochrome Graphite Pencil-Sketch Rendering */}
-        <svg
-          aria-hidden="true"
-          width="0"
-          height="0"
-          style={{ position: 'absolute', width: 0, height: 0, overflow: 'hidden', pointerEvents: 'none' }}
-        >
-          <defs>
-            <filter id="ekaanta-pencil-sketch" colorInterpolationFilters="sRGB" x="0%" y="0%" width="100%" height="100%">
-              <feColorMatrix type="saturate" values="0" in="SourceGraphic" result="gray" />
-              <feGaussianBlur stdDeviation="2.0" in="gray" result="blurred" />
-              <feComposite
-                in="gray"
-                in2="blurred"
-                operator="arithmetic"
-                k1="0"
-                k2="3.2"
-                k3="-3.2"
-                k4="0.96"
-                result="inkLines"
-              />
-              <feComponentTransfer in="gray" result="paperShading">
-                <feFuncR type="linear" slope="0.54" intercept="0.42" />
-                <feFuncG type="linear" slope="0.54" intercept="0.42" />
-                <feFuncB type="linear" slope="0.54" intercept="0.42" />
-              </feComponentTransfer>
-              <feBlend in="paperShading" in2="inkLines" mode="multiply" result="sketchComp" />
-              <feComponentTransfer in="sketchComp" result="finalSketch">
-                <feFuncR type="linear" slope="0.96" intercept="0.04" />
-                <feFuncG type="linear" slope="0.955" intercept="0.038" />
-                <feFuncB type="linear" slope="0.94" intercept="0.032" />
-              </feComponentTransfer>
-            </filter>
-          </defs>
-        </svg>
-
-        {/* Top Bar with Chapter Quick-Jump Pills + Utilities + Rustomjee Circular Close */}
+        {/* Top Bar with Monochrome Ink Crest + Chapter Pills + Circular Close */}
         <header
           className="paper-header"
           style={{
@@ -307,10 +271,11 @@ export const OverviewDrawer: React.FC<OverviewDrawerProps> = ({ onClose, onNavig
               style={{
                 height: 32,
                 width: 'auto',
-                padding: 4,
+                padding: 3,
                 borderRadius: 6,
-                background: '#1c1f24',
-                filter: 'grayscale(100%) contrast(1.1)',
+                background: 'rgba(23, 26, 32, 0.06)',
+                border: '1px solid rgba(23, 26, 32, 0.16)',
+                filter: 'brightness(0) saturate(100%) opacity(0.86)',
               }}
             />
             <div>
@@ -401,8 +366,8 @@ export const OverviewDrawer: React.FC<OverviewDrawerProps> = ({ onClose, onNavig
               <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
                 <div className="overview-sketch-frame">
                   <img
-                    src="./assets/02_Exterior/EKAANTA_LONGSHOT_01.jpg"
-                    alt="Salasar Ekaanta Signature 35-Storey Tower Sketch"
+                    src="./assets/07_Overview_Sketches/EKAANTA_LONGSHOT_01.jpg"
+                    alt="Salasar Ekaanta Hand-Drawn Tower Pencil Sketch"
                     className="overview-sketch-media"
                     style={{
                       width: '100%',
@@ -537,19 +502,19 @@ export const OverviewDrawer: React.FC<OverviewDrawerProps> = ({ onClose, onNavig
                   {
                     name: 'SALASAR GROUP',
                     role: 'DEVELOPMENT LEGACY · SINCE 1982',
-                    img: './assets/02_Exterior/EKAANTA_RETAIL_04.jpg',
+                    img: './assets/07_Overview_Sketches/EKAANTA_RETAIL_04.jpg',
                     bio: 'Over four decades of shaping thoughtfully planned residential landmarks across Mira Road and the Mumbai Metropolitan Region, anchored in structural integrity, balanced geometry, and community trust.',
                   },
                   {
                     name: 'MAXUS REALTY',
                     role: 'JOINT DEVELOPMENT & SCALE',
-                    img: './assets/02_Exterior/EKANTA_Aerial01.jpg',
+                    img: './assets/07_Overview_Sketches/EKANTA_Aerial01.jpg',
                     bio: 'Bringing destination commercial acumen, deep regional market insight, and the institutional execution strength of the wider Maxus Group to deliver Ekaanta’s 35-storey landmark opposite Traffic Garden.',
                   },
                   {
                     name: 'NAAUV & DHAWORLD',
                     role: 'ADVISORY & VISUALIZATION PARTNERS',
-                    img: './assets/02_Exterior/Balcony CLoseup.jpg',
+                    img: './assets/07_Overview_Sketches/Balcony CLoseup.jpg',
                     bio: `Strategic Selling Partner NAAUV (Maxpress Services Pvt. Ltd., ${projectData.project.enquiryPhones.join(' / ')}) and Architectural Visualization Partner Dhaworld Studio.`,
                   },
                 ].map((partner) => (
@@ -605,8 +570,8 @@ export const OverviewDrawer: React.FC<OverviewDrawerProps> = ({ onClose, onNavig
             >
               <div className="overview-sketch-frame">
                 <img
-                  src="./assets/02_Exterior/Balcony CLoseup.jpg"
-                  alt="Salasar Ekaanta Curved Facade and Wraparound Balcony Sketch"
+                  src="./assets/07_Overview_Sketches/Balcony CLoseup.jpg"
+                  alt="Salasar Ekaanta Curved Facade and Wraparound Balcony Hand Sketch"
                   className="overview-sketch-media"
                   style={{ width: '100%', aspectRatio: '16 / 10.8', objectFit: 'cover', display: 'block', borderRadius: 2 }}
                 />
@@ -759,12 +724,12 @@ export const OverviewDrawer: React.FC<OverviewDrawerProps> = ({ onClose, onNavig
                 <img
                   src={
                     interiorPreview === '2bhk'
-                      ? './assets/03_Interior/2BHK/Ekaanta_2BHK_Living RM.jpg'
+                      ? './assets/07_Overview_Sketches/Ekaanta_2BHK_Living RM.jpg'
                       : interiorPreview === 'kitchen'
-                        ? './assets/03_Interior/3BHK/Ekaanta_3BHK_Kitchen.jpg'
-                        : './assets/03_Interior/3BHK/Ekaanta_3BHK_Living RM.jpg'
+                        ? './assets/07_Overview_Sketches/Ekaanta_3BHK_Kitchen.jpg'
+                        : './assets/07_Overview_Sketches/Ekaanta_3BHK_Living RM.jpg'
                   }
-                  alt="Salasar Ekaanta Residence Interior Sketch"
+                  alt="Salasar Ekaanta Residence Interior Hand Sketch"
                   className="overview-sketch-media"
                   style={{ width: '100%', aspectRatio: '16 / 10.6', objectFit: 'cover', display: 'block', borderRadius: 2 }}
                 />
@@ -787,7 +752,7 @@ export const OverviewDrawer: React.FC<OverviewDrawerProps> = ({ onClose, onNavig
               <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
                 <div className="overview-sketch-frame">
                   <img
-                    src={SANCTUARY_MEDIA[activeSanctuaryObj.id] ?? './assets/02_Exterior/EKANTA_01_POOL01A.jpg'}
+                    src={SANCTUARY_MEDIA[activeSanctuaryObj.id] ?? './assets/07_Overview_Sketches/EKANTA_01_POOL01A.jpg'}
                     alt={`${activeSanctuaryObj.name} — ${activeSanctuaryObj.subtitle}`}
                     className="overview-sketch-media"
                     style={{ width: '100%', aspectRatio: '16 / 10.6', objectFit: 'cover', display: 'block', borderRadius: 2 }}
@@ -949,8 +914,8 @@ export const OverviewDrawer: React.FC<OverviewDrawerProps> = ({ onClose, onNavig
 
               <div className="overview-sketch-frame">
                 <img
-                  src="./assets/02_Exterior/EKANTA_Aerial02.jpg"
-                  alt="Salasar Ekaanta Skyline Panorama Sketch"
+                  src="./assets/07_Overview_Sketches/EKANTA_Aerial02.jpg"
+                  alt="Salasar Ekaanta Skyline Panorama Hand Sketch"
                   className="overview-sketch-media"
                   style={{ width: '100%', aspectRatio: '16 / 9.8', objectFit: 'cover', display: 'block', borderRadius: 2 }}
                 />
@@ -959,7 +924,7 @@ export const OverviewDrawer: React.FC<OverviewDrawerProps> = ({ onClose, onNavig
                   style={{
                     position: 'absolute',
                     top: '14%',
-                    left: '51%',
+                    left: '53.5%',
                     transform: 'translateX(-50%)',
                     display: 'flex',
                     flexDirection: 'column',
@@ -998,14 +963,14 @@ export const OverviewDrawer: React.FC<OverviewDrawerProps> = ({ onClose, onNavig
             </div>
           )}
 
-          {/* 07 · ARCHITECTURE, PERFECTED — TECHNICAL TOWER CUTAWAY */}
+          {/* 07 · ARCHITECTURE, PERFECTED — HAND-MADE TOWER CUTAWAY */}
           {currentChapter.id === 'perfected' && (
             <div
               key="perfected"
               id="overview-chapter-perfected"
               className={`overview-slide-inner overview-perfected-grid ${slideDir === 'prev' ? 'is-prev' : ''}`}
             >
-              {/* Left: 4 Interactive Technical Vignettes (Monochrome Sketch Thumbnails) */}
+              {/* Left: 4 Interactive Technical Vignettes */}
               <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
                 {ARCHITECTURAL_FEATURES.map((feat) => {
                   const active = feat.id === activeArchFeature.id;
@@ -1064,11 +1029,11 @@ export const OverviewDrawer: React.FC<OverviewDrawerProps> = ({ onClose, onNavig
                 })}
               </div>
 
-              {/* Center: Monochrome Architectural Elevation Sketch Plate */}
+              {/* Center: Nano Banana Hand-Drawn Architectural Elevation Plate */}
               <div className="overview-sketch-frame">
                 <img
-                  src="./assets/02_Exterior/EKAANTA_LONGSHOT_01.jpg"
-                  alt="Salasar Ekaanta Architectural Elevation Pencil Sketch"
+                  src="./assets/07_Overview_Sketches/EKAANTA_LONGSHOT_01.jpg"
+                  alt="Salasar Ekaanta Architectural Elevation Hand-Made Pencil Sketch"
                   className="overview-sketch-media"
                   style={{
                     width: '100%',
@@ -1148,24 +1113,24 @@ export const OverviewDrawer: React.FC<OverviewDrawerProps> = ({ onClose, onNavig
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
                 <div className="overview-sketch-frame" style={{ gridColumn: '1 / -1' }}>
                   <img
-                    src="./assets/03_Interior/3BHK/Ekaanta_3BHK_Master Bedroom_01.jpg"
-                    alt="Warm Timber Fluted Millwork and Sutra Finish Sketch"
+                    src="./assets/07_Overview_Sketches/Ekaanta_3BHK_Master Bedroom_01.jpg"
+                    alt="Warm Timber Fluted Millwork and Sutra Finish Hand Sketch"
                     className="overview-sketch-media"
                     style={{ width: '100%', aspectRatio: '16 / 9.2', objectFit: 'cover', borderRadius: 2, display: 'block' }}
                   />
                 </div>
                 <div className="overview-sketch-frame">
                   <img
-                    src="./assets/03_Interior/3BHK/Ekaanta_3BHK_Powder RM.jpg"
-                    alt="Travertine & Brushed Bronze Powder Suite Sketch"
+                    src="./assets/07_Overview_Sketches/Ekaanta_3BHK_Powder RM.jpg"
+                    alt="Travertine & Brushed Bronze Powder Suite Hand Sketch"
                     className="overview-sketch-media"
                     style={{ width: '100%', aspectRatio: '4 / 3', objectFit: 'cover', borderRadius: 2, display: 'block' }}
                   />
                 </div>
                 <div className="overview-sketch-frame">
                   <img
-                    src="./assets/02_Exterior/TERRACE_AMENITIES_01.jpg"
-                    alt="Gagana Sky Lounge Stone & Deck Sketch"
+                    src="./assets/07_Overview_Sketches/TERRACE_AMENITIES_01.jpg"
+                    alt="Gagana Sky Lounge Stone & Deck Hand Sketch"
                     className="overview-sketch-media"
                     style={{ width: '100%', aspectRatio: '4 / 3', objectFit: 'cover', borderRadius: 2, display: 'block' }}
                   />
@@ -1255,7 +1220,7 @@ export const OverviewDrawer: React.FC<OverviewDrawerProps> = ({ onClose, onNavig
             </div>
           )}
 
-          {/* 09 · SEAMLESSLY CONNECTED, SERENELY APART — MONOCHROME INK CARTOGRAPHY SKETCH */}
+          {/* 09 · SEAMLESSLY CONNECTED, SERENELY APART — NANO BANANA HAND-DRAWN CARTOGRAPHY MAP */}
           {currentChapter.id === 'connectivity' && (
             <div
               key="connectivity"
@@ -1366,120 +1331,43 @@ export const OverviewDrawer: React.FC<OverviewDrawerProps> = ({ onClose, onNavig
                   height="100%"
                   preserveAspectRatio="xMidYMid meet"
                   style={{ display: 'block', flex: 1, background: '#f2efe7' }}
-                  aria-label="Salasar Ekaanta 5 to 10 km Monochrome Ink Sketch Cartography Map"
+                  aria-label="Salasar Ekaanta 5 to 10 km Hand-Made Pencil Sketch Cartography Map"
                 >
-                  <defs>
-                    <pattern id="sketchWaterHatch" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(-24)">
-                      <line x1="0" y1="0" x2="0" y2="10" stroke="rgba(23,26,32,0.14)" strokeWidth="1" />
-                    </pattern>
-                    <pattern id="sketchHillHatch" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(32)">
-                      <line x1="0" y1="0" x2="0" y2="12" stroke="rgba(23,26,32,0.10)" strokeWidth="1" />
-                    </pattern>
-                  </defs>
-
-                  {/* Land Base */}
-                  <rect x="0" y="0" width="800" height="620" fill="#f3f0e8" />
-
-                  {/* Arabian Sea & Vasai Creek with Sketched Hatching */}
-                  <path
-                    d="M 0 0 L 800 0 L 800 115 L 620 135 L 485 170 L 380 220 L 245 205 L 155 245 L 115 360 L 185 450 L 95 620 L 0 620 Z"
-                    fill="#e3e0d6"
-                  />
-                  <path
-                    d="M 0 0 L 800 0 L 800 115 L 620 135 L 485 170 L 380 220 L 245 205 L 155 245 L 115 360 L 185 450 L 95 620 L 0 620 Z"
-                    fill="url(#sketchWaterHatch)"
-                    stroke="#2b2f38"
-                    strokeWidth="1.5"
-                  />
-                  {/* Coastline Contour Shadow */}
-                  <path
-                    d="M 800 122 L 624 142 L 488 177 L 382 227 L 247 212 L 161 251 L 122 361 L 192 451 L 103 620"
-                    stroke="rgba(23,26,32,0.22)"
-                    strokeWidth="1"
-                    strokeDasharray="3 4"
-                    fill="none"
-                  />
-
-                  {/* Vasai-Naigaon North Shore */}
-                  <path
-                    d="M 220 0 L 800 0 L 800 88 L 625 95 L 470 120 L 320 65 L 220 0 Z"
-                    fill="#f6f4ee"
-                    stroke="#2b2f38"
-                    strokeWidth="1.3"
-                  />
-
-                  {/* SGNP Forest Sketch Shading on East */}
-                  <path
-                    d="M 605 240 Q 675 305 715 445 L 800 480 L 800 225 Z"
-                    fill="url(#sketchHillHatch)"
-                    stroke="rgba(23,26,32,0.18)"
-                    strokeDasharray="4 4"
-                  />
-
-                  {/* Secondary Local Road Sketch Grid */}
-                  <g stroke="rgba(23,26,32,0.18)" strokeWidth="1" fill="none">
-                    <path d="M 160 270 L 420 275 L 555 250" />
-                    <path d="M 210 330 L 470 335 L 640 315" />
-                    <path d="M 250 400 L 520 420 L 700 410" />
-                    <path d="M 260 220 L 235 450 L 220 610" />
-                    <path d="M 330 225 L 340 430 L 365 610" />
-                    <path d="M 410 210 L 435 430 L 460 610" />
-                  </g>
-
-                  {/* Western Railway Corridor */}
-                  <path
-                    d="M 325 18 L 285 190 L 248 335 L 228 495 L 210 610"
-                    stroke="#4a4e58"
-                    strokeWidth="2"
-                    strokeDasharray="6 4"
-                    fill="none"
-                  />
-                  {/* Western Express Highway (NH-48) Double Ink Stroke */}
-                  <path
-                    d="M 650 18 L 615 110 L 575 185 L 505 260 L 472 375 L 448 490 L 432 612"
-                    stroke="#171a20"
-                    strokeWidth="4.2"
-                    fill="none"
-                  />
-                  <path
-                    d="M 650 18 L 615 110 L 575 185 L 505 260 L 472 375 L 448 490 L 432 612"
-                    stroke="#f3f0e8"
-                    strokeWidth="1.2"
-                    fill="none"
-                  />
-                  {/* Ghodbunder Road to Thane West */}
-                  <path d="M 575 185 Q 645 315 735 555" stroke="#1f232b" strokeWidth="2.8" fill="none" />
-
-                  {/* Metro Line 9 Alignment */}
-                  <path
-                    d="M 432 612 L 452 465 L 472 355 L 375 290 L 265 240"
-                    stroke="#2b2f38"
-                    strokeWidth="2.2"
-                    strokeDasharray="3 4"
-                    fill="none"
+                  {/* Hand-Made Nano Banana Pencil-Sketch Cartography Artwork */}
+                  <image
+                    href="./assets/07_Overview_Sketches/Connectivity_Map_Sketch.jpg"
+                    x="0"
+                    y="0"
+                    width="800"
+                    height="620"
+                    preserveAspectRatio="xMidYMid slice"
                   />
 
                   {/* Compass Drafting Circles (5 km & 8 km) */}
-                  <circle cx="388" cy="292" r="88" stroke="rgba(23,26,32,0.34)" strokeDasharray="4 4" fill="none" />
-                  <circle cx="388" cy="292" r="185" stroke="rgba(23,26,32,0.22)" strokeDasharray="5 5" fill="none" />
+                  <circle cx="388" cy="292" r="92" stroke="rgba(23,26,32,0.36)" strokeDasharray="4 4" fill="none" />
+                  <circle cx="388" cy="292" r="190" stroke="rgba(23,26,32,0.22)" strokeDasharray="5 5" fill="none" />
 
-                  {/* Monochrome Ink Cartography Labels */}
-                  <text x="64" y="132" fill="#2c3038" fontSize="11.5" fontWeight="600" letterSpacing="3">ARABIAN SEA</text>
-                  <text x="318" y="128" fill="#2c3038" fontSize="11" fontWeight="600" letterSpacing="2">VASAI CREEK</text>
-                  <text x="455" y="45" fill="#171a20" fontSize="11" fontWeight="600" letterSpacing="2">VASAI · NAIGAON (6 KM)</text>
-                  <text x="468" y="218" fill="#171a20" fontSize="10.5" fontWeight="600" letterSpacing="1.6">HOTEL FOUNTAIN · NH-48</text>
-                  <text x="530" y="390" fill="#2c3038" fontSize="10.5" fontWeight="600" letterSpacing="1.6">SGNP HILLS · GHODBUNDER</text>
-                  <text x="598" y="510" fill="#171a20" fontSize="10.5" fontWeight="600" letterSpacing="1.6">THANE WEST (8 KM)</text>
-                  <text x="458" y="540" fill="#2c3038" fontSize="10.5" fontWeight="600" letterSpacing="1.6">DAHISAR · BORIVALI (5–7 KM)</text>
-                  <text x="148" y="280" fill="#2c3038" fontSize="10.5" fontWeight="600" letterSpacing="1.6">BHAYANDAR · UTTAN</text>
-                  <text x="242" y="368" fill="#3a3f4a" fontSize="10" fontWeight="500" letterSpacing="1.4">MIRA RD STN</text>
-                  <text x="380" y="405" fill="#171a20" fontSize="10" fontWeight="600" letterSpacing="1.4">METRO LINE 9</text>
+                  {/* Crisp Typographic Map Labels with Cream Paper Halo */}
+                  <g paintOrder="stroke" stroke="#f4f1e8" strokeWidth="4.5" strokeLinejoin="round">
+                    <text x="58" y="132" fill="#1f2229" fontSize="11.5" fontWeight="600" letterSpacing="3">ARABIAN SEA</text>
+                    <text x="348" y="128" fill="#1f2229" fontSize="11" fontWeight="600" letterSpacing="2">VASAI CREEK</text>
+                    <text x="455" y="45" fill="#171a20" fontSize="11" fontWeight="600" letterSpacing="2">VASAI · NAIGAON (6 KM)</text>
+                    <text x="476" y="218" fill="#171a20" fontSize="10.5" fontWeight="600" letterSpacing="1.6">HOTEL FOUNTAIN · NH-48</text>
+                    <text x="530" y="390" fill="#1f2229" fontSize="10.5" fontWeight="600" letterSpacing="1.6">SGNP HILLS · GHODBUNDER</text>
+                    <text x="598" y="510" fill="#171a20" fontSize="10.5" fontWeight="600" letterSpacing="1.6">THANE WEST (8 KM)</text>
+                    <text x="458" y="544" fill="#1f2229" fontSize="10.5" fontWeight="600" letterSpacing="1.6">DAHISAR · BORIVALI (5–7 KM)</text>
+                    <text x="164" y="280" fill="#1f2229" fontSize="10.5" fontWeight="600" letterSpacing="1.6">BHAYANDAR · UTTAN</text>
+                    <text x="242" y="372" fill="#2c3038" fontSize="10" fontWeight="500" letterSpacing="1.4">MIRA RD STN</text>
+                    <text x="372" y="405" fill="#171a20" fontSize="10" fontWeight="600" letterSpacing="1.4">METRO LINE 9</text>
+                  </g>
 
-                  {/* Site Compass Pin */}
-                  <circle cx="388" cy="292" r="14" fill="rgba(23,26,32,0.12)" stroke="#171a20" strokeWidth="1" />
+                  {/* Site Compass Ring + Label */}
+                  <circle cx="388" cy="292" r="15" fill="rgba(23,26,32,0.12)" stroke="#171a20" strokeWidth="1.2" />
                   <circle cx="388" cy="292" r="5.5" fill="#171a20" stroke="#f3f0e8" strokeWidth="2" />
-                  <text x="404" y="287" fill="#4e535e" fontSize="9.5" fontWeight="600" letterSpacing="2">KANAKIA · TRAFFIC GARDEN</text>
-                  <text x="404" y="304" fill="#171a20" fontSize="15.5" fontWeight="700" letterSpacing="2.4">SALASAR EKAANTA</text>
+                  <g paintOrder="stroke" stroke="#f4f1e8" strokeWidth="5" strokeLinejoin="round">
+                    <text x="408" y="287" fill="#3f434c" fontSize="9.5" fontWeight="600" letterSpacing="2">KANAKIA · TRAFFIC GARDEN</text>
+                    <text x="408" y="304" fill="#171a20" fontSize="15.5" fontWeight="700" letterSpacing="2.4">SALASAR EKAANTA</text>
+                  </g>
                 </svg>
               </div>
             </div>
@@ -1502,17 +1390,17 @@ export const OverviewDrawer: React.FC<OverviewDrawerProps> = ({ onClose, onNavig
                   {
                     title: 'SALASAR EKAANTA',
                     sub: 'OPP. TRAFFIC GARDEN',
-                    img: './assets/02_Exterior/EKAANTA_LONGSHOT_01.jpg',
+                    img: './assets/07_Overview_Sketches/EKAANTA_LONGSHOT_01.jpg',
                   },
                   {
                     title: 'DRSTIH PANORAMA',
                     sub: 'VASAI CREEK & SGNP',
-                    img: './assets/02_Exterior/EKANTA_Aerial01.jpg',
+                    img: './assets/07_Overview_Sketches/EKANTA_Aerial01.jpg',
                   },
                   {
                     title: 'GAGANA SKY TERRACE',
                     sub: 'LEVEL 35 CROWN',
-                    img: './assets/02_Exterior/TERRACE_AMENITIES_04.jpg',
+                    img: './assets/07_Overview_Sketches/TERRACE_AMENITIES_04.jpg',
                   },
                 ].map((panel) => (
                   <div key={panel.title} className="overview-triptych__col">
@@ -1651,7 +1539,7 @@ export const OverviewDrawer: React.FC<OverviewDrawerProps> = ({ onClose, onNavig
           )}
         </div>
 
-        {/* Bottom Scrub Bar + Scroll Cue + Prev/Next Controls + 3 Monochrome Swatches */}
+        {/* Bottom Scrub Bar + Scroll Cue + Prev/Next Controls + 3 Hand-Sketch Swatches */}
         <footer className="overview-bottom-bar">
           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
             <button
@@ -1716,9 +1604,9 @@ export const OverviewDrawer: React.FC<OverviewDrawerProps> = ({ onClose, onNavig
             <div className="overview-swatch-group" aria-label="Featured chapter shortcuts">
               {(
                 [
-                  { target: 'perfected' as const, label: 'Architecture, Perfected', src: './assets/02_Exterior/EKAANTA_LONGSHOT_01.jpg' },
-                  { target: 'connectivity' as const, label: 'Connectivity Map (5–10 km)', src: './assets/02_Exterior/EKANTA_Aerial02.jpg' },
-                  { target: 'legacy' as const, label: 'Legacy Journey', src: './assets/02_Exterior/TERRACE_AMENITIES_04.jpg' },
+                  { target: 'perfected' as const, label: 'Architecture, Perfected', src: './assets/07_Overview_Sketches/EKAANTA_LONGSHOT_01.jpg' },
+                  { target: 'connectivity' as const, label: 'Connectivity Map (5–10 km)', src: './assets/07_Overview_Sketches/EKANTA_Aerial02.jpg' },
+                  { target: 'legacy' as const, label: 'Legacy Journey', src: './assets/07_Overview_Sketches/TERRACE_AMENITIES_04.jpg' },
                 ] as const
               ).map((swatch, sIdx) => {
                 const active = currentChapter.id === swatch.target;
