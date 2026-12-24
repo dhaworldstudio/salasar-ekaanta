@@ -227,8 +227,8 @@ export const OverviewDrawer: React.FC<OverviewDrawerProps> = ({ onClose, onNavig
                 viewBox="0 0 800 620"
                 width="100%"
                 height="100%"
-                preserveAspectRatio="xMidYMid slice"
-                style={{ display: 'block', flex: 1 }}
+                preserveAspectRatio="xMidYMid meet"
+                style={{ display: 'block', flex: 1, background: '#131d28' }}
                 aria-label="Salasar Ekaanta 5 to 10 km Coastal and Expressway Connectivity Vector Map"
               >
                 <defs>
@@ -283,13 +283,13 @@ export const OverviewDrawer: React.FC<OverviewDrawerProps> = ({ onClose, onNavig
                 <circle cx="388" cy="292" r="88" stroke="rgba(213,174,130,0.34)" strokeDasharray="4 4" fill="none" />
                 <circle cx="388" cy="292" r="185" stroke="rgba(213,174,130,0.22)" strokeDasharray="5 5" fill="none" />
 
-                <text x="58" y="130" fill="#171a20" fontSize="12" fontWeight="600" letterSpacing="3">ARABIAN SEA</text>
+                <text x="64" y="132" fill="#171a20" fontSize="12" fontWeight="600" letterSpacing="3">ARABIAN SEA</text>
                 <text x="318" y="128" fill="#171a20" fontSize="11" fontWeight="600" letterSpacing="2">VASAI CREEK</text>
                 <text x="455" y="45" fill="#d5ae82" fontSize="11" fontWeight="600" letterSpacing="2">VASAI · NAIGAON (6 KM)</text>
                 <text x="468" y="218" fill="#f6f4ef" fontSize="10.5" fontWeight="600" letterSpacing="1.6">HOTEL FOUNTAIN · NH-48</text>
-                <text x="540" y="390" fill="#f6f4ef" fontSize="10.5" fontWeight="600" letterSpacing="1.6">SGNP HILLS · GHODBUNDER</text>
-                <text x="645" y="510" fill="#d5ae82" fontSize="10.5" fontWeight="600" letterSpacing="1.6">THANE WEST (8 KM)</text>
-                <text x="465" y="535" fill="#f6f4ef" fontSize="10.5" fontWeight="600" letterSpacing="1.6">DAHISAR · BORIVALI (5–7 KM)</text>
+                <text x="530" y="390" fill="#f6f4ef" fontSize="10.5" fontWeight="600" letterSpacing="1.6">SGNP HILLS · GHODBUNDER</text>
+                <text x="598" y="510" fill="#d5ae82" fontSize="10.5" fontWeight="600" letterSpacing="1.6">THANE WEST (8 KM)</text>
+                <text x="458" y="540" fill="#f6f4ef" fontSize="10.5" fontWeight="600" letterSpacing="1.6">DAHISAR · BORIVALI (5–7 KM)</text>
                 <text x="148" y="280" fill="#f6f4ef" fontSize="10.5" fontWeight="600" letterSpacing="1.6">BHAYANDAR · UTTAN</text>
                 <text x="242" y="368" fill="#f6f4ef" fontSize="10" fontWeight="500" letterSpacing="1.4">MIRA RD STN</text>
                 <text x="380" y="405" fill="#fb7185" fontSize="10" fontWeight="600" letterSpacing="1.4">METRO LINE 9</text>

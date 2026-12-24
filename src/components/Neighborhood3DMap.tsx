@@ -599,7 +599,7 @@ export const Neighborhood3DMap: React.FC<Neighborhood3DMapProps> = ({
 
     const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
     renderer.setSize(width, height);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -623,11 +623,11 @@ export const Neighborhood3DMap: React.FC<Neighborhood3DMapProps> = ({
     const sunLight = new THREE.DirectionalLight(0xfff5e0, 1.9);
     sunLight.position.set(55, 86, 48);
     sunLight.castShadow = true;
-    sunLight.shadow.mapSize.width = 2048;
-    sunLight.shadow.mapSize.height = 2048;
+    sunLight.shadow.mapSize.width = 1024;
+    sunLight.shadow.mapSize.height = 1024;
     sunLight.shadow.camera.near = 10;
-    sunLight.shadow.camera.far = 340;
-    const sd = 130;
+    sunLight.shadow.camera.far = 220;
+    const sd = 48;
     sunLight.shadow.camera.left = -sd;
     sunLight.shadow.camera.right = sd;
     sunLight.shadow.camera.top = sd;
@@ -1212,7 +1212,7 @@ export const Neighborhood3DMap: React.FC<Neighborhood3DMapProps> = ({
       instRoofMat,
       Math.max(1, buildingTransforms.length)
     );
-    instBodies.castShadow = true;
+    instBodies.castShadow = false;
     instBodies.receiveShadow = true;
 
     const bDummy = new THREE.Object3D();
@@ -1507,7 +1507,8 @@ export const Neighborhood3DMap: React.FC<Neighborhood3DMapProps> = ({
     window.addEventListener('resize', handleResize);
 
     let rafId = 0;
-    let lastPinSync = 0;
+    let lastPinSync = -1;
+    let lastCamKey = '';
     const clock = new THREE.Clock();
     const tempVec = new THREE.Vector3();
 
@@ -1562,59 +1563,64 @@ export const Neighborhood3DMap: React.FC<Neighborhood3DMapProps> = ({
 
       renderer.render(scene, camera);
 
-      if (elapsed - lastPinSync > 0.035) {
+      if (elapsed - lastPinSync > 0.05) {
         lastPinSync = elapsed;
         const cw = container.clientWidth || window.innerWidth;
         const ch = container.clientHeight || window.innerHeight;
-        const nextPins: Record<string, ProjectedPin> = {};
-
-        const dirX = controls.target.x - camera.position.x;
-        const dirZ = controls.target.z - camera.position.z;
-        const bearingRad = Math.atan2(dirX, -dirZ);
-        setNorthAngleDeg(Math.round((-bearingRad * 180) / Math.PI));
-
-        // Hero Ekaanta Project Tag
-        tempVec.set(0, 10.6, 0).project(camera);
-        nextPins.ekaanta = {
-          id: 'ekaanta',
-          x: (tempVec.x * 0.5 + 0.5) * cw,
-          y: (-tempVec.y * 0.5 + 0.5) * ch,
-          visible: tempVec.z > 0 && tempVec.z < 1,
-        };
-
-        // District Labels
-        DISTRICT_LABELS.forEach((lbl) => {
-          tempVec.set(...lbl.coords).project(camera);
-          const px = (tempVec.x * 0.5 + 0.5) * cw;
-          const py = (-tempVec.y * 0.5 + 0.5) * ch;
-          const ok =
-            tempVec.z > 0 &&
-            tempVec.z < 1 &&
-            px > 70 &&
-            px < cw - 70 &&
-            py > 80 &&
-            py < ch - 110;
-          nextPins[lbl.id] = { id: lbl.id, x: px, y: py, visible: ok };
-        });
-
-        // Landmark Pins clipped neatly clear of minimal HUD bars
         const allowed = visibleLandmarkIdsRef.current;
-        MAP_3D_LANDMARKS.forEach((lm) => {
-          if (!allowed.has(lm.id)) return;
-          tempVec.set(...lm.coords).project(camera);
-          const px = (tempVec.x * 0.5 + 0.5) * cw;
-          const py = (-tempVec.y * 0.5 + 0.5) * ch;
-          const inSafeBounds =
-            tempVec.z > 0 &&
-            tempVec.z < 1 &&
-            px > 54 &&
-            px < cw - 54 &&
-            py > 84 &&
-            py < ch - 96;
-          nextPins[lm.id] = { id: lm.id, x: px, y: py, visible: inSafeBounds };
-        });
+        const camKey = `${Math.round(camera.position.x * 10)},${Math.round(camera.position.y * 10)},${Math.round(camera.position.z * 10)},${Math.round(controls.target.x * 10)},${Math.round(controls.target.z * 10)},${allowed.size},${cw}x${ch}`;
 
-        setPinPositions(nextPins);
+        if (camKey !== lastCamKey) {
+          lastCamKey = camKey;
+          const nextPins: Record<string, ProjectedPin> = {};
+
+          const dirX = controls.target.x - camera.position.x;
+          const dirZ = controls.target.z - camera.position.z;
+          const bearingRad = Math.atan2(dirX, -dirZ);
+          setNorthAngleDeg(Math.round((-bearingRad * 180) / Math.PI));
+
+          // Hero Ekaanta Project Tag
+          tempVec.set(0, 10.6, 0).project(camera);
+          nextPins.ekaanta = {
+            id: 'ekaanta',
+            x: (tempVec.x * 0.5 + 0.5) * cw,
+            y: (-tempVec.y * 0.5 + 0.5) * ch,
+            visible: tempVec.z > 0 && tempVec.z < 1,
+          };
+
+          // District Labels
+          DISTRICT_LABELS.forEach((lbl) => {
+            tempVec.set(...lbl.coords).project(camera);
+            const px = (tempVec.x * 0.5 + 0.5) * cw;
+            const py = (-tempVec.y * 0.5 + 0.5) * ch;
+            const ok =
+              tempVec.z > 0 &&
+              tempVec.z < 1 &&
+              px > 70 &&
+              px < cw - 70 &&
+              py > 80 &&
+              py < ch - 110;
+            nextPins[lbl.id] = { id: lbl.id, x: px, y: py, visible: ok };
+          });
+
+          // Landmark Pins clipped neatly clear of minimal HUD bars
+          MAP_3D_LANDMARKS.forEach((lm) => {
+            if (!allowed.has(lm.id)) return;
+            tempVec.set(...lm.coords).project(camera);
+            const px = (tempVec.x * 0.5 + 0.5) * cw;
+            const py = (-tempVec.y * 0.5 + 0.5) * ch;
+            const inSafeBounds =
+              tempVec.z > 0 &&
+              tempVec.z < 1 &&
+              px > 54 &&
+              px < cw - 54 &&
+              py > 84 &&
+              py < ch - 96;
+            nextPins[lm.id] = { id: lm.id, x: px, y: py, visible: inSafeBounds };
+          });
+
+          setPinPositions(nextPins);
+        }
       }
     };
 
