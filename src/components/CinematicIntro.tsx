@@ -6,69 +6,97 @@ interface CinematicIntroProps {
   onComplete: () => void;
 }
 
-const clamp01 = (v: number) => Math.max(0, Math.min(1, v));
+type IntroStage = 'welcome' | 'reveal';
+
+const WELCOME_VIDEO_SRC = './assets/06_Videos_and_Brochure/EKAANTA_Welcome_Site_Drone.mp4';
+const WELCOME_POSTER_SRC = './assets/06_Videos_and_Brochure/EKAANTA_Welcome_Site_Drone_poster.jpg';
+const REVEAL_VIDEO_SRC = './assets/06_Videos_and_Brochure/EKAANTA_Drone_Animation.mp4';
+const REVEAL_POSTER_SRC = './assets/06_Videos_and_Brochure/EKAANTA_Drone_Animation_poster.jpg';
 
 export const CinematicIntro: React.FC<CinematicIntroProps> = ({ onComplete }) => {
-  const [progress, setProgress] = useState(0);
+  const [stage, setStage] = useState<IntroStage>('welcome');
   const [exiting, setExiting] = useState(false);
-  const progressRef = useRef(0);
-  const finishedRef = useRef(false);
+  const [revealProgress, setRevealProgress] = useState(0);
+
+  const welcomeVideoRef = useRef<HTMLVideoElement | null>(null);
+  const revealVideoRef = useRef<HTMLVideoElement | null>(null);
   const touchStartYRef = useRef<number | null>(null);
+  const stageEnteredAtRef = useRef<number>(Date.now());
+  const finishedRef = useRef(false);
 
   const finishIntro = useCallback(() => {
     if (finishedRef.current) return;
     finishedRef.current = true;
     setExiting(true);
-    window.setTimeout(onComplete, 520);
+    window.setTimeout(onComplete, 550);
   }, [onComplete]);
 
-  // Smooth auto-glide from 0 -> 1 over ~7.2s while also allowing immediate wheel / touch / click scrubbing
+  const startReveal = useCallback(() => {
+    if (stage !== 'welcome' || finishedRef.current) return;
+    stageEnteredAtRef.current = Date.now();
+    setStage('reveal');
+
+    const vid = revealVideoRef.current;
+    if (vid) {
+      vid.currentTime = 0;
+      const playPromise = vid.play();
+      if (playPromise && typeof playPromise.catch === 'function') {
+        playPromise.catch(() => {
+          // If autoplay is ever restricted mid-transition, let fallback timer carry user cleanly into Main
+        });
+      }
+    }
+  }, [stage]);
+
+  // Ensure welcome video starts cleanly as soon as Welcome Screen mounts
   useEffect(() => {
-    let rafId = 0;
-    let lastTs = performance.now();
+    const vid = welcomeVideoRef.current;
+    if (!vid) return;
+    const playPromise = vid.play();
+    if (playPromise && typeof playPromise.catch === 'function') {
+      playPromise.catch(() => {
+        // Browsers keep muted playsInline ready; user scroll/click triggers reveal cleanly
+      });
+    }
+  }, []);
 
-    const tick = (now: number) => {
-      const dt = Math.min(0.05, (now - lastTs) / 1000);
-      lastTs = now;
-
-      if (!finishedRef.current) {
-        // Slightly linger at Beat 2 headline (~0.36..0.52), glide briskly everywhere else
-        const p = progressRef.current;
-        const speed = p > 0.34 && p < 0.56 ? 0.115 : 0.155;
-        const next = clamp01(p + dt * speed);
-        progressRef.current = next;
-        setProgress(next);
-        if (next >= 0.995) {
+  // Keyboard navigation (ArrowDown / PageDown / Space triggers scroll down -> Video 2, Escape skips to Main)
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        finishIntro();
+      } else if (e.key === 'ArrowDown' || e.key === 'PageDown' || e.key === ' ') {
+        e.preventDefault();
+        if (stage === 'welcome') {
+          startReveal();
+        } else if (Date.now() - stageEnteredAtRef.current > 1400) {
           finishIntro();
-          return;
         }
       }
-      rafId = requestAnimationFrame(tick);
     };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [finishIntro, stage, startReveal]);
 
-    rafId = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(rafId);
-  }, [finishIntro]);
-
-  const advanceBy = useCallback(
-    (delta: number) => {
-      if (finishedRef.current) return;
-      const next = clamp01(progressRef.current + delta);
-      progressRef.current = next;
-      setProgress(next);
-      if (next >= 0.995) {
-        finishIntro();
-      }
-    },
-    [finishIntro]
-  );
+  // Fallback timeout in case reveal video stalls without firing onEnded in constrained environments
+  useEffect(() => {
+    if (stage !== 'reveal') return;
+    const safety = window.setTimeout(() => {
+      finishIntro();
+    }, 10500);
+    return () => window.clearTimeout(safety);
+  }, [finishIntro, stage]);
 
   const handleWheel = useCallback(
     (e: React.WheelEvent) => {
-      if (Math.abs(e.deltaY) < 1) return;
-      advanceBy(Math.sign(e.deltaY) * Math.min(0.11, Math.max(0.035, Math.abs(e.deltaY) / 900)));
+      if (e.deltaY <= 8) return;
+      if (stage === 'welcome') {
+        startReveal();
+      } else if (Date.now() - stageEnteredAtRef.current > 1600) {
+        finishIntro();
+      }
     },
-    [advanceBy]
+    [finishIntro, stage, startReveal]
   );
 
   const handleTouchStart = (e: React.TouchEvent) => {
@@ -79,123 +107,103 @@ export const CinematicIntro: React.FC<CinematicIntroProps> = ({ onComplete }) =>
     if (touchStartYRef.current === null) return;
     const y = e.touches[0]?.clientY ?? touchStartYRef.current;
     const dy = touchStartYRef.current - y;
-    touchStartYRef.current = y;
-    advanceBy(dy / 420);
+    if (dy > 28) {
+      touchStartYRef.current = null;
+      if (stage === 'welcome') {
+        startReveal();
+      } else if (Date.now() - stageEnteredAtRef.current > 1600) {
+        finishIntro();
+      }
+    }
   };
-
-  // Beat math matching Recording 180618:
-  // 0.00 - 0.32: Dark horizon surf/mist cloudscape with centered "SCROLL v"
-  // 0.30 - 0.64: Deep slate to white mist sky + centered uppercase statement
-  // 0.58 - 1.00: Cloud parting reveal zoomed onto tower upper crown -> smooth pull-back to 1:1 Home hero
-  const beat1Opacity = progress < 0.24 ? 1 : clamp01(1 - (progress - 0.24) / 0.16);
-  const surfDriftY = -clamp01(progress / 0.36) * 24;
-
-  const beat2Opacity =
-    progress < 0.26
-      ? clamp01((progress - 0.18) / 0.12)
-      : progress < 0.55
-        ? 1
-        : clamp01(1 - (progress - 0.55) / 0.16);
-
-  const taglineLift = clamp01((progress - 0.34) / 0.34) * -32;
-
-  const towerPhase = clamp01((progress - 0.52) / 0.48);
-  // Ease out cubic for ultra-fluid zoom pull-back onto Home elevation
-  const easedTower = 1 - Math.pow(1 - towerPhase, 3);
-  const towerScale = 2.18 - easedTower * 1.18;
-  const towerTranslateY = (1 - easedTower) * 18;
-  const towerOpacity = clamp01((progress - 0.50) / 0.14);
-  const cloudVeilOpacity = clamp01(1 - (progress - 0.58) / 0.34);
 
   return (
     <div
       id="cinematic-intro"
-      className="cinematic-intro intro-cloud-stage"
+      className="cinematic-intro intro-video-stage"
       onWheel={handleWheel}
       onTouchStart={handleTouchStart}
       onTouchMove={handleTouchMove}
-      onClick={() => advanceBy(0.24)}
       style={{ opacity: exiting ? 0 : 1, pointerEvents: exiting ? 'none' : 'auto' }}
+      aria-label="Welcome aerial showcase for Salasar Ekaanta"
     >
-      {/* Layer 1 & 2: Deep Ocean-Slate Twilight -> Luminous Mist Gradient (bandra.jpg look) */}
-      <div
-        className="intro-sky-gradient"
-        style={{
-          transform: `translate3d(0, ${-clamp01(progress / 0.72) * 16}%, 0)`,
-        }}
+      {/* VIDEO 1: Welcome Screen — DJI Drone Footage from 10s Onwards (Color-Corrected) */}
+      <video
+        ref={welcomeVideoRef}
+        id="intro-welcome-video"
+        className={`intro-video-layer ${stage === 'welcome' ? 'is-active' : 'is-hidden'}`}
+        src={WELCOME_VIDEO_SRC}
+        poster={WELCOME_POSTER_SRC}
+        muted
+        loop
+        playsInline
+        autoPlay
+        preload="auto"
       />
 
-      {/* Beat 1 Surf/Mist Texture along Top Crest (Rec 180618 02s-15s) */}
-      <div
-        className="intro-mist-crest"
-        style={{
-          opacity: beat1Opacity,
-          transform: `translate3d(0, ${surfDriftY}%, 0) scale(${1 + progress * 0.14})`,
+      {/* VIDEO 2: Scroll-Down Transition — Tower Drone Fly-In Animation */}
+      <video
+        ref={revealVideoRef}
+        id="intro-reveal-video"
+        className={`intro-video-layer ${stage === 'reveal' ? 'is-active' : 'is-hidden'}`}
+        src={REVEAL_VIDEO_SRC}
+        poster={REVEAL_POSTER_SRC}
+        muted
+        playsInline
+        preload="auto"
+        onTimeUpdate={(e) => {
+          const v = e.currentTarget;
+          if (v.duration > 0) {
+            setRevealProgress(Math.min(100, Math.round((v.currentTime / v.duration) * 100)));
+          }
         }}
+        onEnded={finishIntro}
       />
 
-      {/* Beat 1: Centered Minimal SCROLL + Double Chevron */}
-      <div className="intro-scroll-cue" style={{ opacity: clamp01(1 - progress / 0.25) }}>
-        <span>SCROLL</span>
-        <ChevronsDown size={15} strokeWidth={1.6} className="intro-scroll-cue__icon" />
-      </div>
+      {/* Soft Cinematic Letterbox & Contrast Vignette */}
+      <div className="intro-video-scrim" />
 
-      {/* Beat 2: Minimalist Geometric Uppercase Reveal Statement */}
-      <div
-        className="intro-statement"
-        style={{
-          opacity: beat2Opacity,
-          transform: `translate3d(0, ${taglineLift}px, 0)`,
-        }}
-      >
-        <p className="intro-statement__headline">A SANCTUARY IN MIRA ROAD</p>
-        <p className="intro-statement__sub">
-          {projectData.project.name.toUpperCase()} &nbsp;·&nbsp; {projectData.project.location.toUpperCase()}
-        </p>
-      </div>
-
-      {/* Beat 3: Tower Crown Emerging Through Clouds -> Zooming Out to Full Hero Elevation */}
-      <div
-        className="intro-tower-emerge"
-        style={{
-          opacity: towerOpacity,
-          transform: `translate3d(0, ${towerTranslateY}%, 0) scale(${towerScale})`,
-        }}
-      >
-        <img
-          src="./assets/02_Exterior/EKAANTA_LONGSHOT_LANDSCAPE.jpg"
-          alt="Salasar Ekaanta Tower Emerging"
-          className="intro-tower-emerge__img"
-        />
-      </div>
-
-      {/* White Cloud Parting Veil over Beat 3 (Rec 180618 26s-38s) */}
-      <div
-        className="intro-cloud-veil"
-        style={{
-          opacity: towerOpacity * cloudVeilOpacity,
-        }}
-      />
-
-      {/* Settling Masthead Appearing Near Hero Completion */}
-      <div
-        className="intro-settling-masthead"
-        style={{
-          opacity: clamp01((progress - 0.78) / 0.18),
-        }}
-      >
-        <span className="hud-masthead__dev">{projectData.project.developer}</span>
-        <span className="hud-masthead__title">SALASAR EKAANTA</span>
-        <span className="hud-masthead__sub">Kanakia, Mira Road (East)</span>
-      </div>
-
-      {/* Minimal Bottom Progress & Skip Control */}
-      <div className="cinematic-intro__controls">
-        <div className="intro-progress-wrap" aria-hidden="true">
-          <div className="intro-progress-track">
-            <div className="intro-progress-fill" style={{ width: `${Math.round(progress * 100)}%` }} />
+      {/* Welcome Screen Overlay Copy + Scroll Down Trigger */}
+      {stage === 'welcome' ? (
+        <div className="intro-welcome-overlay">
+          <div className="intro-welcome-copy">
+            <span className="intro-welcome-eyebrow">{projectData.project.developer}</span>
+            <h1 className="intro-welcome-title">SALASAR EKAANTA</h1>
+            <p className="intro-welcome-sub">
+              A SANCTUARY IN MIRA ROAD &nbsp;·&nbsp; KANAKIA HORIZON
+            </p>
           </div>
-          <span className="intro-progress-hint">Scroll or click to glide through clouds</span>
+
+          <button
+            id="intro-scroll-down-btn"
+            type="button"
+            className="intro-scroll-down-btn"
+            onClick={startReveal}
+          >
+            <span className="intro-scroll-down-btn__label">SCROLL DOWN</span>
+            <ChevronsDown size={18} strokeWidth={1.65} className="intro-scroll-cue__icon" />
+            <span className="intro-scroll-down-btn__hint">Scroll or click to approach the tower</span>
+          </button>
+        </div>
+      ) : (
+        <div className="intro-reveal-overlay">
+          <span className="intro-welcome-eyebrow">AERIAL APPROACH · KANAKIA, MIRA ROAD (EAST)</span>
+          <p className="intro-reveal-caption">Arriving at Salasar Ekaanta Residences</p>
+        </div>
+      )}
+
+      {/* Bottom Controls Bar: Stage Readout & Skip to Main Interactive Screen */}
+      <div className="cinematic-intro__controls">
+        <div className="intro-progress-wrap">
+          <div className="intro-progress-track">
+            <div
+              className="intro-progress-fill"
+              style={{ width: stage === 'welcome' ? '45%' : `${Math.max(45, 45 + revealProgress * 0.55)}%` }}
+            />
+          </div>
+          <span className="intro-progress-hint">
+            {stage === 'welcome' ? '01 / 02 · Scroll Down to Continue' : '02 / 02 · Entering Interactive View'}
+          </span>
         </div>
 
         <button
@@ -207,7 +215,7 @@ export const CinematicIntro: React.FC<CinematicIntroProps> = ({ onComplete }) =>
             finishIntro();
           }}
         >
-          <span>Skip Intro</span>
+          <span>{stage === 'reveal' ? 'Enter Main Experience' : 'Skip Intro'}</span>
           <ArrowRight size={14} />
         </button>
       </div>
