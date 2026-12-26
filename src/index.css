@@ -1741,7 +1741,7 @@ a {
   animation-name: overviewSlideInPrev;
 }
 
-/* Genuine Nano Banana Hand-Made Pencil-Sketch Frames (All Features Media) */
+/* Genuine Nano Banana Hand-Made Pencil-Sketch Frames -> Full-Color Render Reveal on Hover */
 .overview-sketch-frame {
   background: rgba(255, 255, 255, 0.56);
   border: 1px solid rgba(28, 30, 36, 0.16);
@@ -1752,13 +1752,49 @@ a {
   box-shadow: 0 10px 28px rgba(23, 26, 32, 0.06);
 }
 
-.overview-sketch-media {
-  filter: none;
-  transition: transform 0.45s var(--ease-luxury);
+.overview-sketch-reveal {
+  display: block;
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  cursor: pointer;
 }
 
-.overview-sketch-frame:hover .overview-sketch-media {
-  transform: scale(1.015);
+.overview-sketch-media {
+  filter: grayscale(1) contrast(1.04);
+  transition: transform 0.5s var(--ease-luxury), filter 0.4s var(--ease-luxury);
+}
+
+.overview-sketch-color {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 1;
+  filter: saturate(1.06);
+  transition: opacity 0.42s var(--ease-luxury), transform 0.5s var(--ease-luxury);
+}
+
+.overview-sketch-reveal:hover .overview-sketch-color {
+  opacity: 1;
+  transform: scale(1.018);
+}
+
+.overview-sketch-reveal:hover .overview-sketch-media {
+  transform: scale(1.018);
+}
+
+.overview-map-color {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.45s var(--ease-luxury);
+}
+
+.overview-map-frame:hover .overview-map-color {
+  opacity: 1;
 }
 
 .overview-partner-grid {
@@ -1790,15 +1826,8 @@ a {
   border: 1px solid rgba(23, 26, 32, 0.2);
 }
 
-.overview-triptych__col img {
-  width: 100%;
+.overview-triptych__col .overview-sketch-reveal {
   height: 100%;
-  object-fit: cover;
-  transition: transform 0.55s var(--ease-luxury);
-}
-
-.overview-triptych__col:hover img {
-  transform: scale(1.03);
 }
 
 .overview-bottom-bar {

@@ -116,6 +116,68 @@ const ARCHITECTURAL_FEATURES = [
   },
 ] as const;
 
+const SKETCH_TO_COLOR: Record<string, string> = {
+  './assets/07_Overview_Sketches/Balcony CLoseup.jpg': './assets/02_Exterior/Balcony CLoseup.jpg',
+  './assets/07_Overview_Sketches/Ekaanta_2BHK_Living RM.jpg': './assets/03_Interior/2BHK/Ekaanta_2BHK_Living RM.jpg',
+  './assets/07_Overview_Sketches/Ekaanta_3BHK_Kitchen.jpg': './assets/03_Interior/3BHK/Ekaanta_3BHK_Kitchen.jpg',
+  './assets/07_Overview_Sketches/Ekaanta_3BHK_Living RM.jpg': './assets/03_Interior/3BHK/Ekaanta_3BHK_Living RM.jpg',
+  './assets/07_Overview_Sketches/Ekaanta_3BHK_Master Bedroom_01.jpg': './assets/03_Interior/3BHK/Ekaanta_3BHK_Master Bedroom_01.jpg',
+  './assets/07_Overview_Sketches/Ekaanta_3BHK_Powder RM.jpg': './assets/03_Interior/3BHK/Ekaanta_3BHK_Powder RM.jpg',
+  './assets/07_Overview_Sketches/EKAANTA_LONGSHOT_01.jpg': './assets/02_Exterior/EKAANTA_LONGSHOT_01.jpg',
+  './assets/07_Overview_Sketches/EKAANTA_RETAIL_04.jpg': './assets/02_Exterior/EKAANTA_RETAIL_04.jpg',
+  './assets/07_Overview_Sketches/EKANTA_01_POOL01A.jpg': './assets/02_Exterior/EKANTA_01_POOL01A.jpg',
+  './assets/07_Overview_Sketches/EKANTA_Aerial01.jpg': './assets/02_Exterior/EKANTA_Aerial01.jpg',
+  './assets/07_Overview_Sketches/EKANTA_Aerial02.jpg': './assets/02_Exterior/EKANTA_Aerial02.jpg',
+  './assets/07_Overview_Sketches/Ekanta Typical FloorPlan.jpg': './assets/04_Floor_Plans/Ekanta Typical FloorPlan.jpg.jpeg',
+  './assets/07_Overview_Sketches/EXT_MULTISPORTS_01.jpg': './assets/02_Exterior/EXT_MULTISPORTS_01.jpg',
+  './assets/07_Overview_Sketches/EXT_TODDLER_01.jpg': './assets/02_Exterior/EXT_TODDLER_01.jpg',
+  './assets/07_Overview_Sketches/EXT_YOGA_DECK_01.jpg': './assets/02_Exterior/EXT_YOGA_DECK_01.jpg',
+  './assets/07_Overview_Sketches/MINI THEATRE_01.jpg': './assets/08_Indoor_Amenities_Top_Floor/MINI THEATRE_01.jpg',
+  './assets/07_Overview_Sketches/Multi Purpose Hall_02.jpeg': './assets/02_Exterior/Multi Purpose Hall_02.jpeg',
+  './assets/07_Overview_Sketches/READING LOUNGE_01.jpg': './assets/08_Indoor_Amenities_Top_Floor/READING LOUNGE_01.jpg',
+  './assets/07_Overview_Sketches/TERRACE_AMENITIES_01.jpg': './assets/02_Exterior/TERRACE_AMENITIES_01.jpg',
+  './assets/07_Overview_Sketches/TERRACE_AMENITIES_02.jpg': './assets/02_Exterior/TERRACE_AMENITIES_02.jpg',
+  './assets/07_Overview_Sketches/TERRACE_AMENITIES_03.jpg': './assets/02_Exterior/TERRACE_AMENITIES_03.jpg',
+  './assets/07_Overview_Sketches/TERRACE_AMENITIES_04.jpg': './assets/02_Exterior/TERRACE_AMENITIES_04.jpg',
+};
+
+interface SketchRevealImageProps {
+  sketchSrc: string;
+  alt: string;
+  style?: React.CSSProperties;
+  containerStyle?: React.CSSProperties;
+}
+
+const SketchRevealImage: React.FC<SketchRevealImageProps> = ({
+  sketchSrc,
+  alt,
+  style,
+  containerStyle,
+}) => {
+  const colorSrc = SKETCH_TO_COLOR[sketchSrc] ?? sketchSrc;
+  const borderRadius = style?.borderRadius ?? 2;
+  const objectFit = style?.objectFit ?? 'cover';
+  const objectPosition = style?.objectPosition ?? 'center';
+
+  return (
+    <span className="overview-sketch-reveal" style={{ borderRadius, ...containerStyle }}>
+      <img
+        src={sketchSrc}
+        alt={alt}
+        className="overview-sketch-media"
+        style={{ width: '100%', display: 'block', borderRadius, ...style }}
+      />
+      <img
+        src={colorSrc}
+        alt=""
+        aria-hidden="true"
+        className="overview-sketch-color"
+        style={{ objectFit, objectPosition, borderRadius }}
+      />
+    </span>
+  );
+};
+
 export const OverviewDrawer: React.FC<OverviewDrawerProps> = ({ onClose, onNavigate }) => {
   const [chapterIndex, setChapterIndex] = useState<number>(0);
   const [slideDir, setSlideDir] = useState<'next' | 'prev'>('next');
@@ -365,17 +427,14 @@ export const OverviewDrawer: React.FC<OverviewDrawerProps> = ({ onClose, onNavig
             >
               <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
                 <div className="overview-sketch-frame">
-                  <img
-                    src="./assets/07_Overview_Sketches/EKAANTA_LONGSHOT_01.jpg"
+                  <SketchRevealImage
+                    sketchSrc="./assets/07_Overview_Sketches/EKAANTA_LONGSHOT_01.jpg"
                     alt="Salasar Ekaanta Hand-Drawn Tower Pencil Sketch"
-                    className="overview-sketch-media"
                     style={{
-                      width: '100%',
                       aspectRatio: '3 / 3.65',
                       maxHeight: '73vh',
                       objectFit: 'cover',
                       objectPosition: 'center 25%',
-                      display: 'block',
                       borderRadius: 3,
                     }}
                   />
@@ -520,11 +579,10 @@ export const OverviewDrawer: React.FC<OverviewDrawerProps> = ({ onClose, onNavig
                 ].map((partner) => (
                   <article key={partner.name} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
                     <div className="overview-sketch-frame">
-                      <img
-                        src={partner.img}
+                      <SketchRevealImage
+                        sketchSrc={partner.img}
                         alt={partner.name}
-                        className="overview-sketch-media"
-                        style={{ width: '100%', aspectRatio: '4 / 4.4', objectFit: 'cover', display: 'block', borderRadius: 2 }}
+                        style={{ aspectRatio: '4 / 4.4', objectFit: 'cover', borderRadius: 2 }}
                       />
                     </div>
                     <div style={{ textAlign: 'center' }}>
@@ -569,11 +627,10 @@ export const OverviewDrawer: React.FC<OverviewDrawerProps> = ({ onClose, onNavig
               }}
             >
               <div className="overview-sketch-frame">
-                <img
-                  src="./assets/07_Overview_Sketches/Balcony CLoseup.jpg"
+                <SketchRevealImage
+                  sketchSrc="./assets/07_Overview_Sketches/Balcony CLoseup.jpg"
                   alt="Salasar Ekaanta Curved Facade and Wraparound Balcony Hand Sketch"
-                  className="overview-sketch-media"
-                  style={{ width: '100%', aspectRatio: '16 / 10.6', objectFit: 'cover', display: 'block', borderRadius: 2 }}
+                  style={{ aspectRatio: '16 / 10.6', objectFit: 'cover', borderRadius: 2 }}
                 />
               </div>
 
@@ -721,8 +778,8 @@ export const OverviewDrawer: React.FC<OverviewDrawerProps> = ({ onClose, onNavig
               </div>
 
               <div className="overview-sketch-frame">
-                <img
-                  src={
+                <SketchRevealImage
+                  sketchSrc={
                     interiorPreview === '2bhk'
                       ? './assets/07_Overview_Sketches/Ekaanta_2BHK_Living RM.jpg'
                       : interiorPreview === 'kitchen'
@@ -730,8 +787,7 @@ export const OverviewDrawer: React.FC<OverviewDrawerProps> = ({ onClose, onNavig
                         : './assets/07_Overview_Sketches/Ekaanta_3BHK_Living RM.jpg'
                   }
                   alt="Salasar Ekaanta Residence Interior Hand Sketch"
-                  className="overview-sketch-media"
-                  style={{ width: '100%', aspectRatio: '16 / 10.6', objectFit: 'cover', display: 'block', borderRadius: 2 }}
+                  style={{ aspectRatio: '16 / 10.6', objectFit: 'cover', borderRadius: 2 }}
                 />
               </div>
             </div>
@@ -751,11 +807,10 @@ export const OverviewDrawer: React.FC<OverviewDrawerProps> = ({ onClose, onNavig
             >
               <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
                 <div className="overview-sketch-frame">
-                  <img
-                    src={SANCTUARY_MEDIA[activeSanctuaryObj.id] ?? './assets/07_Overview_Sketches/EKANTA_01_POOL01A.jpg'}
+                  <SketchRevealImage
+                    sketchSrc={SANCTUARY_MEDIA[activeSanctuaryObj.id] ?? './assets/07_Overview_Sketches/EKANTA_01_POOL01A.jpg'}
                     alt={`${activeSanctuaryObj.name} — ${activeSanctuaryObj.subtitle}`}
-                    className="overview-sketch-media"
-                    style={{ width: '100%', aspectRatio: '16 / 10.6', objectFit: 'cover', display: 'block', borderRadius: 2 }}
+                    style={{ aspectRatio: '16 / 10.6', objectFit: 'cover', borderRadius: 2 }}
                   />
                 </div>
                 <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, color: 'var(--ink-muted)' }}>
@@ -913,11 +968,10 @@ export const OverviewDrawer: React.FC<OverviewDrawerProps> = ({ onClose, onNavig
               </div>
 
               <div className="overview-sketch-frame">
-                <img
-                  src="./assets/07_Overview_Sketches/EKANTA_Aerial02.jpg"
+                <SketchRevealImage
+                  sketchSrc="./assets/07_Overview_Sketches/EKANTA_Aerial02.jpg"
                   alt="Salasar Ekaanta Skyline Panorama Hand Sketch"
-                  className="overview-sketch-media"
-                  style={{ width: '100%', aspectRatio: '16 / 9.8', maxHeight: '72vh', objectFit: 'cover', display: 'block', borderRadius: 2 }}
+                  style={{ aspectRatio: '16 / 9.8', maxHeight: '72vh', objectFit: 'cover', borderRadius: 2 }}
                 />
                 {/* Monochrome Architectural Callout Pointer */}
                 <div
@@ -930,6 +984,7 @@ export const OverviewDrawer: React.FC<OverviewDrawerProps> = ({ onClose, onNavig
                     flexDirection: 'column',
                     alignItems: 'center',
                     pointerEvents: 'none',
+                    zIndex: 2,
                   }}
                 >
                   <div
@@ -994,16 +1049,15 @@ export const OverviewDrawer: React.FC<OverviewDrawerProps> = ({ onClose, onNavig
                         transition: 'all 0.2s ease',
                       }}
                     >
-                      <img
-                        src={feat.thumb}
+                      <SketchRevealImage
+                        sketchSrc={feat.thumb}
                         alt={feat.title}
-                        className="overview-sketch-media"
+                        containerStyle={{ width: 84, height: 68, flexShrink: 0, borderRadius: 3 }}
                         style={{
                           width: 84,
                           height: 68,
                           objectFit: 'cover',
                           borderRadius: 3,
-                          display: 'block',
                           border: '1px solid rgba(23, 26, 32, 0.14)',
                         }}
                       />
@@ -1031,17 +1085,14 @@ export const OverviewDrawer: React.FC<OverviewDrawerProps> = ({ onClose, onNavig
 
               {/* Center: Nano Banana Hand-Drawn Architectural Elevation Plate */}
               <div className="overview-sketch-frame">
-                <img
-                  src="./assets/07_Overview_Sketches/EKAANTA_LONGSHOT_01.jpg"
+                <SketchRevealImage
+                  sketchSrc="./assets/07_Overview_Sketches/EKAANTA_LONGSHOT_01.jpg"
                   alt="Salasar Ekaanta Architectural Elevation Hand-Made Pencil Sketch"
-                  className="overview-sketch-media"
                   style={{
-                    width: '100%',
                     height: 'min(71vh, 660px)',
                     objectFit: 'cover',
                     objectPosition: 'center 22%',
                     borderRadius: 2,
-                    display: 'block',
                   }}
                 />
                 <div
@@ -1055,6 +1106,7 @@ export const OverviewDrawer: React.FC<OverviewDrawerProps> = ({ onClose, onNavig
                     background: 'rgba(23, 26, 32, 0.08)',
                     borderRadius: 4,
                     pointerEvents: 'none',
+                    zIndex: 2,
                     transition: 'all 0.3s cubic-bezier(0.22, 1, 0.36, 1)',
                   }}
                 />
@@ -1112,27 +1164,24 @@ export const OverviewDrawer: React.FC<OverviewDrawerProps> = ({ onClose, onNavig
             >
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
                 <div className="overview-sketch-frame" style={{ gridColumn: '1 / -1' }}>
-                  <img
-                    src="./assets/07_Overview_Sketches/Ekaanta_3BHK_Master Bedroom_01.jpg"
+                  <SketchRevealImage
+                    sketchSrc="./assets/07_Overview_Sketches/Ekaanta_3BHK_Master Bedroom_01.jpg"
                     alt="Warm Timber Fluted Millwork and Sutra Finish Hand Sketch"
-                    className="overview-sketch-media"
-                    style={{ width: '100%', aspectRatio: '16 / 9.2', objectFit: 'cover', borderRadius: 2, display: 'block' }}
+                    style={{ aspectRatio: '16 / 9.2', objectFit: 'cover', borderRadius: 2 }}
                   />
                 </div>
                 <div className="overview-sketch-frame">
-                  <img
-                    src="./assets/07_Overview_Sketches/Ekaanta_3BHK_Powder RM.jpg"
+                  <SketchRevealImage
+                    sketchSrc="./assets/07_Overview_Sketches/Ekaanta_3BHK_Powder RM.jpg"
                     alt="Travertine & Brushed Bronze Powder Suite Hand Sketch"
-                    className="overview-sketch-media"
-                    style={{ width: '100%', aspectRatio: '4 / 3', objectFit: 'cover', borderRadius: 2, display: 'block' }}
+                    style={{ aspectRatio: '4 / 3', objectFit: 'cover', borderRadius: 2 }}
                   />
                 </div>
                 <div className="overview-sketch-frame">
-                  <img
-                    src="./assets/07_Overview_Sketches/TERRACE_AMENITIES_01.jpg"
+                  <SketchRevealImage
+                    sketchSrc="./assets/07_Overview_Sketches/TERRACE_AMENITIES_01.jpg"
                     alt="Gagana Sky Lounge Stone & Deck Hand Sketch"
-                    className="overview-sketch-media"
-                    style={{ width: '100%', aspectRatio: '4 / 3', objectFit: 'cover', borderRadius: 2, display: 'block' }}
+                    style={{ aspectRatio: '4 / 3', objectFit: 'cover', borderRadius: 2 }}
                   />
                 </div>
               </div>
@@ -1314,7 +1363,8 @@ export const OverviewDrawer: React.FC<OverviewDrawerProps> = ({ onClose, onNavig
               </div>
 
               <div
-                className="paper-frame"
+                id="overview-connectivity-map-frame"
+                className="paper-frame overview-map-frame"
                 style={{
                   background: '#f2efe7',
                   borderColor: 'rgba(23, 26, 32, 0.22)',
@@ -1323,6 +1373,7 @@ export const OverviewDrawer: React.FC<OverviewDrawerProps> = ({ onClose, onNavig
                   position: 'relative',
                   minHeight: 'min(70vh, 620px)',
                   display: 'flex',
+                  cursor: 'pointer',
                 }}
               >
                 <svg
@@ -1341,6 +1392,16 @@ export const OverviewDrawer: React.FC<OverviewDrawerProps> = ({ onClose, onNavig
                     width="800"
                     height="620"
                     preserveAspectRatio="xMidYMid slice"
+                  />
+                  {/* Watercolor Full-Color Overlay Revealed Only on Hover */}
+                  <image
+                    href="./assets/07_Overview_Sketches/Connectivity_Map_Color.jpg"
+                    x="0"
+                    y="0"
+                    width="800"
+                    height="620"
+                    preserveAspectRatio="xMidYMid slice"
+                    className="overview-map-color"
                   />
 
                   {/* Compass Drafting Circles (5 km & 8 km) */}
@@ -1404,7 +1465,12 @@ export const OverviewDrawer: React.FC<OverviewDrawerProps> = ({ onClose, onNavig
                   },
                 ].map((panel) => (
                   <div key={panel.title} className="overview-triptych__col">
-                    <img src={panel.img} alt={panel.title} />
+                    <SketchRevealImage
+                      sketchSrc={panel.img}
+                      alt={panel.title}
+                      containerStyle={{ height: '100%', borderRadius: 0 }}
+                      style={{ height: '100%', objectFit: 'cover', borderRadius: 0 }}
+                    />
                     <div
                       style={{
                         position: 'absolute',
@@ -1415,6 +1481,8 @@ export const OverviewDrawer: React.FC<OverviewDrawerProps> = ({ onClose, onNavig
                         background: 'linear-gradient(to bottom, rgba(246,244,239,0.92), transparent)',
                         color: '#171a20',
                         textAlign: 'center',
+                        pointerEvents: 'none',
+                        zIndex: 2,
                       }}
                     >
                       <div style={{ fontSize: 11.5, fontWeight: 700, letterSpacing: '0.13em' }}>{panel.title}</div>
@@ -1620,10 +1688,11 @@ export const OverviewDrawer: React.FC<OverviewDrawerProps> = ({ onClose, onNavig
                     title={swatch.label}
                     aria-label={swatch.label}
                   >
-                    <img
-                      src={swatch.src}
+                    <SketchRevealImage
+                      sketchSrc={swatch.src}
                       alt={swatch.label}
-                      style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
+                      containerStyle={{ width: '100%', height: '100%', borderRadius: 2 }}
+                      style={{ height: '100%', objectFit: 'cover', borderRadius: 2 }}
                     />
                   </button>
                 );
