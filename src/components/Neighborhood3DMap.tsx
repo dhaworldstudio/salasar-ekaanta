@@ -24,14 +24,20 @@ import {
 import {
   CITY_DENSITY_ZONES,
   DISTRICT_LABELS,
+  FLYOVER_BRIDGES,
+  LAKE_POLYGONS,
   LAND_MASS_POLYGONS,
   MAP_3D_LANDMARKS,
   MAP_PARKS,
   MAP_ROADS,
+  METRO_STATION_NODES,
+  RAILWAY_STATION_NODES,
+  SALTPAN_ZONES,
+  SHOAL_POLYGONS,
   SHORE_BEACH_POLYGONS,
   SURROUNDING_BUILDINGS,
-  WATER_POLYGONS,
-  YEOOR_HILL_PEAKS,
+  TRANSIT_HUB_NODES,
+  getTerrainElevation,
   type Map3DLandmark,
   type MapLandmarkCategory,
 } from '../data/neighborhood3dData';
@@ -76,18 +82,18 @@ const CAMERA_PRESETS: Record<
   },
   'radius-5km': {
     label: '5 km Area',
-    pos: [-48, 56, 76],
-    target: [-6, 1.0, 10],
+    pos: [-52, 58, 78],
+    target: [-6, 1.2, 8],
   },
   'region-10km': {
     label: '10 km Region',
-    pos: [-94, 96, 138],
-    target: [-4, 1.0, 22],
+    pos: [-108, 108, 148],
+    target: [-10, 1.5, 18],
   },
   'metro-highway': {
     label: 'NH-48 & Metro 9',
     pos: [52, 46, 98],
-    target: [14, 1.5, 42],
+    target: [12, 1.8, 36],
   },
 };
 
@@ -105,10 +111,17 @@ function pointInPolygon(x: number, z: number, poly: [number, number][]): boolean
 }
 
 function isInWaterNotLand(x: number, z: number): boolean {
-  const inWater = WATER_POLYGONS.some((poly) => pointInPolygon(x, z, poly));
-  if (!inWater) return false;
-  const onNorthLand = LAND_MASS_POLYGONS.some((poly) => pointInPolygon(x, z, poly));
-  return !onNorthLand;
+  const onLand = LAND_MASS_POLYGONS.some((poly) => pointInPolygon(x, z, poly));
+  if (!onLand) return true;
+  if (LAKE_POLYGONS.some((lake) => pointInPolygon(x, z, lake.polygon))) return true;
+  return false;
+}
+
+function isNonUrbanLand(x: number, z: number): boolean {
+  if (isInWaterNotLand(x, z)) return true;
+  if (SALTPAN_ZONES.some((sp) => pointInPolygon(x, z, sp.polygon))) return true;
+  if (getTerrainElevation(x, z) > 1.25) return true;
+  return false;
 }
 
 function distToSegmentSq(
@@ -170,47 +183,6 @@ function buildPolygonShape(poly: [number, number][]): THREE.Shape {
   });
   shape.closePath();
   return shape;
-}
-
-function buildRibbonGeometry(
-  pts: [number, number][],
-  width: number,
-  y: number,
-  segmentsPerSpan = 16
-): THREE.BufferGeometry {
-  const curve = new THREE.CatmullRomCurve3(pts.map(([x, z]) => new THREE.Vector3(x, y, z)));
-  const count = Math.max(24, (pts.length - 1) * segmentsPerSpan);
-  const sampled = curve.getPoints(count);
-  const positions: number[] = [];
-  const uvs: number[] = [];
-  const indices: number[] = [];
-  const halfW = width / 2;
-
-  for (let i = 0; i < sampled.length; i++) {
-    const p = sampled[i];
-    const prev = sampled[Math.max(0, i - 1)];
-    const next = sampled[Math.min(sampled.length - 1, i + 1)];
-    const tangent = new THREE.Vector3().subVectors(next, prev).normalize();
-    const perp = new THREE.Vector3(-tangent.z, 0, tangent.x).normalize();
-
-    const left = p.clone().addScaledVector(perp, halfW);
-    const right = p.clone().addScaledVector(perp, -halfW);
-    positions.push(left.x, left.y, left.z, right.x, right.y, right.z);
-    const v = i / (sampled.length - 1);
-    uvs.push(0, v, 1, v);
-
-    if (i < sampled.length - 1) {
-      const base = i * 2;
-      indices.push(base, base + 2, base + 1, base + 1, base + 2, base + 3);
-    }
-  }
-
-  const geo = new THREE.BufferGeometry();
-  geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
-  geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
-  geo.setIndex(indices);
-  geo.computeVertexNormals();
-  return geo;
 }
 
 function createTerrainCanvasTexture(isSunset: boolean): THREE.CanvasTexture {
@@ -506,6 +478,8 @@ function buildEkaantaElevationMesh(isSunset: boolean): THREE.Group {
   beaconRing.name = 'ekaanta-beacon-ring';
   group.add(beaconRing);
 
+  group.rotation.y = Math.PI * 0.24;
+
   return group;
 }
 
@@ -591,10 +565,10 @@ export const Neighborhood3DMap: React.FC<Neighborhood3DMapProps> = ({
     scene.background = new THREE.Color(skyModeRef.current === 'sunset' ? 0x16111c : 0x9dc2df);
     scene.fog = new THREE.FogExp2(
       skyModeRef.current === 'sunset' ? 0x1e1526 : 0xb4d1e6,
-      skyModeRef.current === 'sunset' ? 0.0024 : 0.0019
+      skyModeRef.current === 'sunset' ? 0.0018 : 0.00135
     );
 
-    const camera = new THREE.PerspectiveCamera(45, width / height, 0.5, 950);
+    const camera = new THREE.PerspectiveCamera(45, width / height, 0.5, 1300);
     camera.position.set(...CAMERA_PRESETS['radius-5km'].pos);
 
     const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
@@ -614,7 +588,7 @@ export const Neighborhood3DMap: React.FC<Neighborhood3DMapProps> = ({
     controls.maxPolarAngle = Math.PI * 0.468;
     controls.minPolarAngle = 0.12;
     controls.minDistance = 8;
-    controls.maxDistance = 260;
+    controls.maxDistance = 330;
     controls.update();
 
     const hemiLight = new THREE.HemisphereLight(0xf3f8ff, 0x3b4d3e, 1.15);
@@ -644,7 +618,7 @@ export const Neighborhood3DMap: React.FC<Neighborhood3DMapProps> = ({
       midColor: { value: new THREE.Color(skyModeRef.current === 'sunset' ? 0x5a2f4b : 0x98c2e3) },
       horizonColor: { value: new THREE.Color(skyModeRef.current === 'sunset' ? 0xea934c : 0xd5e6f2) },
     };
-    const skyGeo = new THREE.SphereGeometry(520, 48, 24);
+    const skyGeo = new THREE.SphereGeometry(780, 48, 24);
     const skyMat = new THREE.ShaderMaterial({
       uniforms: skyUniforms,
       side: THREE.BackSide,
@@ -675,51 +649,109 @@ export const Neighborhood3DMap: React.FC<Neighborhood3DMapProps> = ({
 
     // Wide 21 km x 21 km Landmass Base
     let terrainTex = createTerrainCanvasTexture(skyModeRef.current === 'sunset');
-    const groundMat = new THREE.MeshStandardMaterial({
-      map: terrainTex,
-      roughness: 0.92,
-      metalness: 0.04,
-    });
-    const groundMesh = new THREE.Mesh(new THREE.PlaneGeometry(440, 440), groundMat);
-    groundMesh.rotation.x = -Math.PI / 2;
-    groundMesh.receiveShadow = true;
-    scene.add(groundMesh);
+    terrainTex.repeat.set(0.12, 0.12);
 
-    // Coastal Arabian Sea, Vasai Creek & Gorai Bay (shimmering turquoise water like Rustomjee!)
+    const createSaltpanTexture = (isSunset: boolean) => {
+      const c = document.createElement('canvas');
+      c.width = 256;
+      c.height = 256;
+      const ctx = c.getContext('2d');
+      if (ctx) {
+        ctx.fillStyle = isSunset ? '#2e3844' : '#9ac4c2';
+        ctx.fillRect(0, 0, 256, 256);
+        const cells = 4;
+        const step = 256 / cells;
+        for (let r = 0; r < cells; r++) {
+          for (let col = 0; col < cells; col++) {
+            const p = (r * 3 + col * 5) % 4;
+            ctx.fillStyle = isSunset
+              ? p === 0
+                ? '#394658'
+                : p === 1
+                  ? '#344150'
+                  : '#2b3642'
+              : p === 0
+                ? '#b8dddb'
+                : p === 1
+                  ? '#c9ded4'
+                  : p === 2
+                    ? '#a6cccf'
+                    : '#d2d4c2';
+            ctx.fillRect(col * step + 3, r * step + 3, step - 6, step - 6);
+          }
+        }
+        ctx.strokeStyle = isSunset ? 'rgba(130, 122, 108, 0.5)' : 'rgba(214, 206, 186, 0.78)';
+        ctx.lineWidth = 3;
+        for (let i = 0; i <= cells; i++) {
+          ctx.beginPath();
+          ctx.moveTo(i * step, 0);
+          ctx.lineTo(i * step, 256);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.moveTo(0, i * step);
+          ctx.lineTo(256, i * step);
+          ctx.stroke();
+        }
+      }
+      const tex = new THREE.CanvasTexture(c);
+      tex.wrapS = THREE.RepeatWrapping;
+      tex.wrapT = THREE.RepeatWrapping;
+      tex.repeat.set(0.24, 0.24);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
+    };
+
+    // Ocean, Vasai Creek, Bhayandar Khadi & Gorai-Manori Estuary Base (880 x 880 = 44 km x 44 km)
     let waterTex = createWaterCanvasTexture(skyModeRef.current === 'sunset');
+    waterTex.repeat.set(16, 16);
     const waterMat = new THREE.MeshStandardMaterial({
       map: waterTex,
-      color: skyModeRef.current === 'sunset' ? 0x203549 : 0x52c7ce,
+      color: skyModeRef.current === 'sunset' ? 0x203549 : 0x4fc2cc,
       roughness: 0.16,
       metalness: 0.56,
       emissive: new THREE.Color(skyModeRef.current === 'sunset' ? 0x241928 : 0x0b3a4a),
       emissiveIntensity: 0.28,
+    });
+    const oceanMesh = new THREE.Mesh(new THREE.PlaneGeometry(880, 880), waterMat);
+    oceanMesh.rotation.x = -Math.PI / 2;
+    oceanMesh.position.y = 0;
+    oceanMesh.receiveShadow = true;
+    scene.add(oceanMesh);
+
+    // Coastal Bathymetric Shelves & Tidal Flats (Arabian Sea & Creek Shoals)
+    const shoalMat = new THREE.MeshStandardMaterial({
+      color: skyModeRef.current === 'sunset' ? 0x28475a : 0x6dd5d1,
+      roughness: 0.28,
+      metalness: 0.34,
+      transparent: true,
+      opacity: 0.72,
       side: THREE.DoubleSide,
     });
-    WATER_POLYGONS.forEach((poly) => {
+    SHOAL_POLYGONS.forEach((poly) => {
       const geo = new THREE.ShapeGeometry(buildPolygonShape(poly));
       geo.rotateX(-Math.PI / 2);
-      const mesh = new THREE.Mesh(geo, waterMat);
-      mesh.position.y = 0.03;
+      const mesh = new THREE.Mesh(geo, shoalMat);
+      mesh.position.y = 0.018;
       scene.add(mesh);
     });
 
-    // Northern Landmasses (Vasai/Naigaon North Shore, Panju Island, Gorai Peninsula)
+    // Calibrated Landmasses: Salsette Island, Mira-Bhayandar, Dharavi Bet (Uttan-Gorai-Manori), Panju Island, Vasai-Naigaon-Nagla
     const landBankMat = new THREE.MeshStandardMaterial({
       map: terrainTex,
       color: skyModeRef.current === 'sunset' ? 0x2a352f : 0x80a46d,
       roughness: 0.9,
+      metalness: 0.03,
     });
     LAND_MASS_POLYGONS.forEach((poly) => {
       const geo = new THREE.ShapeGeometry(buildPolygonShape(poly));
       geo.rotateX(-Math.PI / 2);
       const mesh = new THREE.Mesh(geo, landBankMat);
-      mesh.position.y = 0.05;
+      mesh.position.y = 0.045;
       mesh.receiveShadow = true;
       scene.add(mesh);
     });
 
-    // Warm Golden-Sand Coastal Beaches & Creek Mudflats
+    // Coastal Beaches & Creek Sandbars (Bhuigaon, Suruchi, Uttan, Aksa/Gorai, Manori, Aksa/Marve)
     const shoreSandMat = new THREE.MeshStandardMaterial({
       color: skyModeRef.current === 'sunset' ? 0x5e4a38 : 0xcfa978,
       roughness: 0.88,
@@ -729,23 +761,100 @@ export const Neighborhood3DMap: React.FC<Neighborhood3DMapProps> = ({
       const geo = new THREE.ShapeGeometry(buildPolygonShape(poly));
       geo.rotateX(-Math.PI / 2);
       const mesh = new THREE.Mesh(geo, shoreSandMat);
-      mesh.position.y = 0.042;
+      mesh.position.y = 0.056;
       mesh.receiveShadow = true;
       scene.add(mesh);
     });
 
-    // Yeoor Hills & Sanjay Gandhi National Park Mountain Ridges (5-10 km E & SE)
+    // Evaporative Saltpans (Rai-Morva, Bhayandar West, Jesal Park, Panju & Naigaon Khadi Flats)
+    let saltpanTex = createSaltpanTexture(skyModeRef.current === 'sunset');
+    const saltpanMat = new THREE.MeshStandardMaterial({
+      map: saltpanTex,
+      roughness: 0.34,
+      metalness: 0.22,
+      side: THREE.DoubleSide,
+    });
+    SALTPAN_ZONES.forEach((zone) => {
+      const geo = new THREE.ShapeGeometry(buildPolygonShape(zone.polygon));
+      geo.rotateX(-Math.PI / 2);
+      const mesh = new THREE.Mesh(geo, saltpanMat);
+      mesh.position.y = 0.064;
+      mesh.receiveShadow = true;
+      scene.add(mesh);
+    });
+
+    // Inland & Forest Lakes (Tulsi Lake, Vihar Lake, Vaijnath Talao, Satkari / Lotus Talao)
+    const lakeMat = new THREE.MeshStandardMaterial({
+      color: skyModeRef.current === 'sunset' ? 0x24425c : 0x2da5c9,
+      roughness: 0.14,
+      metalness: 0.62,
+      emissive: new THREE.Color(skyModeRef.current === 'sunset' ? 0x1b1526 : 0x093142),
+      emissiveIntensity: 0.3,
+      side: THREE.DoubleSide,
+    });
+    LAKE_POLYGONS.forEach((lake) => {
+      const geo = new THREE.ShapeGeometry(buildPolygonShape(lake.polygon));
+      geo.rotateX(-Math.PI / 2);
+      const mesh = new THREE.Mesh(geo, lakeMat);
+      mesh.position.y = lake.surfaceY;
+      scene.add(mesh);
+    });
+
+    // Sculpted Continuous DEM Terrain Relief (Yeoor/SGNP, Nagla/Tungareshwar, Uttan-Dongri-Gorai Ridge, Ghodbunder Fort Spur)
+    const hillGeo = new THREE.PlaneGeometry(780, 780, 180, 180);
+    hillGeo.rotateX(-Math.PI / 2);
+    const hillPos = hillGeo.attributes.position as THREE.BufferAttribute;
+    const hillColors = new Float32Array(hillPos.count * 3);
+    for (let i = 0; i < hillPos.count; i++) {
+      const vx = hillPos.getX(i);
+      const vz = hillPos.getZ(i);
+      const elev = getTerrainElevation(vx, vz);
+      const blend = Math.max(0, Math.min(1, (elev - 0.08) / 0.2));
+      const smoothY = -0.24 * (1 - blend) + elev * blend;
+      hillPos.setY(i, smoothY);
+    }
+    hillPos.needsUpdate = true;
+    hillGeo.computeVertexNormals();
+    hillGeo.setAttribute('color', new THREE.BufferAttribute(hillColors, 3));
+
+    const applyHillVertexColors = (isSunset: boolean) => {
+      const cAttr = hillGeo.attributes.color as THREE.BufferAttribute;
+      for (let i = 0; i < hillPos.count; i++) {
+        const vx = hillPos.getX(i);
+        const vy = hillPos.getY(i);
+        const h = Math.max(0, vy);
+        const isWestCoast = vx < -90;
+        if (isSunset) {
+          if (h > 8.5) {
+            cAttr.setXYZ(i, 0.24, 0.22, 0.21);
+          } else if (h > 3.5) {
+            cAttr.setXYZ(i, 0.14, 0.21, 0.18);
+          } else {
+            cAttr.setXYZ(i, isWestCoast ? 0.19 : 0.11, 0.16, 0.14);
+          }
+        } else if (h > 9.5) {
+          cAttr.setXYZ(i, 0.44, 0.48, 0.37);
+        } else if (h > 4.2) {
+          cAttr.setXYZ(i, 0.25, 0.46, 0.26);
+        } else if (isWestCoast) {
+          cAttr.setXYZ(i, 0.39, 0.51, 0.31);
+        } else {
+          cAttr.setXYZ(i, 0.34, 0.54, 0.32);
+        }
+      }
+      cAttr.needsUpdate = true;
+    };
+    applyHillVertexColors(skyModeRef.current === 'sunset');
+
     const hillMat = new THREE.MeshStandardMaterial({
-      color: skyModeRef.current === 'sunset' ? 0x1b2b20 : 0x447548,
+      vertexColors: true,
       roughness: 0.92,
+      metalness: 0.02,
     });
-    YEOOR_HILL_PEAKS.forEach(([hx, hz, hr, hh]) => {
-      const hill = new THREE.Mesh(new THREE.ConeGeometry(hr, hh, 7), hillMat);
-      hill.position.set(hx, hh * 0.43, hz);
-      hill.rotation.y = hx * 0.23;
-      hill.receiveShadow = true;
-      scene.add(hill);
-    });
+    const hillMesh = new THREE.Mesh(hillGeo, hillMat);
+    hillMesh.castShadow = true;
+    hillMesh.receiveShadow = true;
+    scene.add(hillMesh);
 
     // Concentric 5 km (R = 100 units) & 8 km (R = 160 units) Regional Distance Rings
     const ringsGroup = new THREE.Group();
@@ -792,47 +901,48 @@ export const Neighborhood3DMap: React.FC<Neighborhood3DMapProps> = ({
     const dummy = new THREE.Object3D();
 
     const addTreeAt = (tx: number, tz: number, sc: number) => {
-      dummy.position.set(tx, 0.2 * sc, tz);
+      const baseY = Math.max(0.05, getTerrainElevation(tx, tz));
+      dummy.position.set(tx, baseY + 0.2 * sc, tz);
       dummy.scale.set(sc, sc, sc);
       dummy.rotation.set(0, 0, 0);
       dummy.updateMatrix();
       trunkMatrices.push(dummy.matrix.clone());
 
-      dummy.position.set(tx, 0.56 * sc, tz);
+      dummy.position.set(tx, baseY + 0.56 * sc, tz);
       dummy.scale.set(sc * 1.15, sc * 1.25, sc * 1.15);
       dummy.updateMatrix();
       treeMatrices.push(dummy.matrix.clone());
     };
 
-    const roadSegs = precomputeRoadSegments(1.2);
+    const roadSegs = precomputeRoadSegments(1.1);
 
     MAP_PARKS.forEach((park) => {
       const shape = buildPolygonShape(park.polygon);
-      const extrudeGeo = new THREE.ExtrudeGeometry(shape, { depth: 0.14, bevelEnabled: false });
+      const extrudeGeo = new THREE.ExtrudeGeometry(shape, { depth: 0.12, bevelEnabled: false });
       extrudeGeo.rotateX(-Math.PI / 2);
       const parkMesh = new THREE.Mesh(
         extrudeGeo,
         park.kind === 'mangrove' || park.kind === 'forest' ? mangroveMat : grassMat
       );
-      parkMesh.position.y = 0.04;
+      parkMesh.position.y = 0.045;
       parkMesh.receiveShadow = true;
       scene.add(parkMesh);
 
       if (park.id === 'traffic-garden') {
-        const cx = -1.2;
-        const cz = -3.0;
-        const ring1 = new THREE.Mesh(new THREE.RingGeometry(0.54, 0.82, 28), terracottaWalkMat);
+        const cx = 0.88;
+        const cz = -1.08;
+        const ring1 = new THREE.Mesh(new THREE.RingGeometry(0.22, 0.36, 28), terracottaWalkMat);
         ring1.rotation.x = -Math.PI / 2;
-        ring1.position.set(cx + 0.3, 0.2, cz - 0.12);
+        ring1.position.set(cx, 0.18, cz);
         scene.add(ring1);
 
-        const ring2 = new THREE.Mesh(new THREE.RingGeometry(0.38, 0.58, 24), creamWalkMat);
+        const ring2 = new THREE.Mesh(new THREE.RingGeometry(0.12, 0.2, 24), creamWalkMat);
         ring2.rotation.x = -Math.PI / 2;
-        ring2.position.set(cx - 0.5, 0.2, cz + 0.5);
+        ring2.position.set(cx - 0.18, 0.185, cz + 0.18);
         scene.add(ring2);
 
-        const gazebo = new THREE.Mesh(new THREE.ConeGeometry(0.34, 0.38, 6), terracottaWalkMat);
-        gazebo.position.set(cx + 0.3, 0.42, cz - 0.12);
+        const gazebo = new THREE.Mesh(new THREE.ConeGeometry(0.18, 0.24, 6), terracottaWalkMat);
+        gazebo.position.set(cx, 0.28, cz);
         scene.add(gazebo);
       }
 
@@ -860,14 +970,14 @@ export const Neighborhood3DMap: React.FC<Neighborhood3DMapProps> = ({
         const tx = minX + rand() * (maxX - minX);
         const tz = minZ + rand() * (maxZ - minZ);
         if (pointInPolygon(tx, tz, park.polygon)) {
-          if (park.id === 'traffic-garden' && Math.hypot(tx - -1.2, tz - -3.0) < 0.9) continue;
-          addTreeAt(tx, tz, 0.55 + rand() * 0.55);
+          if (park.id === 'traffic-garden' && Math.hypot(tx - 0.88, tz + 1.08) < 0.36) continue;
+          addTreeAt(tx, tz, 0.52 + rand() * 0.52);
           placed++;
         }
       }
     });
 
-    // Scatter regional street trees across 5-8 km outside roads & water
+    // Scatter regional greenery outside roads, water & saltpans
     let treeSeed = 8821;
     const tRand = () => {
       treeSeed = (treeSeed * 16807) % 2147483647;
@@ -875,14 +985,14 @@ export const Neighborhood3DMap: React.FC<Neighborhood3DMapProps> = ({
     };
     let cityTrees = 0;
     let treeTries = 0;
-    while (cityTrees < 160 && treeTries < 1200) {
+    while (cityTrees < 260 && treeTries < 2200) {
       treeTries++;
-      const tx = -125 + tRand() * 255;
-      const tz = -125 + tRand() * 275;
-      if (Math.hypot(tx, tz) < 3.4) continue;
-      if (isInWaterNotLand(tx, tz)) continue;
+      const tx = -195 + tRand() * 415;
+      const tz = -225 + tRand() * 470;
+      if (Math.hypot(tx, tz) < 3.0) continue;
+      if (isNonUrbanLand(tx, tz)) continue;
       if (isNearRoadFast(tx, tz, roadSegs)) continue;
-      addTreeAt(tx, tz, 0.5 + tRand() * 0.5);
+      addTreeAt(tx, tz, 0.5 + tRand() * 0.55);
       cityTrees++;
     }
 
@@ -904,7 +1014,7 @@ export const Neighborhood3DMap: React.FC<Neighborhood3DMapProps> = ({
       scene.add(canopyInst);
     }
 
-    // Roads, Expressways, Metro Line 9/7, Rail Line & Twin Vasai Creek Bridges
+    // Roads, Expressways, Metro Lines 9/7/2A, Western Railway, Flyovers, Bus Hubs & Creek Ferries
     const animatedMetroCars: { mesh: THREE.Mesh; curve: THREE.CatmullRomCurve3; offset: number }[] = [];
     const animatedTrafficPulses: { mesh: THREE.Mesh; curve: THREE.CatmullRomCurve3; offset: number }[] = [];
     const animatedBoats: {
@@ -936,67 +1046,118 @@ export const Neighborhood3DMap: React.FC<Neighborhood3DMapProps> = ({
       metalness: 0.15,
       side: THREE.DoubleSide,
     });
-    const metroStripMat = new THREE.MeshBasicMaterial({ color: 0xef4444, side: THREE.DoubleSide });
+    const metroRedStripMat = new THREE.MeshBasicMaterial({ color: 0xef4444, side: THREE.DoubleSide });
+    const metroYellowStripMat = new THREE.MeshBasicMaterial({ color: 0xfacc15, side: THREE.DoubleSide });
     const dividerMat = new THREE.MeshBasicMaterial({
       color: 0xe2c07d,
       transparent: true,
       opacity: 0.82,
       side: THREE.DoubleSide,
     });
+    const ballastMat = new THREE.MeshStandardMaterial({
+      color: 0x5c554c,
+      roughness: 0.92,
+      side: THREE.DoubleSide,
+    });
+    const railSteelMat = new THREE.MeshBasicMaterial({ color: 0xdbeafe, side: THREE.DoubleSide });
+
+    const buildDrapedRibbon = (
+      points: [number, number][],
+      width: number,
+      heightFn: (x: number, z: number) => number,
+      subdivisionsPerSeg = 10
+    ) => {
+      const curve = new THREE.CatmullRomCurve3(
+        points.map(([x, z]) => new THREE.Vector3(x, 0, z))
+      );
+      const steps = Math.max(24, (points.length - 1) * subdivisionsPerSeg);
+      const sampled = curve.getPoints(steps);
+      const half = width / 2;
+      const positions: number[] = [];
+      const indices: number[] = [];
+
+      for (let i = 0; i < sampled.length; i++) {
+        const p = sampled[i];
+        const prev = sampled[Math.max(0, i - 1)];
+        const next = sampled[Math.min(sampled.length - 1, i + 1)];
+        let tx = next.x - prev.x;
+        let tz = next.z - prev.z;
+        const tLen = Math.hypot(tx, tz) || 1;
+        tx /= tLen;
+        tz /= tLen;
+        const nx = -tz * half;
+        const nz = tx * half;
+        const py = Math.max(
+          heightFn(p.x, p.z),
+          heightFn(p.x - nx, p.z - nz),
+          heightFn(p.x + nx, p.z + nz)
+        );
+        positions.push(p.x - nx, py, p.z - nz);
+        positions.push(p.x + nx, py, p.z + nz);
+        if (i > 0) {
+          const base = (i - 1) * 2;
+          indices.push(base, base + 2, base + 1);
+          indices.push(base + 1, base + 2, base + 3);
+        }
+      }
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+      geo.setIndex(indices);
+      geo.computeVertexNormals();
+      return geo;
+    };
+
+    const getBridgeAwareHeight = (x: number, z: number, baseOffset: number) => {
+      if (x > 61 && x < 72 && z > 3 && z < 23) return 0.65;
+      return Math.max(baseOffset, getTerrainElevation(x, z) + baseOffset);
+    };
 
     MAP_ROADS.forEach((road) => {
-      if (road.kind === 'metro') {
-        const y = road.elevatedY ?? 1.65;
+      if (road.kind === 'metro' || road.kind === 'metro-yellow') {
+        const baseDeckY = road.elevatedY ?? 0.9;
+        const isYellow = road.kind === 'metro-yellow';
+        const stripMat = isYellow ? metroYellowStripMat : metroRedStripMat;
+        const accentHex = isYellow ? 0xfacc15 : 0xef4444;
+        const metroHeightFn = (rx: number, rz: number) =>
+          Math.max(baseDeckY, getTerrainElevation(rx, rz) + 0.72);
+
         const curve = new THREE.CatmullRomCurve3(
-          road.points.map(([x, z]) => new THREE.Vector3(x, y, z))
+          road.points.map(([x, z]) => new THREE.Vector3(x, metroHeightFn(x, z), z))
         );
-        const deckMesh = new THREE.Mesh(
-          buildRibbonGeometry(road.points, road.width, y, 24),
-          metroViaductMat
-        );
-        scene.add(deckMesh);
-
         scene.add(
-          new THREE.Mesh(buildRibbonGeometry(road.points, 0.16, y + 0.05, 24), metroStripMat)
+          new THREE.Mesh(
+            buildDrapedRibbon(road.points, road.width, metroHeightFn, 10),
+            metroViaductMat
+          )
+        );
+        scene.add(
+          new THREE.Mesh(
+            buildDrapedRibbon(road.points, 0.14, (rx, rz) => metroHeightFn(rx, rz) + 0.04, 10),
+            stripMat
+          )
         );
 
-        const pierPoints = curve.getPoints(36);
-        const pierGeo = new THREE.CylinderGeometry(0.16, 0.22, y, 6);
+        const pierPoints = curve.getPoints(isYellow ? 24 : 44);
         pierPoints.forEach((pt, idx) => {
-          if (idx % 2 === 0) {
-            const pier = new THREE.Mesh(pierGeo, metroViaductMat);
-            pier.position.set(pt.x, y / 2, pt.z);
-            scene.add(pier);
-          }
-        });
-
-        [
-          { pos: [13.8, y + 0.45, 37.2] as const, rot: 0.65 },
-          { pos: [14.6, y + 0.45, 52.0] as const, rot: 0.22 },
-          { pos: [8.5, y + 0.45, 86.0] as const, rot: 0.15 },
-          { pos: [4.0, y + 0.45, 134.0] as const, rot: 0.05 },
-        ].forEach(({ pos, rot }) => {
-          const canopy = new THREE.Mesh(
-            new THREE.BoxGeometry(1.5, 0.55, 3.2),
-            new THREE.MeshStandardMaterial({
-              color: 0x334155,
-              emissive: new THREE.Color(0xef4444),
-              emissiveIntensity: 0.28,
-              roughness: 0.35,
-            })
+          if (idx % 2 !== 0) return;
+          const groundY = Math.max(0.02, getTerrainElevation(pt.x, pt.z));
+          const pierH = Math.max(0.45, pt.y - groundY);
+          const pier = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.14, 0.2, pierH, 6),
+            metroViaductMat
           );
-          canopy.position.set(pos[0], pos[1], pos[2]);
-          canopy.rotation.y = rot;
-          scene.add(canopy);
+          pier.position.set(pt.x, groundY + pierH / 2, pt.z);
+          scene.add(pier);
         });
 
-        [0.08, 0.42, 0.76].forEach((offset) => {
+        const trainOffsets = isYellow ? [0.16, 0.62] : [0.06, 0.31, 0.56, 0.81];
+        trainOffsets.forEach((offset) => {
           const train = new THREE.Mesh(
-            new THREE.BoxGeometry(0.48, 0.36, 2.2),
+            new THREE.BoxGeometry(0.42, 0.32, 1.9),
             new THREE.MeshStandardMaterial({
               color: 0xf8fafc,
-              emissive: new THREE.Color(0xef4444),
-              emissiveIntensity: 0.85,
+              emissive: new THREE.Color(accentHex),
+              emissiveIntensity: 0.75,
               roughness: 0.25,
             })
           );
@@ -1007,81 +1168,83 @@ export const Neighborhood3DMap: React.FC<Neighborhood3DMapProps> = ({
       }
 
       if (road.kind === 'rail') {
-        const ballastMat = new THREE.MeshStandardMaterial({
-          color: 0x5c554c,
-          roughness: 0.92,
-          side: THREE.DoubleSide,
-        });
-        scene.add(new THREE.Mesh(buildRibbonGeometry(road.points, road.width, 0.08, 22), ballastMat));
+        const railHeightFn = (rx: number, rz: number) => {
+          const onSouthBridge = rx > -48 && rx < -42 && rz > -73 && rz < -54;
+          const onNorthBridge = rx > -52 && rx < -44 && rz > -106 && rz < -86;
+          if (onSouthBridge || onNorthBridge) return 0.58;
+          return Math.max(0.09, getTerrainElevation(rx, rz) + 0.09);
+        };
+        scene.add(
+          new THREE.Mesh(buildDrapedRibbon(road.points, road.width, railHeightFn, 10), ballastMat)
+        );
         scene.add(
           new THREE.Mesh(
-            buildRibbonGeometry(road.points, 0.24, 0.12, 22),
-            new THREE.MeshBasicMaterial({ color: 0xdbeafe, side: THREE.DoubleSide })
+            buildDrapedRibbon(road.points, 0.22, (rx, rz) => railHeightFn(rx, rz) + 0.04, 10),
+            railSteelMat
           )
         );
 
-        // Bhayandar - Panju Island - Naigaon Rail Bridge over Vasai Creek
-        const railBridge = new THREE.Mesh(
-          new THREE.BoxGeometry(1.5, 0.22, 30),
-          new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.62 })
-        );
-        railBridge.position.set(-46, 0.08, -58);
-        railBridge.rotation.y = -0.45;
-        scene.add(railBridge);
+        if (road.id === 'rail-western-main') {
+          const railCurve = new THREE.CatmullRomCurve3(
+            road.points.map(([x, z]) => new THREE.Vector3(x, railHeightFn(x, z) + 0.16, z))
+          );
+          // Overhead railway traction portals along Western line
+          const gantryMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.55 });
+          railCurve.getPoints(28).forEach((pt, idx) => {
+            if (idx === 0 || idx === 28) return;
+            const gTop = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.06, 0.06), gantryMat);
+            gTop.position.set(pt.x, pt.y + 0.34, pt.z);
+            scene.add(gTop);
+          });
+
+          // Animated Mumbai Western Railway suburban EMU local trains
+          [0.14, 0.58].forEach((offset) => {
+            const emu = new THREE.Mesh(
+              new THREE.BoxGeometry(0.42, 0.28, 2.75),
+              new THREE.MeshStandardMaterial({
+                color: 0xe2e8f0,
+                emissive: new THREE.Color(0x6366f1),
+                emissiveIntensity: 0.55,
+                roughness: 0.28,
+              })
+            );
+            scene.add(emu);
+            animatedTrafficPulses.push({ mesh: emu, curve: railCurve, offset });
+          });
+        }
         return;
       }
 
-      const y = road.kind === 'highway' ? 0.11 : road.kind === 'dp-road' ? 0.08 : 0.07;
+      const baseY = road.kind === 'highway' ? 0.11 : road.kind === 'dp-road' ? 0.08 : 0.07;
+      const roadHeightFn = (rx: number, rz: number) => getBridgeAwareHeight(rx, rz, baseY);
       const mat =
         road.kind === 'highway' ? highwayMat : road.kind === 'dp-road' ? dpRoadMat : roadMat;
-      const roadMesh = new THREE.Mesh(buildRibbonGeometry(road.points, road.width, y, 22), mat);
+      const roadMesh = new THREE.Mesh(
+        buildDrapedRibbon(road.points, road.width, roadHeightFn, 10),
+        mat
+      );
       roadMesh.receiveShadow = true;
       scene.add(roadMesh);
 
       if (road.kind === 'highway' || road.kind === 'arterial' || road.kind === 'dp-road') {
         scene.add(
           new THREE.Mesh(
-            buildRibbonGeometry(road.points, road.kind === 'highway' ? 0.14 : 0.07, y + 0.02, 22),
+            buildDrapedRibbon(
+              road.points,
+              road.kind === 'highway' ? 0.13 : 0.06,
+              (rx, rz) => roadHeightFn(rx, rz) + 0.025,
+              10
+            ),
             dividerMat
           )
         );
       }
 
       if (road.id === 'weh-nh48') {
-        // Signature NH-48 Vasai Creek Bridge with twin architectural cable-stayed pylons
-        const bridgeGroup = new THREE.Group();
-        bridgeGroup.position.set(61.5, 0.38, -11.5);
-        bridgeGroup.rotation.y = 0.24;
-
-        const deck = new THREE.Mesh(
-          new THREE.BoxGeometry(3.2, 0.5, 25),
-          new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.5 })
-        );
-        bridgeGroup.add(deck);
-
-        [-3.2, 3.2].forEach((pz) => {
-          const pylonL = new THREE.Mesh(
-            new THREE.CylinderGeometry(0.16, 0.24, 4.4, 8),
-            new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.3 })
-          );
-          pylonL.position.set(-1.35, 2.2, pz);
-          pylonL.rotation.z = -0.1;
-          bridgeGroup.add(pylonL);
-
-          const pylonR = new THREE.Mesh(
-            new THREE.CylinderGeometry(0.16, 0.24, 4.4, 8),
-            new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.3 })
-          );
-          pylonR.position.set(1.35, 2.2, pz);
-          pylonR.rotation.z = 0.1;
-          bridgeGroup.add(pylonR);
-        });
-        scene.add(bridgeGroup);
-
         const curve = new THREE.CatmullRomCurve3(
-          road.points.map(([x, z]) => new THREE.Vector3(x, y + 0.14, z))
+          road.points.map(([x, z]) => new THREE.Vector3(x, roadHeightFn(x, z) + 0.12, z))
         );
-        [0.06, 0.24, 0.42, 0.62, 0.82].forEach((offset) => {
+        [0.08, 0.26, 0.44, 0.64, 0.84].forEach((offset) => {
           const car = new THREE.Mesh(
             new THREE.BoxGeometry(0.32, 0.18, 0.72),
             new THREE.MeshBasicMaterial({ color: 0xfef08a })
@@ -1090,36 +1253,250 @@ export const Neighborhood3DMap: React.FC<Neighborhood3DMapProps> = ({
           animatedTrafficPulses.push({ mesh: car, curve, offset });
         });
       }
+
+      if (road.id === 'rd-mira-bhayandar-link') {
+        const busCurve = new THREE.CatmullRomCurve3(
+          road.points.map(([x, z]) => new THREE.Vector3(x, roadHeightFn(x, z) + 0.14, z))
+        );
+        [0.12, 0.46, 0.78].forEach((offset, bIdx) => {
+          const bus = new THREE.Mesh(
+            new THREE.BoxGeometry(0.28, 0.22, 0.72),
+            new THREE.MeshStandardMaterial({
+              color: bIdx % 2 === 0 ? 0xdc2626 : 0x0d9488,
+              emissive: new THREE.Color(bIdx % 2 === 0 ? 0xef4444 : 0x14b8a6),
+              emissiveIntensity: 0.45,
+              roughness: 0.35,
+            })
+          );
+          scene.add(bus);
+          animatedTrafficPulses.push({ mesh: bus, curve: busCurve, offset });
+        });
+      }
     });
 
-    // MBMC Circular White & Blue Overhead Water Tank
+    // Calibrated Flyovers, NH-48 Twin Bridges & Panju Island Steel Rail Bridges
+    const bridgeDeckMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.48 });
+    const bridgePylonMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.32 });
+    const steelTrussMat = new THREE.MeshStandardMaterial({
+      color: 0x64748b,
+      roughness: 0.42,
+      metalness: 0.55,
+    });
+
+    FLYOVER_BRIDGES.forEach((bridge) => {
+      const deckGeo = buildDrapedRibbon(bridge.points, bridge.width, () => bridge.deckY, 12);
+      const deckMesh = new THREE.Mesh(deckGeo, bridgeDeckMat);
+      deckMesh.castShadow = true;
+      deckMesh.receiveShadow = true;
+      scene.add(deckMesh);
+
+      const bridgeCurve = new THREE.CatmullRomCurve3(
+        bridge.points.map(([x, z]) => new THREE.Vector3(x, bridge.deckY, z))
+      );
+      bridgeCurve.getPoints(8).forEach((pt, idx) => {
+        if (idx === 0 || idx === 8) return;
+        const pierH = Math.max(0.35, bridge.deckY);
+        const pier = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.16, 0.22, pierH, 8),
+          bridgePylonMat
+        );
+        pier.position.set(pt.x, pierH / 2, pt.z);
+        scene.add(pier);
+      });
+
+      if (bridge.kind === 'highway-bridge') {
+        const midPt = bridgeCurve.getPointAt(0.5);
+        const tan = bridgeCurve.getTangentAt(0.5);
+        const rotY = Math.atan2(tan.x, tan.z);
+        const pylonRig = new THREE.Group();
+        pylonRig.position.set(midPt.x, bridge.deckY, midPt.z);
+        pylonRig.rotation.y = rotY;
+        [-4.2, 4.2].forEach((pz) => {
+          [-0.85, 0.85].forEach((px) => {
+            const p = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.22, 3.4, 8), bridgePylonMat);
+            p.position.set(px, 1.7, pz);
+            pylonRig.add(p);
+          });
+          const arch = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.22, 0.24), bridgePylonMat);
+          arch.position.set(0, 3.3, pz);
+          pylonRig.add(arch);
+        });
+        scene.add(pylonRig);
+      }
+
+      if (bridge.kind === 'rail-bridge') {
+        const midPt = bridgeCurve.getPointAt(0.5);
+        const endA = bridge.points[0];
+        const endB = bridge.points[bridge.points.length - 1];
+        const spanLen = Math.hypot(endB[0] - endA[0], endB[1] - endA[1]);
+        const rotY = Math.atan2(endB[0] - endA[0], endB[1] - endA[1]);
+        const trussGroup = new THREE.Group();
+        trussGroup.position.set(midPt.x, bridge.deckY + 0.45, midPt.z);
+        trussGroup.rotation.y = rotY;
+        [-0.48, 0.48].forEach((gx) => {
+          const topChord = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.12, spanLen), steelTrussMat);
+          topChord.position.set(gx, 0.42, 0);
+          trussGroup.add(topChord);
+          for (let s = -spanLen / 2 + 1; s < spanLen / 2; s += 2.2) {
+            const strut = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.86, 0.08), steelTrussMat);
+            strut.position.set(gx, 0, s);
+            trussGroup.add(strut);
+          }
+        });
+        scene.add(trussGroup);
+      }
+    });
+
+    // Western Railway Stations (Platforms, Canopies & Foot-Overbridges)
+    const railPlatformMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.72 });
+    const railCanopyMat = new THREE.MeshStandardMaterial({
+      color: 0x1e3a8a,
+      emissive: new THREE.Color(0x3b82f6),
+      emissiveIntensity: 0.25,
+      roughness: 0.38,
+    });
+    RAILWAY_STATION_NODES.forEach((stn) => {
+      const stnGroup = new THREE.Group();
+      const baseY = Math.max(0.08, getTerrainElevation(stn.x, stn.z));
+      stnGroup.position.set(stn.x, baseY, stn.z);
+      stnGroup.rotation.y = ((stn.rotDeg ?? 0) * Math.PI) / 180;
+      const len = stn.isMajor ? 4.2 : 2.8;
+      [-0.78, 0.78].forEach((px) => {
+        const plat = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.22, len), railPlatformMat);
+        plat.position.set(px, 0.11, 0);
+        stnGroup.add(plat);
+        const roof = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.12, len * 0.84), railCanopyMat);
+        roof.position.set(px, 0.56, 0);
+        stnGroup.add(roof);
+      });
+      const fob = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.16, 0.42), railPlatformMat);
+      fob.position.set(0, 0.68, 0);
+      stnGroup.add(fob);
+      scene.add(stnGroup);
+    });
+
+    // Elevated Mumbai Metro Stations & Dongri Metro Car Shed/Depot
+    METRO_STATION_NODES.forEach((node) => {
+      const groundY = Math.max(0.04, getTerrainElevation(node.x, node.z));
+      const rot = ((node.rotDeg ?? 0) * Math.PI) / 180;
+      if (node.line === 'depot') {
+        const depotGroup = new THREE.Group();
+        depotGroup.position.set(node.x, groundY, node.z);
+        depotGroup.rotation.y = rot;
+        const apron = new THREE.Mesh(
+          new THREE.BoxGeometry(6.8, 0.14, 4.4),
+          new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.75 })
+        );
+        apron.position.y = 0.07;
+        depotGroup.add(apron);
+        [-1.35, -0.45, 0.45, 1.35].forEach((bz) => {
+          const bayRoof = new THREE.Mesh(
+            new THREE.BoxGeometry(5.6, 0.56, 0.72),
+            new THREE.MeshStandardMaterial({
+              color: 0xe2e8f0,
+              emissive: new THREE.Color(0xef4444),
+              emissiveIntensity: 0.14,
+              roughness: 0.42,
+            })
+          );
+          bayRoof.position.set(0.1, 0.42, bz);
+          depotGroup.add(bayRoof);
+        });
+        scene.add(depotGroup);
+        return;
+      }
+
+      const isYellow = node.line === 'metro-yellow-2a';
+      const yDeck = Math.max(isYellow ? 0.86 : 0.92, groundY + 0.72);
+      const canopy = new THREE.Mesh(
+        new THREE.BoxGeometry(node.isMajor ? 1.5 : 1.25, 0.48, node.isMajor ? 3.1 : 2.3),
+        new THREE.MeshStandardMaterial({
+          color: 0x334155,
+          emissive: new THREE.Color(isYellow ? 0xfacc15 : 0xef4444),
+          emissiveIntensity: 0.34,
+          roughness: 0.35,
+        })
+      );
+      canopy.position.set(node.x, yDeck + 0.36, node.z);
+      canopy.rotation.y = rot;
+      scene.add(canopy);
+    });
+
+    // Ferry Wharves & MBMC/BEST Bus Terminals
+    const pierWoodMat = new THREE.MeshStandardMaterial({ color: 0x78553a, roughness: 0.84 });
+    const busShelterMat = new THREE.MeshStandardMaterial({
+      color: 0x0f766e,
+      emissive: new THREE.Color(0x14b8a6),
+      emissiveIntensity: 0.25,
+      roughness: 0.4,
+    });
+    TRANSIT_HUB_NODES.forEach((hub) => {
+      const groundY = Math.max(0.05, getTerrainElevation(hub.x, hub.z));
+      const hGroup = new THREE.Group();
+      hGroup.position.set(hub.x, groundY, hub.z);
+      hGroup.rotation.y = ((hub.rotDeg ?? 0) * Math.PI) / 180;
+      if (hub.line === 'ferry') {
+        const jetty = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.16, 2.2), pierWoodMat);
+        jetty.position.set(0, 0.08, 0.4);
+        hGroup.add(jetty);
+        const kiosk = new THREE.Mesh(
+          new THREE.BoxGeometry(0.85, 0.44, 0.85),
+          new THREE.MeshStandardMaterial({
+            color: 0xe2e8f0,
+            emissive: new THREE.Color(0x0ea5e9),
+            emissiveIntensity: 0.3,
+            roughness: 0.4,
+          })
+        );
+        kiosk.position.set(0, 0.34, -0.45);
+        hGroup.add(kiosk);
+      } else {
+        const bay = new THREE.Mesh(
+          new THREE.BoxGeometry(hub.isMajor ? 2.8 : 2.0, 0.14, 1.5),
+          railPlatformMat
+        );
+        bay.position.y = 0.07;
+        hGroup.add(bay);
+        const shed = new THREE.Mesh(
+          new THREE.BoxGeometry(hub.isMajor ? 2.2 : 1.5, 0.42, 0.85),
+          busShelterMat
+        );
+        shed.position.set(0, 0.34, -0.2);
+        hGroup.add(shed);
+      }
+      scene.add(hGroup);
+    });
+
+    // MBMC Circular White & Blue Overhead Water Tank (clear of streets)
     const waterTankGroup = new THREE.Group();
-    waterTankGroup.position.set(-1.5, 0, 2.5);
+    waterTankGroup.position.set(-1.75, 0, 2.75);
     const tankLegs = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.34, 0.42, 0.8, 10),
+      new THREE.CylinderGeometry(0.28, 0.34, 0.65, 10),
       new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.75 })
     );
-    tankLegs.position.y = 0.4;
+    tankLegs.position.y = 0.32;
     waterTankGroup.add(tankLegs);
     const tankBowl = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.58, 0.52, 0.46, 16),
+      new THREE.CylinderGeometry(0.46, 0.42, 0.38, 16),
       new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.5 })
     );
-    tankBowl.position.y = 1.02;
+    tankBowl.position.y = 0.82;
     waterTankGroup.add(tankBowl);
     const tankRim = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.6, 0.6, 0.14, 16),
+      new THREE.CylinderGeometry(0.48, 0.48, 0.12, 16),
       new THREE.MeshStandardMaterial({ color: 0x0ea5e9, roughness: 0.4 })
     );
-    tankRim.position.y = 1.24;
+    tankRim.position.y = 1.02;
     waterTankGroup.add(tankRim);
     scene.add(waterTankGroup);
 
-    // Coastal Ferry / Barge Traffic across Vasai Creek & Gorai Bay (like Rustomjee!)
+    // Calibrated Coastal Ferry Traffic (Gorai Creek, Manori-Marve, Bhayandar Wharf & Vasai Creek)
     const boatPaths = [
-      { a: [-95, 0.15, -48] as const, b: [-25, 0.15, -42] as const, speed: 0.015 },
-      { a: [-10, 0.15, -42] as const, b: [48, 0.15, -14] as const, speed: 0.018 },
-      { a: [-110, 0.15, 58] as const, b: [-74, 0.15, 70] as const, speed: 0.014 },
+      { a: [-103.5, 0.15, 136.5] as const, b: [-122.5, 0.15, 143.5] as const, speed: 0.016 },
+      { a: [-161.0, 0.15, 198.0] as const, b: [-149.5, 0.15, 212.5] as const, speed: 0.018 },
+      { a: [-31.0, 0.15, -55.0] as const, b: [-42.0, 0.15, -72.0] as const, speed: 0.015 },
+      { a: [-133.0, 0.15, -76.0] as const, b: [-68.0, 0.15, -66.0] as const, speed: 0.013 },
+      { a: [14.0, 0.15, -28.0] as const, b: [56.0, 0.15, -4.0] as const, speed: 0.014 },
     ];
     boatPaths.forEach((bp, idx) => {
       const boat = new THREE.Group();
@@ -1140,7 +1517,7 @@ export const Neighborhood3DMap: React.FC<Neighborhood3DMapProps> = ({
         start: new THREE.Vector3(...bp.a),
         end: new THREE.Vector3(...bp.b),
         speed: bp.speed,
-        offset: idx * 0.33,
+        offset: idx * 0.23,
       });
     });
 
@@ -1182,7 +1559,7 @@ export const Neighborhood3DMap: React.FC<Neighborhood3DMapProps> = ({
 
         // Clear Ekaanta Hero Site (R < 3.6) and immediate named landmarks
         if (Math.hypot(bx, bz) < 3.8) continue;
-        if (isInWaterNotLand(bx, bz)) continue;
+        if (isNonUrbanLand(bx, bz)) continue;
         if (parkPolys.some((poly) => pointInPolygon(bx, bz, poly))) continue;
         if (isNearRoadFast(bx, bz, fineRoadSegs)) continue;
         if (SURROUNDING_BUILDINGS.some((sb) => Math.hypot(bx - sb.x, bz - sb.z) < 2.2)) continue;
@@ -1219,7 +1596,8 @@ export const Neighborhood3DMap: React.FC<Neighborhood3DMapProps> = ({
     };
 
     buildingTransforms.forEach((b, i) => {
-      bDummy.position.set(b.x, b.h / 2, b.z);
+      const groundY = Math.max(0.04, getTerrainElevation(b.x, b.z));
+      bDummy.position.set(b.x, groundY + b.h / 2, b.z);
       bDummy.rotation.set(0, b.rotY, 0);
       bDummy.scale.set(b.w, b.h, b.d);
       bDummy.updateMatrix();
@@ -1244,7 +1622,8 @@ export const Neighborhood3DMap: React.FC<Neighborhood3DMapProps> = ({
 
     SURROUNDING_BUILDINGS.forEach((b) => {
       const buildingGroup = new THREE.Group();
-      buildingGroup.position.set(b.x, 0, b.z);
+      const baseY = Math.max(0.04, getTerrainElevation(b.x, b.z));
+      buildingGroup.position.set(b.x, baseY, b.z);
       if (b.rotY) buildingGroup.rotation.y = b.rotY;
 
       if (b.style === 'shweta') {
@@ -1296,6 +1675,20 @@ export const Neighborhood3DMap: React.FC<Neighborhood3DMapProps> = ({
         );
         pad.position.y = b.h + 0.03;
         buildingGroup.add(pad);
+      } else if (b.style === 'school') {
+        const body = new THREE.Mesh(
+          new THREE.BoxGeometry(b.w, b.h, b.d),
+          new THREE.MeshStandardMaterial({ color: 0xf0e4d2, roughness: 0.65 })
+        );
+        body.position.y = b.h / 2;
+        body.castShadow = true;
+        buildingGroup.add(body);
+        const pitch = new THREE.Mesh(
+          new THREE.BoxGeometry(b.w * 0.65, 0.04, b.d * 0.62),
+          new THREE.MeshStandardMaterial({ color: 0x4ca657, roughness: 0.85 })
+        );
+        pitch.position.set(0, b.h + 0.02, 0);
+        buildingGroup.add(pitch);
       } else if (b.style === 'twin-tall') {
         const wingA = new THREE.Mesh(
           new THREE.BoxGeometry(b.w * 0.44, b.h, b.d),
@@ -1311,6 +1704,14 @@ export const Neighborhood3DMap: React.FC<Neighborhood3DMapProps> = ({
         wingB.position.set(b.w * 0.26, (b.h * 0.92) / 2, 0);
         wingB.castShadow = true;
         buildingGroup.add(wingB);
+      } else if (b.style === 'brown-tower') {
+        const body = new THREE.Mesh(
+          new THREE.BoxGeometry(b.w, b.h, b.d),
+          new THREE.MeshStandardMaterial({ map: facadeTex, color: 0xb08968, roughness: 0.6 })
+        );
+        body.position.y = b.h / 2;
+        body.castShadow = true;
+        buildingGroup.add(body);
       } else {
         const mat = b.style === 'commercial' ? contextCommercialMat : contextWallMat;
         const body = new THREE.Mesh(new THREE.BoxGeometry(b.w, b.h, b.d), mat);
@@ -1320,6 +1721,53 @@ export const Neighborhood3DMap: React.FC<Neighborhood3DMapProps> = ({
       }
       scene.add(buildingGroup);
     });
+
+    // Global Vipassana Pagoda (Gorai Peninsula Heritage Monument)
+    const pagodaGroup = new THREE.Group();
+    const pagodaBaseY = Math.max(0.2, getTerrainElevation(-139.9, 148.5));
+    pagodaGroup.position.set(-139.9, pagodaBaseY, 148.5);
+    const pagodaPlinth = new THREE.Mesh(
+      new THREE.CylinderGeometry(2.2, 2.5, 0.55, 8),
+      new THREE.MeshStandardMaterial({ color: 0xe7dfd1, roughness: 0.62 })
+    );
+    pagodaPlinth.position.y = 0.28;
+    pagodaGroup.add(pagodaPlinth);
+    const pagodaGoldMat = new THREE.MeshStandardMaterial({
+      color: 0xeab308,
+      metalness: 0.72,
+      roughness: 0.22,
+      emissive: new THREE.Color(0x854d0e),
+      emissiveIntensity: 0.22,
+    });
+    const pagodaDome = new THREE.Mesh(new THREE.CylinderGeometry(1.0, 1.55, 1.1, 16), pagodaGoldMat);
+    pagodaDome.position.y = 1.1;
+    pagodaGroup.add(pagodaDome);
+    const pagodaSpire = new THREE.Mesh(new THREE.ConeGeometry(0.95, 1.9, 16), pagodaGoldMat);
+    pagodaSpire.position.y = 2.55;
+    pagodaGroup.add(pagodaSpire);
+    scene.add(pagodaGroup);
+
+    // Historic Forts (Ghodbunder Fort on Creek Spur & Vasai Fort North Shore)
+    const fortStoneMat = new THREE.MeshStandardMaterial({ color: 0x7c624d, roughness: 0.88 });
+    const gFortGroup = new THREE.Group();
+    gFortGroup.position.set(32.4, Math.max(0.5, getTerrainElevation(32.4, -2.2)), -2.2);
+    const gWall = new THREE.Mesh(new THREE.CylinderGeometry(1.4, 1.6, 0.65, 6), fortStoneMat);
+    gWall.position.y = 0.3;
+    gFortGroup.add(gWall);
+    const gBastion = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.65, 1.05, 8), fortStoneMat);
+    gBastion.position.set(0.4, 0.52, -0.3);
+    gFortGroup.add(gBastion);
+    scene.add(gFortGroup);
+
+    const vFortGroup = new THREE.Group();
+    vFortGroup.position.set(-123.0, Math.max(0.08, getTerrainElevation(-123.0, -78.7)), -78.7);
+    const vBastion = new THREE.Mesh(new THREE.CylinderGeometry(2.6, 2.9, 0.55, 7), fortStoneMat);
+    vBastion.position.y = 0.28;
+    vFortGroup.add(vBastion);
+    const vTower = new THREE.Mesh(new THREE.BoxGeometry(0.8, 1.2, 0.8), fortStoneMat);
+    vTower.position.set(0.5, 0.6, 0.2);
+    vFortGroup.add(vTower);
+    scene.add(vFortGroup);
 
     // Hero Salasar Ekaanta Tower at GPS Origin [0, 0]
     let ekaantaGroup = buildEkaantaElevationMesh(skyModeRef.current === 'sunset');
@@ -1345,7 +1793,9 @@ export const Neighborhood3DMap: React.FC<Neighborhood3DMapProps> = ({
 
       if (!landmark) return;
 
-      const pts = landmark.routePoints.map(([rx, ry, rz]) => new THREE.Vector3(rx, ry + 0.16, rz));
+      const pts = landmark.routePoints.map(
+        ([rx, ry, rz]) => new THREE.Vector3(rx, Math.max(ry + 0.16, getTerrainElevation(rx, rz) + 0.22), rz)
+      );
       const curve = new THREE.CatmullRomCurve3(pts);
       activeRouteCurve = curve;
 
@@ -1379,7 +1829,7 @@ export const Neighborhood3DMap: React.FC<Neighborhood3DMapProps> = ({
         })
       );
       destRing.rotation.x = -Math.PI / 2;
-      destRing.position.set(dx, 0.2, dz);
+      destRing.position.set(dx, Math.max(0.2, getTerrainElevation(dx, dz) + 0.16), dz);
       routeGroup.add(destRing);
     };
 
@@ -1423,7 +1873,7 @@ export const Neighborhood3DMap: React.FC<Neighborhood3DMapProps> = ({
       scene.background = new THREE.Color(sunset ? 0x16111c : 0x9dc2df);
       if (scene.fog instanceof THREE.FogExp2) {
         scene.fog.color.set(sunset ? 0x1e1526 : 0xb4d1e6);
-        scene.fog.density = sunset ? 0.0024 : 0.0019;
+        scene.fog.density = sunset ? 0.0018 : 0.00135;
       }
       skyUniforms.topColor.value.set(sunset ? 0x141021 : 0x5c94c8);
       skyUniforms.midColor.value.set(sunset ? 0x5a2f4b : 0x98c2e3);
@@ -1439,8 +1889,7 @@ export const Neighborhood3DMap: React.FC<Neighborhood3DMapProps> = ({
 
       const oldTerrain = terrainTex;
       terrainTex = createTerrainCanvasTexture(sunset);
-      groundMat.map = terrainTex;
-      groundMat.needsUpdate = true;
+      terrainTex.repeat.set(0.12, 0.12);
       landBankMat.map = terrainTex;
       landBankMat.color.set(sunset ? 0x2a352f : 0x80a46d);
       landBankMat.needsUpdate = true;
@@ -1448,11 +1897,23 @@ export const Neighborhood3DMap: React.FC<Neighborhood3DMapProps> = ({
 
       const oldWater = waterTex;
       waterTex = createWaterCanvasTexture(sunset);
+      waterTex.repeat.set(16, 16);
       waterMat.map = waterTex;
-      waterMat.color.set(sunset ? 0x203549 : 0x52c7ce);
+      waterMat.color.set(sunset ? 0x203549 : 0x4fc2cc);
       waterMat.emissive.set(sunset ? 0x241928 : 0x0b3a4a);
       waterMat.needsUpdate = true;
       oldWater.dispose();
+
+      const oldSaltpan = saltpanTex;
+      saltpanTex = createSaltpanTexture(sunset);
+      saltpanMat.map = saltpanTex;
+      saltpanMat.needsUpdate = true;
+      oldSaltpan.dispose();
+
+      shoalMat.color.set(sunset ? 0x28475a : 0x6dd5d1);
+      lakeMat.color.set(sunset ? 0x24425c : 0x2da5c9);
+      lakeMat.emissive.set(sunset ? 0x1b1526 : 0x093142);
+      applyHillVertexColors(sunset);
 
       const oldFacade = facadeTex;
       facadeTex = createFacadeCanvasTexture(sunset);
@@ -1468,7 +1929,6 @@ export const Neighborhood3DMap: React.FC<Neighborhood3DMapProps> = ({
 
       applyInstancedColors(sunset);
       shoreSandMat.color.set(sunset ? 0x5e4a38 : 0xcfa978);
-      hillMat.color.set(sunset ? 0x1b2b20 : 0x447548);
       grassMat.color.set(sunset ? 0x284d30 : 0x5c9b5d);
       mangroveMat.color.set(sunset ? 0x1f3c29 : 0x3b7646);
       roadMat.color.set(sunset ? 0x262930 : 0x3b414a);
@@ -1642,7 +2102,11 @@ export const Neighborhood3DMap: React.FC<Neighborhood3DMapProps> = ({
       controls.dispose();
       terrainTex.dispose();
       waterTex.dispose();
+      saltpanTex.dispose();
       facadeTex.dispose();
+      oceanMesh.geometry.dispose();
+      hillGeo.dispose();
+      hillMat.dispose();
       instBodies.geometry.dispose();
       skyGeo.dispose();
       skyMat.dispose();
@@ -1682,6 +2146,7 @@ export const Neighborhood3DMap: React.FC<Neighborhood3DMapProps> = ({
       <div
         ref={mountRef}
         id="neighborhood-3d-canvas-host"
+        data-cursor="DRAG"
         style={{ width: '100%', height: '100%', cursor: 'grab' }}
       />
 
