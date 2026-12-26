@@ -30,6 +30,7 @@ import {
 } from './components/FloorPlansModal';
 import { ViewsConnectivityModal, type ViewsModalTab } from './components/ViewsConnectivityModal';
 import { BrochureEnquiryModal } from './components/BrochureEnquiryModal';
+import { CustomCursor } from './components/CustomCursor';
 
 type StagePhase = 'gate' | 'intro' | 'main';
 
@@ -207,7 +208,8 @@ export function App() {
   const showMainStage = phase === 'main' || (phase === 'intro' && !gateMounted);
 
   return (
-    <main className="stage-shell">
+    <>
+      <main className="stage-shell">
       {/* Phase 1: Fullscreen Entry Gate (stays mounted over Intro during curtain + slide-out) */}
       {gateMounted && (
         <EntryGate
@@ -458,7 +460,9 @@ export function App() {
       )}
         </>
       )}
-    </main>
+      </main>
+      <CustomCursor />
+    </>
   );
 }
 
