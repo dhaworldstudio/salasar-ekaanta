@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { X, ChevronLeft, ChevronRight, LayoutGrid, Eye, Image as ImageIcon, ExternalLink } from 'lucide-react';
 import { projectData } from '../data/projectData';
 
@@ -19,8 +19,15 @@ export const InteriorsModal: React.FC<InteriorsModalProps> = ({
 }) => {
   const [viewMode, setViewMode] = useState<'renders' | 'tour360'>(initialViewMode);
   const [config, setConfig] = useState<'2bhk' | '3bhk'>(initialConfig);
-  const [roomFilter, setRoomFilter] = useState<string>(initialRoomFilter);
-  const [selectedIdx, setSelectedIdx] = useState(0);
+  const [selectedIdx, setSelectedIdx] = useState(() => {
+    if (initialRoomFilter && initialRoomFilter !== 'All') {
+      const idx = projectData.interiors[initialConfig].findIndex(
+        (item) => item.roomType === initialRoomFilter
+      );
+      return idx >= 0 ? idx : 0;
+    }
+    return 0;
+  });
 
   const sectionRef = useRef<HTMLElement | null>(null);
   const wheelAccumRef = useRef(0);
@@ -28,26 +35,12 @@ export const InteriorsModal: React.FC<InteriorsModalProps> = ({
   const wheelLockUntilRef = useRef(0);
 
   const items = projectData.interiors[config];
-  const roomTypes = useMemo(
-    () => ['All', ...Array.from(new Set(items.map((i) => i.roomType)))],
-    [items]
-  );
+  const filtered = items;
 
-  const filtered = useMemo(
-    () => (roomFilter === 'All' ? items : items.filter((i) => i.roomType === roomFilter)),
-    [items, roomFilter]
-  );
-
-  useEffect(() => {
-    if (!roomTypes.includes(roomFilter)) {
-      setRoomFilter('All');
-    }
+  const handleConfigSelect = (nextConfig: '2bhk' | '3bhk') => {
+    setConfig(nextConfig);
     setSelectedIdx(0);
-  }, [config, roomTypes, roomFilter]);
-
-  useEffect(() => {
-    setSelectedIdx(0);
-  }, [roomFilter]);
+  };
 
   const active = filtered[selectedIdx] ?? filtered[0] ?? items[0];
   const kuulaUrl =
@@ -176,20 +169,6 @@ export const InteriorsModal: React.FC<InteriorsModalProps> = ({
             }}
           >
             <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap', pointerEvents: 'auto' }}>
-              <span
-                className="glass-pill font-geometric"
-                style={{
-                  padding: '7px 14px',
-                  borderRadius: 6,
-                  fontSize: 11,
-                  letterSpacing: '0.16em',
-                  textTransform: 'uppercase',
-                  color: '#fff',
-                }}
-              >
-                SUTRA INTERIORS
-              </span>
-
               {/* Renders vs Interior 360° Virtual Tour Mode Toggle */}
               <div className="lighting-toggle glass-pill" role="tablist" aria-label="Interior view mode">
                 <button
@@ -224,7 +203,7 @@ export const InteriorsModal: React.FC<InteriorsModalProps> = ({
                   role="tab"
                   aria-selected={config === '2bhk'}
                   className={`lighting-toggle__opt ${config === '2bhk' ? 'active' : ''}`}
-                  onClick={() => setConfig('2bhk')}
+                  onClick={() => handleConfigSelect('2bhk')}
                 >
                   {viewMode === 'tour360' ? '2 BHK' : `2 BHK (${projectData.interiors['2bhk'].length})`}
                 </button>
@@ -234,26 +213,11 @@ export const InteriorsModal: React.FC<InteriorsModalProps> = ({
                   role="tab"
                   aria-selected={config === '3bhk'}
                   className={`lighting-toggle__opt ${config === '3bhk' ? 'active' : ''}`}
-                  onClick={() => setConfig('3bhk')}
+                  onClick={() => handleConfigSelect('3bhk')}
                 >
                   {viewMode === 'tour360' ? '3 BHK' : `3 BHK (${projectData.interiors['3bhk'].length})`}
                 </button>
               </div>
-
-              {viewMode === 'renders' && (
-                <div className="no-scrollbar" style={{ display: 'flex', gap: 6, overflowX: 'auto' }}>
-                  {roomTypes.map((rt) => (
-                    <button
-                      key={rt}
-                      type="button"
-                      className={`chip ${roomFilter === rt ? 'active' : ''}`}
-                      onClick={() => setRoomFilter(rt)}
-                    >
-                      {rt}
-                    </button>
-                  ))}
-                </div>
-              )}
             </div>
 
             <div style={{ display: 'flex', alignItems: 'center', gap: 10, pointerEvents: 'auto' }}>

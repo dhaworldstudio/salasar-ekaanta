@@ -170,6 +170,9 @@ export function App() {
     if (tab === 'location') {
       setViewsTabInit((v) => ({ key: v.key + 1, tab: 'connectivity' }));
     }
+    if (tab === 'interiors') {
+      setInteriorInit({ config: '2bhk', room: 'All' });
+    }
     if (tab === 'floorplans' && !floorPlanInit.zone) {
       const def = BUILDING_ZONES.find((z) => z.id === 'floor-17') ?? BUILDING_ZONES[0];
       setFloorPlanInit((prev) => ({

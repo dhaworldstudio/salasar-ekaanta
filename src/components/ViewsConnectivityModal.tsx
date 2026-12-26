@@ -13,11 +13,12 @@ import {
   ExternalLink,
   ZoomIn,
   ZoomOut,
+  Sofa,
 } from 'lucide-react';
 import { projectData } from '../data/projectData';
 import { Neighborhood3DMap } from './Neighborhood3DMap';
 
-export type ViewsModalTab = 'drone360' | 'livetours' | 'walkthrough' | 'connectivity';
+export type ViewsModalTab = 'drone360' | 'livetours' | 'interior360' | 'walkthrough' | 'connectivity';
 
 interface ViewsConnectivityModalProps {
   initialTab?: ViewsModalTab;
@@ -36,6 +37,7 @@ export const ViewsConnectivityModal: React.FC<ViewsConnectivityModalProps> = ({
   onClose,
 }) => {
   const [activeTab, setActiveTab] = useState<ViewsModalTab>(initialTab);
+  const [interiorConfig, setInteriorConfig] = useState<'2bhk' | '3bhk'>('2bhk');
   const [panoIdx, setPanoIdx] = useState(0);
   const [autoRotate, setAutoRotate] = useState(true);
   const [videoIdx, setVideoIdx] = useState(0);
@@ -48,6 +50,9 @@ export const ViewsConnectivityModal: React.FC<ViewsConnectivityModalProps> = ({
   const resetFnRef = useRef<(() => void) | null>(null);
 
   const pano = projectData.panoramas360[panoIdx] ?? projectData.panoramas360[0];
+  const interiorKuulaUrl =
+    projectData.project.virtualTours.interiorKuulaByConfig?.[interiorConfig] ??
+    projectData.project.virtualTours.interiorKuula;
   const siteVideos = projectData.project.siteVideos ?? [
     {
       id: 'walkthrough',
@@ -208,6 +213,66 @@ export const ViewsConnectivityModal: React.FC<ViewsConnectivityModalProps> = ({
     };
   }, [activeTab, pano.src, pano.isEquirectangular, pano.compassOffset]);
 
+  const renderTabBar = () => (
+    <div className="lighting-toggle glass-pill" role="tablist" aria-label="360 views, films and location tabs">
+      <button
+        id="tab-360-panorama"
+        type="button"
+        role="tab"
+        aria-selected={activeTab === 'drone360'}
+        className={`lighting-toggle__opt ${activeTab === 'drone360' ? 'active' : ''}`}
+        onClick={() => setActiveTab('drone360')}
+      >
+        <Eye size={13} />
+        <span>Drone 360°</span>
+      </button>
+      <button
+        id="tab-live-tours"
+        type="button"
+        role="tab"
+        aria-selected={activeTab === 'livetours'}
+        className={`lighting-toggle__opt ${activeTab === 'livetours' ? 'active' : ''}`}
+        onClick={() => setActiveTab('livetours')}
+      >
+        <Globe size={13} />
+        <span>Exterior 360° (Pixeldo)</span>
+      </button>
+      <button
+        id="tab-interior-360"
+        type="button"
+        role="tab"
+        aria-selected={activeTab === 'interior360'}
+        className={`lighting-toggle__opt ${activeTab === 'interior360' ? 'active' : ''}`}
+        onClick={() => setActiveTab('interior360')}
+      >
+        <Sofa size={13} />
+        <span>Interior 360°</span>
+      </button>
+      <button
+        id="tab-walkthrough"
+        type="button"
+        role="tab"
+        aria-selected={activeTab === 'walkthrough'}
+        className={`lighting-toggle__opt ${activeTab === 'walkthrough' ? 'active' : ''}`}
+        onClick={() => setActiveTab('walkthrough')}
+      >
+        <PlayCircle size={13} />
+        <span>Films &amp; Site Videos</span>
+      </button>
+      <button
+        id="tab-connectivity-map"
+        type="button"
+        role="tab"
+        aria-selected={activeTab === 'connectivity'}
+        className={`lighting-toggle__opt ${activeTab === 'connectivity' ? 'active' : ''}`}
+        onClick={() => setActiveTab('connectivity')}
+      >
+        <MapPin size={13} />
+        <span>Location</span>
+      </button>
+    </div>
+  );
+
   return (
     <div className="overlay-backdrop" onClick={onClose}>
       <section
@@ -255,44 +320,7 @@ export const ViewsConnectivityModal: React.FC<ViewsConnectivityModalProps> = ({
                   360° VIEW
                 </span>
 
-                <div className="lighting-toggle glass-pill" role="tablist">
-                  <button
-                    id="tab-360-panorama"
-                    type="button"
-                    className="lighting-toggle__opt active"
-                    onClick={() => setActiveTab('drone360')}
-                  >
-                    <Eye size={13} />
-                    <span>Drone 360°</span>
-                  </button>
-                  <button
-                    id="tab-live-tours"
-                    type="button"
-                    className="lighting-toggle__opt"
-                    onClick={() => setActiveTab('livetours')}
-                  >
-                    <Globe size={13} />
-                    <span>Exterior 360° (Pixeldo)</span>
-                  </button>
-                  <button
-                    id="tab-walkthrough"
-                    type="button"
-                    className="lighting-toggle__opt"
-                    onClick={() => setActiveTab('walkthrough')}
-                  >
-                    <PlayCircle size={13} />
-                    <span>Films &amp; Site Videos</span>
-                  </button>
-                  <button
-                    id="tab-connectivity-map"
-                    type="button"
-                    className="lighting-toggle__opt"
-                    onClick={() => setActiveTab('connectivity')}
-                  >
-                    <MapPin size={13} />
-                    <span>Location</span>
-                  </button>
-                </div>
+                {renderTabBar()}
               </div>
 
               <div style={{ display: 'flex', alignItems: 'center', gap: 10, pointerEvents: 'auto' }}>
@@ -496,44 +524,7 @@ export const ViewsConnectivityModal: React.FC<ViewsConnectivityModalProps> = ({
                   3D LOCATION
                 </span>
 
-                <div className="lighting-toggle glass-pill" role="tablist">
-                  <button
-                    id="tab-360-panorama"
-                    type="button"
-                    className="lighting-toggle__opt"
-                    onClick={() => setActiveTab('drone360')}
-                  >
-                    <Eye size={13} />
-                    <span>Drone 360°</span>
-                  </button>
-                  <button
-                    id="tab-live-tours"
-                    type="button"
-                    className="lighting-toggle__opt"
-                    onClick={() => setActiveTab('livetours')}
-                  >
-                    <Globe size={13} />
-                    <span>Exterior 360° (Pixeldo)</span>
-                  </button>
-                  <button
-                    id="tab-walkthrough"
-                    type="button"
-                    className="lighting-toggle__opt"
-                    onClick={() => setActiveTab('walkthrough')}
-                  >
-                    <PlayCircle size={13} />
-                    <span>Films &amp; Site Videos</span>
-                  </button>
-                  <button
-                    id="tab-connectivity-map"
-                    type="button"
-                    className="lighting-toggle__opt active"
-                    onClick={() => setActiveTab('connectivity')}
-                  >
-                    <MapPin size={13} />
-                    <span>Location</span>
-                  </button>
-                </div>
+                {renderTabBar()}
               </div>
 
               <div style={{ display: 'flex', alignItems: 'center', gap: 10, pointerEvents: 'auto' }}>
@@ -571,49 +562,12 @@ export const ViewsConnectivityModal: React.FC<ViewsConnectivityModalProps> = ({
                 }}
               >
                 <div>
-                  <span className="eyebrow">Drstih — 360° Aerial Drone, Exterior Virtual Tour &amp; Site Films</span>
+                  <span className="eyebrow">Drstih — 360° Aerial Drone, Exterior &amp; Interior 360° Tours &amp; Site Films</span>
                   <h2 className="modal-title">360° Views, Films &amp; Site Videos</h2>
                 </div>
 
                 <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginLeft: 'auto', flexWrap: 'wrap' }}>
-                  <div className="lighting-toggle glass-pill" role="tablist">
-                    <button
-                      id="tab-360-panorama"
-                      type="button"
-                      className="lighting-toggle__opt"
-                      onClick={() => setActiveTab('drone360')}
-                    >
-                      <Eye size={13} />
-                      <span>Drone 360°</span>
-                    </button>
-                    <button
-                      id="tab-live-tours"
-                      type="button"
-                      className={`lighting-toggle__opt ${activeTab === 'livetours' ? 'active' : ''}`}
-                      onClick={() => setActiveTab('livetours')}
-                    >
-                      <Globe size={13} />
-                      <span>Exterior 360° (Pixeldo)</span>
-                    </button>
-                    <button
-                      id="tab-walkthrough"
-                      type="button"
-                      className={`lighting-toggle__opt ${activeTab === 'walkthrough' ? 'active' : ''}`}
-                      onClick={() => setActiveTab('walkthrough')}
-                    >
-                      <PlayCircle size={13} />
-                      <span>Films &amp; Site Videos</span>
-                    </button>
-                    <button
-                      id="tab-connectivity-map"
-                      type="button"
-                      className="lighting-toggle__opt"
-                      onClick={() => setActiveTab('connectivity')}
-                    >
-                      <MapPin size={13} />
-                      <span>Location</span>
-                    </button>
-                  </div>
+                  {renderTabBar()}
 
                   <button type="button" className="close-btn" onClick={onClose} aria-label="Close views and connectivity">
                     <X size={18} />
@@ -668,6 +622,92 @@ export const ViewsConnectivityModal: React.FC<ViewsConnectivityModalProps> = ({
                     <iframe
                       title="Salasar Ekaanta Aerial Virtual Tour (Pixeldo)"
                       src={projectData.project.virtualTours.exteriorPixeldo}
+                      allow="xr-spatial-tracking; gyroscope; accelerometer; fullscreen"
+                      allowFullScreen
+                      style={{ width: '100%', height: '100%', minHeight: 420, border: 'none' }}
+                    />
+                  </div>
+                </div>
+              )}
+
+              {activeTab === 'interior360' && (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 12, flex: 1, minHeight: 0 }}>
+                  <div
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      gap: 10,
+                      flexWrap: 'wrap',
+                    }}
+                  >
+                    <div>
+                      <div className="eyebrow" style={{ fontSize: 10 }}>
+                        Kuula Interactive Interior Residences
+                      </div>
+                      <h3 className="font-display" style={{ fontSize: 22, marginTop: 2 }}>
+                        {interiorConfig.toUpperCase()} Residence · Interactive Interior 360° Tour
+                      </h3>
+                    </div>
+
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+                      <div
+                        className="lighting-toggle glass-pill"
+                        role="tablist"
+                        aria-label="Interior 360 residence configuration"
+                      >
+                        <button
+                          id="views-interior-360-2bhk"
+                          type="button"
+                          role="tab"
+                          aria-selected={interiorConfig === '2bhk'}
+                          className={`lighting-toggle__opt ${interiorConfig === '2bhk' ? 'active' : ''}`}
+                          onClick={() => setInteriorConfig('2bhk')}
+                        >
+                          2 BHK
+                        </button>
+                        <button
+                          id="views-interior-360-3bhk"
+                          type="button"
+                          role="tab"
+                          aria-selected={interiorConfig === '3bhk'}
+                          className={`lighting-toggle__opt ${interiorConfig === '3bhk' ? 'active' : ''}`}
+                          onClick={() => setInteriorConfig('3bhk')}
+                        >
+                          3 BHK
+                        </button>
+                      </div>
+
+                      <a
+                        id="views-interior-360-open-window"
+                        href={interiorKuulaUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="cta-primary"
+                        style={{ padding: '8px 14px', fontSize: 12 }}
+                      >
+                        <span>Open Full Window</span>
+                        <ExternalLink size={13} />
+                      </a>
+                    </div>
+                  </div>
+
+                  <div
+                    id="views-interior-kuula-360-embed"
+                    style={{
+                      flex: 1,
+                      minHeight: 420,
+                      borderRadius: 12,
+                      overflow: 'hidden',
+                      border: '1px solid var(--border-subtle)',
+                      background: '#050608',
+                    }}
+                  >
+                    <iframe
+                      id="views-interior-kuula-360-iframe"
+                      key={interiorKuulaUrl}
+                      title={`Salasar Ekaanta ${interiorConfig.toUpperCase()} Interactive Interior 360° Virtual Tour (Kuula)`}
+                      src={interiorKuulaUrl}
                       allow="xr-spatial-tracking; gyroscope; accelerometer; fullscreen"
                       allowFullScreen
                       style={{ width: '100%', height: '100%', minHeight: 420, border: 'none' }}
