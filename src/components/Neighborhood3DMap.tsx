@@ -573,9 +573,11 @@ export const Neighborhood3DMap: React.FC<Neighborhood3DMapProps> = ({
 
     const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
     renderer.setSize(width, height);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.25));
     renderer.shadowMap.enabled = true;
-    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.shadowMap.autoUpdate = false;
+    renderer.shadowMap.needsUpdate = true;
+    renderer.shadowMap.type = THREE.PCFShadowMap;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.06;
     container.innerHTML = '';
@@ -597,8 +599,8 @@ export const Neighborhood3DMap: React.FC<Neighborhood3DMapProps> = ({
     const sunLight = new THREE.DirectionalLight(0xfff5e0, 1.9);
     sunLight.position.set(55, 86, 48);
     sunLight.castShadow = true;
-    sunLight.shadow.mapSize.width = 1024;
-    sunLight.shadow.mapSize.height = 1024;
+    sunLight.shadow.mapSize.width = 512;
+    sunLight.shadow.mapSize.height = 512;
     sunLight.shadow.camera.near = 10;
     sunLight.shadow.camera.far = 220;
     const sd = 48;
@@ -801,7 +803,7 @@ export const Neighborhood3DMap: React.FC<Neighborhood3DMapProps> = ({
     });
 
     // Sculpted Continuous DEM Terrain Relief (Yeoor/SGNP, Nagla/Tungareshwar, Uttan-Dongri-Gorai Ridge, Ghodbunder Fort Spur)
-    const hillGeo = new THREE.PlaneGeometry(780, 780, 180, 180);
+    const hillGeo = new THREE.PlaneGeometry(780, 780, 96, 96);
     hillGeo.rotateX(-Math.PI / 2);
     const hillPos = hillGeo.attributes.position as THREE.BufferAttribute;
     const hillColors = new Float32Array(hillPos.count * 3);
@@ -852,7 +854,7 @@ export const Neighborhood3DMap: React.FC<Neighborhood3DMapProps> = ({
       metalness: 0.02,
     });
     const hillMesh = new THREE.Mesh(hillGeo, hillMat);
-    hillMesh.castShadow = true;
+    hillMesh.castShadow = false;
     hillMesh.receiveShadow = true;
     scene.add(hillMesh);
 
@@ -1065,12 +1067,12 @@ export const Neighborhood3DMap: React.FC<Neighborhood3DMapProps> = ({
       points: [number, number][],
       width: number,
       heightFn: (x: number, z: number) => number,
-      subdivisionsPerSeg = 10
+      subdivisionsPerSeg = 6
     ) => {
       const curve = new THREE.CatmullRomCurve3(
         points.map(([x, z]) => new THREE.Vector3(x, 0, z))
       );
-      const steps = Math.max(24, (points.length - 1) * subdivisionsPerSeg);
+      const steps = Math.max(14, (points.length - 1) * subdivisionsPerSeg);
       const sampled = curve.getPoints(steps);
       const half = width / 2;
       const positions: number[] = [];
@@ -1112,6 +1114,11 @@ export const Neighborhood3DMap: React.FC<Neighborhood3DMapProps> = ({
       return Math.max(baseOffset, getTerrainElevation(x, z) + baseOffset);
     };
 
+    const metroPierMatrices: THREE.Matrix4[] = [];
+    const railGantryMatrices: THREE.Matrix4[] = [];
+    const bridgePierMatrices: THREE.Matrix4[] = [];
+    const infDummy = new THREE.Object3D();
+
     MAP_ROADS.forEach((road) => {
       if (road.kind === 'metro' || road.kind === 'metro-yellow') {
         const baseDeckY = road.elevatedY ?? 0.9;
@@ -1126,28 +1133,27 @@ export const Neighborhood3DMap: React.FC<Neighborhood3DMapProps> = ({
         );
         scene.add(
           new THREE.Mesh(
-            buildDrapedRibbon(road.points, road.width, metroHeightFn, 10),
+            buildDrapedRibbon(road.points, road.width, metroHeightFn, 6),
             metroViaductMat
           )
         );
         scene.add(
           new THREE.Mesh(
-            buildDrapedRibbon(road.points, 0.14, (rx, rz) => metroHeightFn(rx, rz) + 0.04, 10),
+            buildDrapedRibbon(road.points, 0.14, (rx, rz) => metroHeightFn(rx, rz) + 0.04, 6),
             stripMat
           )
         );
 
-        const pierPoints = curve.getPoints(isYellow ? 24 : 44);
+        const pierPoints = curve.getPoints(isYellow ? 20 : 38);
         pierPoints.forEach((pt, idx) => {
           if (idx % 2 !== 0) return;
           const groundY = Math.max(0.02, getTerrainElevation(pt.x, pt.z));
           const pierH = Math.max(0.45, pt.y - groundY);
-          const pier = new THREE.Mesh(
-            new THREE.CylinderGeometry(0.14, 0.2, pierH, 6),
-            metroViaductMat
-          );
-          pier.position.set(pt.x, groundY + pierH / 2, pt.z);
-          scene.add(pier);
+          infDummy.position.set(pt.x, groundY + pierH / 2, pt.z);
+          infDummy.scale.set(1, pierH, 1);
+          infDummy.rotation.set(0, 0, 0);
+          infDummy.updateMatrix();
+          metroPierMatrices.push(infDummy.matrix.clone());
         });
 
         const trainOffsets = isYellow ? [0.16, 0.62] : [0.06, 0.31, 0.56, 0.81];
@@ -1175,11 +1181,11 @@ export const Neighborhood3DMap: React.FC<Neighborhood3DMapProps> = ({
           return Math.max(0.09, getTerrainElevation(rx, rz) + 0.09);
         };
         scene.add(
-          new THREE.Mesh(buildDrapedRibbon(road.points, road.width, railHeightFn, 10), ballastMat)
+          new THREE.Mesh(buildDrapedRibbon(road.points, road.width, railHeightFn, 6), ballastMat)
         );
         scene.add(
           new THREE.Mesh(
-            buildDrapedRibbon(road.points, 0.22, (rx, rz) => railHeightFn(rx, rz) + 0.04, 10),
+            buildDrapedRibbon(road.points, 0.22, (rx, rz) => railHeightFn(rx, rz) + 0.04, 6),
             railSteelMat
           )
         );
@@ -1188,13 +1194,13 @@ export const Neighborhood3DMap: React.FC<Neighborhood3DMapProps> = ({
           const railCurve = new THREE.CatmullRomCurve3(
             road.points.map(([x, z]) => new THREE.Vector3(x, railHeightFn(x, z) + 0.16, z))
           );
-          // Overhead railway traction portals along Western line
-          const gantryMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.55 });
-          railCurve.getPoints(28).forEach((pt, idx) => {
-            if (idx === 0 || idx === 28) return;
-            const gTop = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.06, 0.06), gantryMat);
-            gTop.position.set(pt.x, pt.y + 0.34, pt.z);
-            scene.add(gTop);
+          railCurve.getPoints(24).forEach((pt, idx) => {
+            if (idx === 0 || idx === 24) return;
+            infDummy.position.set(pt.x, pt.y + 0.34, pt.z);
+            infDummy.scale.set(1, 1, 1);
+            infDummy.rotation.set(0, 0, 0);
+            infDummy.updateMatrix();
+            railGantryMatrices.push(infDummy.matrix.clone());
           });
 
           // Animated Mumbai Western Railway suburban EMU local trains
@@ -1220,7 +1226,7 @@ export const Neighborhood3DMap: React.FC<Neighborhood3DMapProps> = ({
       const mat =
         road.kind === 'highway' ? highwayMat : road.kind === 'dp-road' ? dpRoadMat : roadMat;
       const roadMesh = new THREE.Mesh(
-        buildDrapedRibbon(road.points, road.width, roadHeightFn, 10),
+        buildDrapedRibbon(road.points, road.width, roadHeightFn, 6),
         mat
       );
       roadMesh.receiveShadow = true;
@@ -1233,7 +1239,7 @@ export const Neighborhood3DMap: React.FC<Neighborhood3DMapProps> = ({
               road.points,
               road.kind === 'highway' ? 0.13 : 0.06,
               (rx, rz) => roadHeightFn(rx, rz) + 0.025,
-              10
+              6
             ),
             dividerMat
           )
@@ -1274,6 +1280,25 @@ export const Neighborhood3DMap: React.FC<Neighborhood3DMapProps> = ({
       }
     });
 
+    if (metroPierMatrices.length > 0) {
+      const mPierInst = new THREE.InstancedMesh(
+        new THREE.CylinderGeometry(0.14, 0.2, 1, 6),
+        metroViaductMat,
+        metroPierMatrices.length
+      );
+      metroPierMatrices.forEach((m, i) => mPierInst.setMatrixAt(i, m));
+      scene.add(mPierInst);
+    }
+    if (railGantryMatrices.length > 0) {
+      const gantryInst = new THREE.InstancedMesh(
+        new THREE.BoxGeometry(0.95, 0.06, 0.06),
+        new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.55 }),
+        railGantryMatrices.length
+      );
+      railGantryMatrices.forEach((m, i) => gantryInst.setMatrixAt(i, m));
+      scene.add(gantryInst);
+    }
+
     // Calibrated Flyovers, NH-48 Twin Bridges & Panju Island Steel Rail Bridges
     const bridgeDeckMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.48 });
     const bridgePylonMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.32 });
@@ -1284,24 +1309,22 @@ export const Neighborhood3DMap: React.FC<Neighborhood3DMapProps> = ({
     });
 
     FLYOVER_BRIDGES.forEach((bridge) => {
-      const deckGeo = buildDrapedRibbon(bridge.points, bridge.width, () => bridge.deckY, 12);
+      const deckGeo = buildDrapedRibbon(bridge.points, bridge.width, () => bridge.deckY, 8);
       const deckMesh = new THREE.Mesh(deckGeo, bridgeDeckMat);
-      deckMesh.castShadow = true;
       deckMesh.receiveShadow = true;
       scene.add(deckMesh);
 
       const bridgeCurve = new THREE.CatmullRomCurve3(
         bridge.points.map(([x, z]) => new THREE.Vector3(x, bridge.deckY, z))
       );
-      bridgeCurve.getPoints(8).forEach((pt, idx) => {
-        if (idx === 0 || idx === 8) return;
+      bridgeCurve.getPoints(6).forEach((pt, idx) => {
+        if (idx === 0 || idx === 6) return;
         const pierH = Math.max(0.35, bridge.deckY);
-        const pier = new THREE.Mesh(
-          new THREE.CylinderGeometry(0.16, 0.22, pierH, 8),
-          bridgePylonMat
-        );
-        pier.position.set(pt.x, pierH / 2, pt.z);
-        scene.add(pier);
+        infDummy.position.set(pt.x, pierH / 2, pt.z);
+        infDummy.scale.set(1, pierH, 1);
+        infDummy.rotation.set(0, 0, 0);
+        infDummy.updateMatrix();
+        bridgePierMatrices.push(infDummy.matrix.clone());
       });
 
       if (bridge.kind === 'highway-bridge') {
@@ -1334,18 +1357,23 @@ export const Neighborhood3DMap: React.FC<Neighborhood3DMapProps> = ({
         trussGroup.position.set(midPt.x, bridge.deckY + 0.45, midPt.z);
         trussGroup.rotation.y = rotY;
         [-0.48, 0.48].forEach((gx) => {
-          const topChord = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.12, spanLen), steelTrussMat);
-          topChord.position.set(gx, 0.42, 0);
-          trussGroup.add(topChord);
-          for (let s = -spanLen / 2 + 1; s < spanLen / 2; s += 2.2) {
-            const strut = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.86, 0.08), steelTrussMat);
-            strut.position.set(gx, 0, s);
-            trussGroup.add(strut);
-          }
+          const trussRail = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.56, spanLen), steelTrussMat);
+          trussRail.position.set(gx, 0.2, 0);
+          trussGroup.add(trussRail);
         });
         scene.add(trussGroup);
       }
     });
+
+    if (bridgePierMatrices.length > 0) {
+      const bPierInst = new THREE.InstancedMesh(
+        new THREE.CylinderGeometry(0.16, 0.22, 1, 6),
+        bridgePylonMat,
+        bridgePierMatrices.length
+      );
+      bridgePierMatrices.forEach((m, i) => bPierInst.setMatrixAt(i, m));
+      scene.add(bPierInst);
+    }
 
     // Western Railway Stations (Platforms, Canopies & Foot-Overbridges)
     const railPlatformMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.72 });
@@ -1945,6 +1973,7 @@ export const Neighborhood3DMap: React.FC<Neighborhood3DMapProps> = ({
       });
       ekaantaGroup = buildEkaantaElevationMesh(sunset);
       scene.add(ekaantaGroup);
+      renderer.shadowMap.needsUpdate = true;
       lastRenderTime = -1;
     };
 
@@ -1962,16 +1991,17 @@ export const Neighborhood3DMap: React.FC<Neighborhood3DMapProps> = ({
     let rafId = 0;
     let lastPinSync = -1;
     let lastCamKey = '';
+    let adaptiveIdleGap = 0.085;
     const clock = new THREE.Clock();
     const tempVec = new THREE.Vector3();
 
     const animate = () => {
-      rafId = requestAnimationFrame(animate);
-      const dt = Math.min(clock.getDelta(), 0.05);
+      const rawDt = clock.getDelta();
+      const dt = Math.min(rawDt, 0.25);
       const elapsed = clock.getElapsedTime();
 
       if (camAnim) {
-        camAnim.progress = Math.min(1, camAnim.progress + dt * 1.4);
+        camAnim.progress = Math.min(1, camAnim.progress + dt * 1.45);
         const t = 1 - Math.pow(1 - camAnim.progress, 3);
         camera.position.lerpVectors(camAnim.startPos, camAnim.endPos, t);
         controls.target.lerpVectors(camAnim.startTarget, camAnim.endTarget, t);
@@ -1990,7 +2020,8 @@ export const Neighborhood3DMap: React.FC<Neighborhood3DMapProps> = ({
         Math.abs(camera.position.y - prevCamY) > 1e-4 ||
         Math.abs(camera.position.z - prevCamZ) > 1e-4;
 
-      if (!cameraMoving && lastRenderTime >= 0 && elapsed - lastRenderTime < 0.085) {
+      if (!cameraMoving && lastRenderTime >= 0 && elapsed - lastRenderTime < adaptiveIdleGap) {
+        rafId = requestAnimationFrame(animate);
         return;
       }
       lastRenderTime = elapsed;
@@ -2029,7 +2060,13 @@ export const Neighborhood3DMap: React.FC<Neighborhood3DMapProps> = ({
         routePulseOrb.position.set(p.x, p.y + 0.16, p.z);
       }
 
+      const renderStart = performance.now();
       renderer.render(scene, camera);
+      const renderCostMs = performance.now() - renderStart;
+      adaptiveIdleGap = renderCostMs > 45 ? Math.min(0.65, (renderCostMs / 1000) * 3.5) : 0.085;
+      if (renderCostMs > 95 && renderer.getPixelRatio() > 0.85) {
+        renderer.setPixelRatio(renderCostMs > 180 ? 0.75 : 1);
+      }
 
       if (elapsed - lastPinSync > 0.05) {
         lastPinSync = elapsed;
@@ -2090,6 +2127,7 @@ export const Neighborhood3DMap: React.FC<Neighborhood3DMapProps> = ({
           setPinPositions(nextPins);
         }
       }
+      rafId = requestAnimationFrame(animate);
     };
 
     animate();
