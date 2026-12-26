@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { X, ChevronLeft, ChevronRight, Sparkles } from 'lucide-react';
 import { projectData } from '../data/projectData';
 
@@ -11,6 +11,11 @@ export const TopFloorModal: React.FC<TopFloorModalProps> = ({ onClose }) => {
   const [selectedIdx, setSelectedIdx] = useState(0);
   const active = amenities[selectedIdx] ?? amenities[0];
 
+  const sectionRef = useRef<HTMLElement | null>(null);
+  const wheelAccumRef = useRef(0);
+  const lastWheelAtRef = useRef(0);
+  const wheelLockUntilRef = useRef(0);
+
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
@@ -21,9 +26,49 @@ export const TopFloorModal: React.FC<TopFloorModalProps> = ({ onClose }) => {
     return () => window.removeEventListener('keydown', onKey);
   }, [amenities.length, onClose]);
 
+  useEffect(() => {
+    const el = sectionRef.current;
+    if (!el || amenities.length <= 1) return;
+
+    const handleWheel = (e: WheelEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (target?.closest('.filmstrip-scroll') && Math.abs(e.deltaX) > Math.abs(e.deltaY)) {
+        return;
+      }
+      e.preventDefault();
+      e.stopPropagation();
+
+      const now = performance.now();
+      if (now < wheelLockUntilRef.current) return;
+
+      const delta = Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
+      if (Math.abs(delta) < 2) return;
+
+      if (
+        now - lastWheelAtRef.current > 180 ||
+        (wheelAccumRef.current !== 0 && Math.sign(delta) !== Math.sign(wheelAccumRef.current))
+      ) {
+        wheelAccumRef.current = 0;
+      }
+      lastWheelAtRef.current = now;
+      wheelAccumRef.current += delta;
+
+      if (Math.abs(wheelAccumRef.current) >= 34) {
+        const dir = wheelAccumRef.current > 0 ? 1 : -1;
+        setSelectedIdx((i) => (i + dir + amenities.length) % amenities.length);
+        wheelAccumRef.current = 0;
+        wheelLockUntilRef.current = now + 260;
+      }
+    };
+
+    el.addEventListener('wheel', handleWheel, { passive: false });
+    return () => el.removeEventListener('wheel', handleWheel);
+  }, [amenities.length]);
+
   return (
     <div className="overlay-backdrop" onClick={onClose}>
       <section
+        ref={sectionRef}
         id="top-floor-modal"
         className="fullscreen-modal dark-modal"
         onClick={(e) => e.stopPropagation()}
@@ -31,8 +76,10 @@ export const TopFloorModal: React.FC<TopFloorModalProps> = ({ onClose }) => {
       >
         <div style={{ position: 'relative', width: '100%', height: '100%', overflow: 'hidden', background: '#050608' }}>
           <img
+            key={active.src}
             src={active.src}
             alt={active.title}
+            className="gallery-slide-img"
             style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
           />
 
@@ -126,12 +173,17 @@ export const TopFloorModal: React.FC<TopFloorModalProps> = ({ onClose }) => {
                   {active.title}
                 </h2>
               </div>
-              <span style={{ fontSize: 12.5, color: 'var(--text-secondary)' }}>
-                {selectedIdx + 1} / {amenities.length}
-              </span>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: 12.5, color: 'var(--text-secondary)', fontVariantNumeric: 'tabular-nums' }}>
+                <span style={{ fontSize: 10.5, letterSpacing: '0.1em', textTransform: 'uppercase', opacity: 0.72 }}>
+                  Scroll mouse · ← / →
+                </span>
+                <span style={{ color: '#fff', fontWeight: 500 }}>
+                  {selectedIdx + 1} / {amenities.length}
+                </span>
+              </div>
             </div>
 
-            <div className="no-scrollbar" style={{ display: 'flex', gap: 8, overflowX: 'auto', paddingBottom: 2 }}>
+            <div className="no-scrollbar filmstrip-scroll" style={{ display: 'flex', gap: 8, overflowX: 'auto', paddingBottom: 2 }}>
               {amenities.map((item, idx) => (
                 <button
                   key={item.src}

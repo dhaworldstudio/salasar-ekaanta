@@ -29,7 +29,7 @@ interface BottomDockProps {
 
 const DOCK_ITEMS: { id: DockTab; label: string; icon: React.ComponentType<{ size?: number; strokeWidth?: number }> }[] = [
   { id: 'home', label: 'Home', icon: Home },
-  { id: 'overview', label: 'Overview', icon: Building2 },
+  { id: 'overview', label: 'Features', icon: Building2 },
   { id: 'views360', label: '360° & Film', icon: Compass },
   { id: 'exterior', label: 'Amenities', icon: Trees },
   { id: 'floorplans', label: 'Plans & Iso', icon: LayoutGrid },

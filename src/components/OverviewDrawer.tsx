@@ -253,15 +253,15 @@ export const OverviewDrawer: React.FC<OverviewDrawerProps> = ({ onClose, onNavig
         id="overview-drawer"
         className="overview-drawer paper-modal overview-cloud-canvas"
         onClick={(e) => e.stopPropagation()}
-        aria-label="Salasar Ekaanta Features and Overview Storybook"
+        aria-label="Salasar Ekaanta Features Storybook"
       >
         {/* Top Bar with Monochrome Ink Crest + Chapter Pills + Circular Close */}
         <header
           className="paper-header"
           style={{
             borderBottom: '1px solid var(--border-paper-subtle)',
-            padding: '11px 24px',
-            gap: 12,
+            padding: '7px 14px',
+            gap: 8,
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexShrink: 0 }}>
@@ -279,8 +279,8 @@ export const OverviewDrawer: React.FC<OverviewDrawerProps> = ({ onClose, onNavig
               }}
             />
             <div>
-              <span className="eyebrow-paper" style={{ fontSize: 10, color: '#4e535e' }}>
-                Features &amp; Overview · {projectData.project.launchTimeline}
+              <span className="eyebrow-paper" style={{ fontSize: 10.5, color: '#4e535e' }}>
+                Features · {projectData.project.launchTimeline}
               </span>
               <h2
                 className="font-geometric"
@@ -291,7 +291,7 @@ export const OverviewDrawer: React.FC<OverviewDrawerProps> = ({ onClose, onNavig
             </div>
           </div>
 
-          <nav className="overview-chapter-bar no-scrollbar" aria-label="Overview chapters">
+          <nav className="overview-chapter-bar no-scrollbar" aria-label="Features chapters">
             {CHAPTERS.map((ch, idx) => {
               const isActive = idx === chapterIndex;
               const explicitId =
@@ -342,7 +342,7 @@ export const OverviewDrawer: React.FC<OverviewDrawerProps> = ({ onClose, onNavig
                 e.stopPropagation();
                 onClose();
               }}
-              aria-label="Close overview"
+              aria-label="Close features"
             >
               <X size={18} />
             </button>
@@ -358,12 +358,12 @@ export const OverviewDrawer: React.FC<OverviewDrawerProps> = ({ onClose, onNavig
               id="overview-chapter-vision"
               className={`overview-slide-inner split-equal ${slideDir === 'prev' ? 'is-prev' : ''}`}
               style={{
-                gridTemplateColumns: 'minmax(280px, 38%) minmax(0, 1fr)',
-                gap: 'clamp(24px, 4vw, 64px)',
+                gridTemplateColumns: 'minmax(360px, 46%) minmax(0, 1fr)',
+                gap: 'clamp(16px, 2.2vw, 32px)',
                 alignItems: 'center',
               }}
             >
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
                 <div className="overview-sketch-frame">
                   <img
                     src="./assets/07_Overview_Sketches/EKAANTA_LONGSHOT_01.jpg"
@@ -371,8 +371,8 @@ export const OverviewDrawer: React.FC<OverviewDrawerProps> = ({ onClose, onNavig
                     className="overview-sketch-media"
                     style={{
                       width: '100%',
-                      aspectRatio: '4 / 4.6',
-                      maxHeight: '58vh',
+                      aspectRatio: '3 / 3.65',
+                      maxHeight: '73vh',
                       objectFit: 'cover',
                       objectPosition: 'center 25%',
                       display: 'block',
@@ -380,19 +380,19 @@ export const OverviewDrawer: React.FC<OverviewDrawerProps> = ({ onClose, onNavig
                     }}
                   />
                 </div>
-                <span style={{ fontSize: 11, color: 'var(--ink-muted)', letterSpacing: '0.1em', textTransform: 'uppercase' }}>
+                <span style={{ fontSize: 12, color: 'var(--ink-muted)', letterSpacing: '0.1em', textTransform: 'uppercase' }}>
                   Opp. Traffic Garden · Kanakia, Mira Road (E)
                 </span>
               </div>
 
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 22, textAlign: 'right', paddingLeft: 12 }}>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 18, textAlign: 'right', paddingLeft: 6 }}>
                 <div style={{ alignSelf: 'flex-end' }}>
-                  <span className="eyebrow-paper" style={{ color: '#4e535e' }}>
+                  <span className="eyebrow-paper" style={{ fontSize: 11.5, color: '#4e535e' }}>
                     Grham Śānte Nivāsa · {projectData.project.launchTimeline}
                   </span>
                   <h3
                     className="font-display"
-                    style={{ fontSize: 'clamp(28px, 3vw, 40px)', fontStyle: 'italic', color: '#171a20', marginTop: 4 }}
+                    style={{ fontSize: 'clamp(34px, 3.6vw, 50px)', fontStyle: 'italic', color: '#171a20', marginTop: 4 }}
                   >
                     &ldquo;{projectData.project.sanskritMotto}&rdquo; — A Quiet Luxury
                   </h3>
@@ -401,11 +401,11 @@ export const OverviewDrawer: React.FC<OverviewDrawerProps> = ({ onClose, onNavig
                 <div
                   style={{
                     display: 'grid',
-                    gap: 15,
-                    fontSize: 'clamp(13.5px, 1.12vw, 15px)',
+                    gap: 14,
+                    fontSize: 'clamp(15.5px, 1.3vw, 18.5px)',
                     color: 'var(--ink-primary)',
-                    lineHeight: 1.72,
-                    maxWidth: 660,
+                    lineHeight: 1.66,
+                    maxWidth: 'none',
                     marginLeft: 'auto',
                   }}
                 >
@@ -435,13 +435,13 @@ export const OverviewDrawer: React.FC<OverviewDrawerProps> = ({ onClose, onNavig
                 >
                   <div
                     className="font-display"
-                    style={{ fontSize: 22, fontStyle: 'italic', color: 'var(--ink-primary)', lineHeight: 1.1 }}
+                    style={{ fontSize: 27, fontStyle: 'italic', color: 'var(--ink-primary)', lineHeight: 1.1 }}
                   >
                     Salasar Group &amp; Maxus Realty
                   </div>
                   <div
                     className="font-geometric"
-                    style={{ fontSize: 10.5, letterSpacing: '0.16em', textTransform: 'uppercase', color: '#4e535e', fontWeight: 600 }}
+                    style={{ fontSize: 11.5, letterSpacing: '0.16em', textTransform: 'uppercase', color: '#4e535e', fontWeight: 600 }}
                   >
                     {projectData.project.developerLegacy} · Strategic Partner NAAUV
                   </div>
@@ -457,30 +457,30 @@ export const OverviewDrawer: React.FC<OverviewDrawerProps> = ({ onClose, onNavig
               id="overview-chapter-partners"
               className={`overview-slide-inner split-left-nav ${slideDir === 'prev' ? 'is-prev' : ''}`}
               style={{
-                gridTemplateColumns: 'minmax(240px, 28%) minmax(0, 1fr)',
-                gap: 'clamp(24px, 3vw, 48px)',
+                gridTemplateColumns: 'minmax(240px, 24%) minmax(0, 1fr)',
+                gap: 'clamp(16px, 2vw, 28px)',
                 alignItems: 'start',
               }}
             >
-              <div style={{ paddingTop: 6 }}>
-                <span className="eyebrow-paper" style={{ color: '#4e535e' }}>Since 1982 · Kanakia, Mira Road (E)</span>
+              <div style={{ paddingTop: 4 }}>
+                <span className="eyebrow-paper" style={{ fontSize: 11.5, color: '#4e535e' }}>Since 1982 · Kanakia, Mira Road (E)</span>
                 <h3
                   className="font-geometric"
                   style={{
-                    fontSize: 'clamp(20px, 2vw, 26px)',
+                    fontSize: 'clamp(24px, 2.3vw, 32px)',
                     fontWeight: 500,
-                    letterSpacing: '0.12em',
+                    letterSpacing: '0.11em',
                     textTransform: 'uppercase',
                     color: 'var(--ink-primary)',
-                    lineHeight: 1.38,
-                    marginTop: 10,
+                    lineHeight: 1.32,
+                    marginTop: 8,
                   }}
                 >
                   A Legacy Address,
                   <br />
                   Pillars of Partnership
                 </h3>
-                <p style={{ fontSize: 13.5, color: 'var(--ink-secondary)', marginTop: 14, lineHeight: 1.68 }}>
+                <p style={{ fontSize: 15, color: 'var(--ink-secondary)', marginTop: 12, lineHeight: 1.62 }}>
                   Forty years of partnership unite Salasar Group&apos;s residential legacy, Maxus Realty&apos;s multi-asset
                   scale, NAAUV&apos;s dedicated advisory, and Dhaworld Studio&apos;s architectural craftsmanship.
                 </p>
@@ -524,20 +524,20 @@ export const OverviewDrawer: React.FC<OverviewDrawerProps> = ({ onClose, onNavig
                         src={partner.img}
                         alt={partner.name}
                         className="overview-sketch-media"
-                        style={{ width: '100%', aspectRatio: '4 / 4.2', objectFit: 'cover', display: 'block', borderRadius: 2 }}
+                        style={{ width: '100%', aspectRatio: '4 / 4.4', objectFit: 'cover', display: 'block', borderRadius: 2 }}
                       />
                     </div>
                     <div style={{ textAlign: 'center' }}>
                       <div
                         className="font-geometric"
-                        style={{ fontSize: 13.5, fontWeight: 600, letterSpacing: '0.14em', color: 'var(--ink-primary)' }}
+                        style={{ fontSize: 16, fontWeight: 600, letterSpacing: '0.13em', color: 'var(--ink-primary)' }}
                       >
                         {partner.name}
                       </div>
                       <div
                         style={{
-                          fontSize: 9.5,
-                          letterSpacing: '0.14em',
+                          fontSize: 10.5,
+                          letterSpacing: '0.13em',
                           textTransform: 'uppercase',
                           color: '#4e535e',
                           fontWeight: 600,
@@ -547,7 +547,7 @@ export const OverviewDrawer: React.FC<OverviewDrawerProps> = ({ onClose, onNavig
                         {partner.role}
                       </div>
                     </div>
-                    <p style={{ fontSize: 12.2, color: 'var(--ink-secondary)', lineHeight: 1.65 }}>
+                    <p style={{ fontSize: 14, color: 'var(--ink-secondary)', lineHeight: 1.58 }}>
                       {partner.bio}
                     </p>
                   </article>
@@ -563,8 +563,8 @@ export const OverviewDrawer: React.FC<OverviewDrawerProps> = ({ onClose, onNavig
               id="overview-chapter-architecture"
               className={`overview-slide-inner split-equal ${slideDir === 'prev' ? 'is-prev' : ''}`}
               style={{
-                gridTemplateColumns: 'minmax(300px, 52%) minmax(0, 1fr)',
-                gap: 'clamp(24px, 4vw, 56px)',
+                gridTemplateColumns: 'minmax(360px, 56%) minmax(0, 1fr)',
+                gap: 'clamp(18px, 2.4vw, 32px)',
                 alignItems: 'center',
               }}
             >
@@ -573,27 +573,27 @@ export const OverviewDrawer: React.FC<OverviewDrawerProps> = ({ onClose, onNavig
                   src="./assets/07_Overview_Sketches/Balcony CLoseup.jpg"
                   alt="Salasar Ekaanta Curved Facade and Wraparound Balcony Hand Sketch"
                   className="overview-sketch-media"
-                  style={{ width: '100%', aspectRatio: '16 / 10.8', objectFit: 'cover', display: 'block', borderRadius: 2 }}
+                  style={{ width: '100%', aspectRatio: '16 / 10.6', objectFit: 'cover', display: 'block', borderRadius: 2 }}
                 />
               </div>
 
-              <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: 28, textAlign: 'right' }}>
+              <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: 20, textAlign: 'right' }}>
                 <div>
                   <div
                     className="font-geometric"
-                    style={{ fontSize: 15, fontWeight: 500, letterSpacing: '0.14em', textTransform: 'uppercase', color: 'var(--ink-primary)' }}
+                    style={{ fontSize: 18, fontWeight: 500, letterSpacing: '0.14em', textTransform: 'uppercase', color: 'var(--ink-primary)' }}
                   >
                     SALASAR EKAANTA
                   </div>
                   <div
                     className="font-geometric"
-                    style={{ fontSize: 10.5, letterSpacing: '0.16em', textTransform: 'uppercase', color: '#4e535e', fontWeight: 600, marginTop: 3 }}
+                    style={{ fontSize: 11.5, letterSpacing: '0.16em', textTransform: 'uppercase', color: '#4e535e', fontWeight: 600, marginTop: 3 }}
                   >
                     GRHAM ŚĀNTE NIVĀSA · ARCHITECTURAL FORM
                   </div>
                 </div>
 
-                <div style={{ display: 'grid', gap: 14, fontSize: 13.8, color: 'var(--ink-secondary)', lineHeight: 1.72 }}>
+                <div style={{ display: 'grid', gap: 13, fontSize: 'clamp(15px, 1.24vw, 17.5px)', color: 'var(--ink-secondary)', lineHeight: 1.66 }}>
                   <p>
                     Salasar Ekaanta is conceived as a serene vertical response to light, height, and coastal horizon. Positioned
                     along an 18.00m D.P. Road directly opposite Kanakia Traffic Garden, the architecture opens onto uninterrupted
@@ -639,28 +639,28 @@ export const OverviewDrawer: React.FC<OverviewDrawerProps> = ({ onClose, onNavig
               id="overview-chapter-interiors"
               className={`overview-slide-inner split-equal ${slideDir === 'prev' ? 'is-prev' : ''}`}
               style={{
-                gridTemplateColumns: 'minmax(280px, 44%) minmax(0, 1fr)',
-                gap: 'clamp(24px, 3.6vw, 48px)',
+                gridTemplateColumns: 'minmax(300px, 42%) minmax(0, 1fr)',
+                gap: 'clamp(18px, 2.4vw, 32px)',
                 alignItems: 'center',
               }}
             >
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
                 <div>
                   <div
                     className="font-geometric"
-                    style={{ fontSize: 15, fontWeight: 500, letterSpacing: '0.14em', textTransform: 'uppercase', color: 'var(--ink-primary)' }}
+                    style={{ fontSize: 18, fontWeight: 500, letterSpacing: '0.14em', textTransform: 'uppercase', color: 'var(--ink-primary)' }}
                   >
                     NIVĀSA · RESIDENCES OF EKAANTA
                   </div>
                   <div
                     className="font-geometric"
-                    style={{ fontSize: 10.5, letterSpacing: '0.16em', textTransform: 'uppercase', color: '#4e535e', fontWeight: 600, marginTop: 3 }}
+                    style={{ fontSize: 11.5, letterSpacing: '0.16em', textTransform: 'uppercase', color: '#4e535e', fontWeight: 600, marginTop: 3 }}
                   >
                     2 BHK (500 SQFT+++) &amp; 3 BHK (825 SQFT+++)
                   </div>
                 </div>
 
-                <div style={{ display: 'grid', gap: 13, fontSize: 13.5, color: 'var(--ink-secondary)', lineHeight: 1.7 }}>
+                <div style={{ display: 'grid', gap: 12, fontSize: 'clamp(15px, 1.22vw, 17px)', color: 'var(--ink-secondary)', lineHeight: 1.66 }}>
                   <p>
                     Crafted around the art of comfortable living, Ekaanta&apos;s interior spaces balance expansive family gathering zones
                     with peaceful private retreats. Separate entry foyers preserve quiet privacy as you step inside.
@@ -744,8 +744,8 @@ export const OverviewDrawer: React.FC<OverviewDrawerProps> = ({ onClose, onNavig
               id="overview-chapter-sanctuaries"
               className={`overview-slide-inner split-equal ${slideDir === 'prev' ? 'is-prev' : ''}`}
               style={{
-                gridTemplateColumns: 'minmax(300px, 46%) minmax(0, 1fr)',
-                gap: 'clamp(24px, 3.2vw, 44px)',
+                gridTemplateColumns: 'minmax(360px, 50%) minmax(0, 1fr)',
+                gap: 'clamp(16px, 2vw, 28px)',
                 alignItems: 'center',
               }}
             >
@@ -758,7 +758,7 @@ export const OverviewDrawer: React.FC<OverviewDrawerProps> = ({ onClose, onNavig
                     style={{ width: '100%', aspectRatio: '16 / 10.6', objectFit: 'cover', display: 'block', borderRadius: 2 }}
                   />
                 </div>
-                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 11, color: 'var(--ink-muted)' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, color: 'var(--ink-muted)' }}>
                   <span>Beyond the Residence · Spaces to restore, gather &amp; belong</span>
                   <span>Podium + Sky Club + Level 35</span>
                 </div>
@@ -766,12 +766,12 @@ export const OverviewDrawer: React.FC<OverviewDrawerProps> = ({ onClose, onNavig
 
               <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
                 <div>
-                  <span className="eyebrow-paper" style={{ color: '#4e535e' }}>
+                  <span className="eyebrow-paper" style={{ fontSize: 11.5, color: '#4e535e' }}>
                     Pūrnatvāya Kalpitam · Conceived for Wholeness
                   </span>
                   <h3
                     className="font-geometric"
-                    style={{ fontSize: 22, fontWeight: 500, letterSpacing: '0.1em', textTransform: 'uppercase', marginTop: 4 }}
+                    style={{ fontSize: 26, fontWeight: 500, letterSpacing: '0.1em', textTransform: 'uppercase', marginTop: 4 }}
                   >
                     11 Contemplative Sanctuaries · 30+ Zones
                   </h3>
@@ -792,16 +792,16 @@ export const OverviewDrawer: React.FC<OverviewDrawerProps> = ({ onClose, onNavig
                   ))}
                 </div>
 
-                <div className="paper-frame" style={{ padding: 18, borderColor: 'rgba(23, 26, 32, 0.16)' }}>
+                <div className="paper-frame" style={{ padding: 16, borderColor: 'rgba(23, 26, 32, 0.16)' }}>
                   <div style={{ display: 'flex', alignItems: 'baseline', gap: 10, flexWrap: 'wrap' }}>
-                    <span className="font-display" style={{ fontSize: 28, fontWeight: 600, color: '#171a20' }}>
+                    <span className="font-display" style={{ fontSize: 34, fontWeight: 600, color: '#171a20' }}>
                       {activeSanctuaryObj.name}
                     </span>
-                    <span style={{ fontSize: 13, fontWeight: 600, color: '#4e535e' }}>
+                    <span style={{ fontSize: 15, fontWeight: 600, color: '#4e535e' }}>
                       {activeSanctuaryObj.subtitle}
                     </span>
                   </div>
-                  <p style={{ fontSize: 13.5, color: 'var(--ink-secondary)', marginTop: 6, lineHeight: 1.6 }}>
+                  <p style={{ fontSize: 15, color: 'var(--ink-secondary)', marginTop: 6, lineHeight: 1.6 }}>
                     {activeSanctuaryObj.description}
                   </p>
                   <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 12 }}>
@@ -809,8 +809,8 @@ export const OverviewDrawer: React.FC<OverviewDrawerProps> = ({ onClose, onNavig
                       <span
                         key={item}
                         style={{
-                          fontSize: 11,
-                          padding: '4px 10px',
+                          fontSize: 12,
+                          padding: '4px 11px',
                           borderRadius: 999,
                           background: 'rgba(23, 26, 32, 0.05)',
                           border: '1px solid rgba(23, 26, 32, 0.2)',
@@ -857,32 +857,32 @@ export const OverviewDrawer: React.FC<OverviewDrawerProps> = ({ onClose, onNavig
               id="overview-chapter-skyline"
               className={`overview-slide-inner split-left-nav ${slideDir === 'prev' ? 'is-prev' : ''}`}
               style={{
-                gridTemplateColumns: 'minmax(240px, 31%) minmax(0, 1fr)',
-                gap: 'clamp(24px, 3.2vw, 44px)',
+                gridTemplateColumns: 'minmax(240px, 28%) minmax(0, 1fr)',
+                gap: 'clamp(16px, 2vw, 28px)',
                 alignItems: 'center',
               }}
             >
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
                 <h3
                   className="font-geometric"
                   style={{
-                    fontSize: 'clamp(22px, 2.2vw, 30px)',
+                    fontSize: 'clamp(26px, 2.6vw, 38px)',
                     fontWeight: 500,
-                    letterSpacing: '0.13em',
+                    letterSpacing: '0.11em',
                     textTransform: 'uppercase',
                     color: 'var(--ink-primary)',
-                    lineHeight: 1.32,
+                    lineHeight: 1.28,
                   }}
                 >
                   An Address The Skyline
                   <br />
                   Will Remember
                 </h3>
-                <p style={{ fontSize: 13.5, color: 'var(--ink-secondary)', lineHeight: 1.68 }}>
+                <p style={{ fontSize: 15, color: 'var(--ink-secondary)', lineHeight: 1.64 }}>
                   Rising gracefully above Kanakia opposite Traffic Garden, Salasar Ekaanta commands uninterrupted horizons
                   across Vasai Creek to the north and the lush ridges of Sanjay Gandhi National Park to the east.
                 </p>
-                <div className="paper-frame" style={{ padding: '12px 16px', display: 'grid', gap: 7, fontSize: 12.2, borderColor: 'rgba(23, 26, 32, 0.16)' }}>
+                <div className="paper-frame" style={{ padding: '13px 16px', display: 'grid', gap: 8, fontSize: 13.5, borderColor: 'rgba(23, 26, 32, 0.16)' }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between' }}>
                     <span>Tower Elevation</span>
                     <strong style={{ color: '#171a20' }}>35 Storeys + Crown</strong>
@@ -917,7 +917,7 @@ export const OverviewDrawer: React.FC<OverviewDrawerProps> = ({ onClose, onNavig
                   src="./assets/07_Overview_Sketches/EKANTA_Aerial02.jpg"
                   alt="Salasar Ekaanta Skyline Panorama Hand Sketch"
                   className="overview-sketch-media"
-                  style={{ width: '100%', aspectRatio: '16 / 9.8', objectFit: 'cover', display: 'block', borderRadius: 2 }}
+                  style={{ width: '100%', aspectRatio: '16 / 9.8', maxHeight: '72vh', objectFit: 'cover', display: 'block', borderRadius: 2 }}
                 />
                 {/* Monochrome Architectural Callout Pointer */}
                 <div
@@ -971,7 +971,7 @@ export const OverviewDrawer: React.FC<OverviewDrawerProps> = ({ onClose, onNavig
               className={`overview-slide-inner overview-perfected-grid ${slideDir === 'prev' ? 'is-prev' : ''}`}
             >
               {/* Left: 4 Interactive Technical Vignettes */}
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
                 {ARCHITECTURAL_FEATURES.map((feat) => {
                   const active = feat.id === activeArchFeature.id;
                   return (
@@ -983,9 +983,9 @@ export const OverviewDrawer: React.FC<OverviewDrawerProps> = ({ onClose, onNavig
                       className="paper-frame"
                       style={{
                         display: 'grid',
-                        gridTemplateColumns: '64px minmax(0, 1fr)',
+                        gridTemplateColumns: '84px minmax(0, 1fr)',
                         gap: 12,
-                        padding: 10,
+                        padding: 9,
                         textAlign: 'left',
                         alignItems: 'center',
                         background: active ? '#fffef9' : 'rgba(255, 255, 255, 0.52)',
@@ -999,8 +999,8 @@ export const OverviewDrawer: React.FC<OverviewDrawerProps> = ({ onClose, onNavig
                         alt={feat.title}
                         className="overview-sketch-media"
                         style={{
-                          width: 64,
-                          height: 52,
+                          width: 84,
+                          height: 68,
                           objectFit: 'cover',
                           borderRadius: 3,
                           display: 'block',
@@ -1011,16 +1011,16 @@ export const OverviewDrawer: React.FC<OverviewDrawerProps> = ({ onClose, onNavig
                         <div
                           className="font-geometric"
                           style={{
-                            fontSize: 10.5,
+                            fontSize: 12,
                             fontWeight: 600,
-                            letterSpacing: '0.09em',
+                            letterSpacing: '0.08em',
                             textTransform: 'uppercase',
                             color: '#171a20',
                           }}
                         >
                           {feat.title}
                         </div>
-                        <p style={{ fontSize: 11, color: 'var(--ink-secondary)', marginTop: 3, lineHeight: 1.4 }}>
+                        <p style={{ fontSize: 12.4, color: 'var(--ink-secondary)', marginTop: 3, lineHeight: 1.4 }}>
                           {feat.summary}
                         </p>
                       </div>
@@ -1037,7 +1037,7 @@ export const OverviewDrawer: React.FC<OverviewDrawerProps> = ({ onClose, onNavig
                   className="overview-sketch-media"
                   style={{
                     width: '100%',
-                    height: 'min(58vh, 490px)',
+                    height: 'min(71vh, 660px)',
                     objectFit: 'cover',
                     objectPosition: 'center 22%',
                     borderRadius: 2,
@@ -1063,15 +1063,15 @@ export const OverviewDrawer: React.FC<OverviewDrawerProps> = ({ onClose, onNavig
               {/* Right: Top Title + Focused Spec Detail + Summary Caption */}
               <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between', height: '100%', minHeight: 360, textAlign: 'right' }}>
                 <div>
-                  <span className="eyebrow-paper" style={{ color: '#4e535e' }}>
+                  <span className="eyebrow-paper" style={{ fontSize: 11, color: '#4e535e' }}>
                     Structural &amp; Facade Engineering
                   </span>
                   <h3
                     className="font-geometric"
                     style={{
-                      fontSize: 'clamp(22px, 2.2vw, 28px)',
+                      fontSize: 'clamp(26px, 2.5vw, 34px)',
                       fontWeight: 500,
-                      letterSpacing: '0.14em',
+                      letterSpacing: '0.12em',
                       textTransform: 'uppercase',
                       marginTop: 6,
                     }}
@@ -1081,16 +1081,16 @@ export const OverviewDrawer: React.FC<OverviewDrawerProps> = ({ onClose, onNavig
                 </div>
 
                 <div className="paper-frame" style={{ padding: 18, textAlign: 'left', borderColor: 'rgba(23, 26, 32, 0.18)' }}>
-                  <div className="eyebrow-paper" style={{ fontSize: 9.5, color: '#4e535e' }}>Selected System</div>
-                  <div style={{ fontSize: 16, fontWeight: 600, color: 'var(--ink-primary)', marginTop: 4 }}>
+                  <div className="eyebrow-paper" style={{ fontSize: 10.5, color: '#4e535e' }}>Selected System</div>
+                  <div style={{ fontSize: 19, fontWeight: 600, color: 'var(--ink-primary)', marginTop: 4 }}>
                     {activeArchFeature.title}
                   </div>
-                  <p style={{ fontSize: 13, color: 'var(--ink-secondary)', marginTop: 8, lineHeight: 1.65 }}>
+                  <p style={{ fontSize: 14.8, color: 'var(--ink-secondary)', marginTop: 8, lineHeight: 1.62 }}>
                     {activeArchFeature.detail}
                   </p>
                 </div>
 
-                <p style={{ fontSize: 12.5, color: 'var(--ink-secondary)', lineHeight: 1.65 }}>
+                <p style={{ fontSize: 14.2, color: 'var(--ink-secondary)', lineHeight: 1.62 }}>
                   A double-height arrival portico, 6 boutique high-street retail bays, 19-zone elevated podium deck,
                   4-residence-per-floor Y-wing core, and Level 35 Gagana Sky Terrace ensure lasting comfort and quiet luxury.
                 </p>
@@ -1105,12 +1105,12 @@ export const OverviewDrawer: React.FC<OverviewDrawerProps> = ({ onClose, onNavig
               id="overview-chapter-finishes"
               className={`overview-slide-inner split-equal ${slideDir === 'prev' ? 'is-prev' : ''}`}
               style={{
-                gridTemplateColumns: 'minmax(300px, 46%) minmax(0, 1fr)',
-                gap: 'clamp(24px, 3.6vw, 48px)',
+                gridTemplateColumns: 'minmax(360px, 49%) minmax(0, 1fr)',
+                gap: 'clamp(18px, 2.4vw, 30px)',
                 alignItems: 'center',
               }}
             >
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
                 <div className="overview-sketch-frame" style={{ gridColumn: '1 / -1' }}>
                   <img
                     src="./assets/07_Overview_Sketches/Ekaanta_3BHK_Master Bedroom_01.jpg"
@@ -1139,22 +1139,22 @@ export const OverviewDrawer: React.FC<OverviewDrawerProps> = ({ onClose, onNavig
 
               <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
                 <div>
-                  <span className="eyebrow-paper" style={{ color: '#4e535e' }}>
+                  <span className="eyebrow-paper" style={{ fontSize: 11.5, color: '#4e535e' }}>
                     Sutra · The Signature Finish &amp; Specifications
                   </span>
                   <h3
                     className="font-geometric"
                     style={{
-                      fontSize: 'clamp(22px, 2.1vw, 28px)',
+                      fontSize: 'clamp(25px, 2.4vw, 33px)',
                       fontWeight: 500,
-                      letterSpacing: '0.11em',
+                      letterSpacing: '0.1em',
                       textTransform: 'uppercase',
                       marginTop: 6,
                     }}
                   >
                     Tactile Palette &amp; Tower Matrix
                   </h3>
-                  <p style={{ fontSize: 13.5, color: 'var(--ink-secondary)', marginTop: 8, lineHeight: 1.65 }}>
+                  <p style={{ fontSize: 15, color: 'var(--ink-secondary)', marginTop: 8, lineHeight: 1.62 }}>
                     Crafted with travertine and marble-textured surfaces, warm fluted timber millwork, brushed bronze
                     bathware, and modular kitchens — paired below with key architectural specifications.
                   </p>
@@ -1176,16 +1176,16 @@ export const OverviewDrawer: React.FC<OverviewDrawerProps> = ({ onClose, onNavig
                           alignItems: 'center',
                           gap: 6,
                           color: '#4e535e',
-                          fontSize: 10,
+                          fontSize: 11,
                           fontWeight: 600,
-                          letterSpacing: '0.14em',
+                          letterSpacing: '0.12em',
                           textTransform: 'uppercase',
                         }}
                       >
-                        <Icon size={13} />
+                        <Icon size={14} />
                         <span>{label}</span>
                       </div>
-                      <div style={{ fontSize: 13.5, fontWeight: 600, color: 'var(--ink-primary)', marginTop: 5 }}>
+                      <div style={{ fontSize: 15, fontWeight: 600, color: 'var(--ink-primary)', marginTop: 5 }}>
                         {value}
                       </div>
                     </div>
@@ -1227,31 +1227,31 @@ export const OverviewDrawer: React.FC<OverviewDrawerProps> = ({ onClose, onNavig
               id="overview-connectivity-chapter"
               className={`overview-slide-inner split-left-nav ${slideDir === 'prev' ? 'is-prev' : ''}`}
               style={{
-                gridTemplateColumns: 'minmax(300px, 38%) minmax(0, 1fr)',
-                gap: 32,
+                gridTemplateColumns: 'minmax(300px, 35%) minmax(0, 1fr)',
+                gap: 18,
                 alignItems: 'stretch',
               }}
             >
-              <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: 16 }}>
+              <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: 12 }}>
                 <div>
-                  <span className="eyebrow-paper" style={{ color: '#4e535e' }}>5–10 km MMR Growth Matrix</span>
+                  <span className="eyebrow-paper" style={{ fontSize: 11, color: '#4e535e' }}>5–10 km MMR Growth Matrix</span>
                   <h3
                     className="font-geometric"
                     style={{
-                      fontSize: 'clamp(22px, 2.3vw, 30px)',
+                      fontSize: 'clamp(25px, 2.5vw, 35px)',
                       fontWeight: 500,
                       letterSpacing: '0.1em',
                       textTransform: 'uppercase',
                       color: 'var(--ink-primary)',
-                      marginTop: 8,
-                      lineHeight: 1.25,
+                      marginTop: 6,
+                      lineHeight: 1.22,
                     }}
                   >
                     Seamlessly Connected,
                     <br />
                     Serenely Apart
                   </h3>
-                  <p style={{ fontSize: 13.5, color: 'var(--ink-secondary)', marginTop: 10, lineHeight: 1.65 }}>
+                  <p style={{ fontSize: 14.5, color: 'var(--ink-secondary)', marginTop: 8, lineHeight: 1.6 }}>
                     Directly opposite Traffic Garden in Kanakia, Mira Road East anchors fast regional links across
                     Mumbai Metro Line 9, Western Express Highway (NH-48), Western Suburban Rail, Vasai Creek, and
                     Ghodbunder Road linking Thane, Borivali, and CSMIA.
@@ -1279,7 +1279,7 @@ export const OverviewDrawer: React.FC<OverviewDrawerProps> = ({ onClose, onNavig
                         gap: 12,
                         paddingBottom: 5,
                         borderBottom: '1px solid var(--border-paper-subtle)',
-                        fontSize: 12.2,
+                        fontSize: 13.4,
                       }}
                     >
                       <span style={{ color: 'var(--ink-primary)', fontWeight: 500 }}>{item.label}</span>
@@ -1321,7 +1321,7 @@ export const OverviewDrawer: React.FC<OverviewDrawerProps> = ({ onClose, onNavig
                   padding: 0,
                   overflow: 'hidden',
                   position: 'relative',
-                  minHeight: 410,
+                  minHeight: 'min(70vh, 620px)',
                   display: 'flex',
                 }}
               >
@@ -1380,8 +1380,8 @@ export const OverviewDrawer: React.FC<OverviewDrawerProps> = ({ onClose, onNavig
               id="overview-chapter-legacy"
               className={`overview-slide-inner split-right-schedule ${slideDir === 'prev' ? 'is-prev' : ''}`}
               style={{
-                gridTemplateColumns: 'minmax(320px, 60%) minmax(0, 1fr)',
-                gap: 'clamp(24px, 3.6vw, 48px)',
+                gridTemplateColumns: 'minmax(360px, 63%) minmax(0, 1fr)',
+                gap: 'clamp(18px, 2.4vw, 30px)',
                 alignItems: 'center',
               }}
             >
@@ -1417,27 +1417,27 @@ export const OverviewDrawer: React.FC<OverviewDrawerProps> = ({ onClose, onNavig
                         textAlign: 'center',
                       }}
                     >
-                      <div style={{ fontSize: 10, fontWeight: 700, letterSpacing: '0.14em' }}>{panel.title}</div>
-                      <div style={{ fontSize: 8.5, letterSpacing: '0.16em', color: '#4e535e', marginTop: 2 }}>{panel.sub}</div>
+                      <div style={{ fontSize: 11.5, fontWeight: 700, letterSpacing: '0.13em' }}>{panel.title}</div>
+                      <div style={{ fontSize: 9.5, letterSpacing: '0.15em', color: '#4e535e', marginTop: 2 }}>{panel.sub}</div>
                     </div>
                   </div>
                 ))}
               </div>
 
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 20, textAlign: 'right' }}>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 18, textAlign: 'right' }}>
                 <div>
-                  <span className="eyebrow-paper" style={{ color: '#4e535e' }}>
+                  <span className="eyebrow-paper" style={{ fontSize: 11.5, color: '#4e535e' }}>
                     Since 1982 · {projectData.project.launchTimeline}
                   </span>
                   <h3
                     className="font-geometric"
                     style={{
-                      fontSize: 'clamp(22px, 2.2vw, 30px)',
+                      fontSize: 'clamp(26px, 2.6vw, 38px)',
                       fontWeight: 500,
-                      letterSpacing: '0.12em',
+                      letterSpacing: '0.11em',
                       textTransform: 'uppercase',
                       color: 'var(--ink-primary)',
-                      lineHeight: 1.38,
+                      lineHeight: 1.32,
                       marginTop: 8,
                     }}
                   >
@@ -1448,7 +1448,7 @@ export const OverviewDrawer: React.FC<OverviewDrawerProps> = ({ onClose, onNavig
                   <p
                     className="font-geometric"
                     style={{
-                      fontSize: 13.5,
+                      fontSize: 15.5,
                       letterSpacing: '0.1em',
                       textTransform: 'uppercase',
                       color: '#343842',
@@ -1464,14 +1464,14 @@ export const OverviewDrawer: React.FC<OverviewDrawerProps> = ({ onClose, onNavig
                 </div>
 
                 <div className="paper-frame" style={{ padding: 16, textAlign: 'left', display: 'grid', gap: 8, borderColor: 'rgba(23, 26, 32, 0.16)' }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12, color: 'var(--ink-secondary)' }}>
-                    <MapPin size={13} style={{ color: '#171a20', flexShrink: 0 }} />
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 13.5, color: 'var(--ink-secondary)' }}>
+                    <MapPin size={14} style={{ color: '#171a20', flexShrink: 0 }} />
                     <span>{projectData.project.location}</span>
                   </div>
-                  <div style={{ fontSize: 12, color: 'var(--ink-secondary)' }}>
+                  <div style={{ fontSize: 13.5, color: 'var(--ink-secondary)' }}>
                     <strong>Developers:</strong> {projectData.project.developer} · <strong>Partner:</strong> NAAUV
                   </div>
-                  <div style={{ fontSize: 12, color: 'var(--ink-secondary)' }}>
+                  <div style={{ fontSize: 13.5, color: 'var(--ink-secondary)' }}>
                     <strong>Private Preview Desk:</strong>{' '}
                     <span style={{ color: '#171a20', fontWeight: 600 }}>
                       {projectData.project.enquiryPhones.join(' · ')}
@@ -1555,7 +1555,7 @@ export const OverviewDrawer: React.FC<OverviewDrawerProps> = ({ onClose, onNavig
             <span
               className="font-geometric"
               style={{
-                fontSize: 11,
+                fontSize: 12,
                 fontWeight: 600,
                 letterSpacing: '0.14em',
                 textTransform: 'uppercase',

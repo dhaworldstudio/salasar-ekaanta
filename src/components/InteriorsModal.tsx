@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { X, ChevronLeft, ChevronRight, LayoutGrid, Eye, Image as ImageIcon, ExternalLink } from 'lucide-react';
 import { projectData } from '../data/projectData';
 
@@ -21,6 +21,11 @@ export const InteriorsModal: React.FC<InteriorsModalProps> = ({
   const [config, setConfig] = useState<'2bhk' | '3bhk'>(initialConfig);
   const [roomFilter, setRoomFilter] = useState<string>(initialRoomFilter);
   const [selectedIdx, setSelectedIdx] = useState(0);
+
+  const sectionRef = useRef<HTMLElement | null>(null);
+  const wheelAccumRef = useRef(0);
+  const lastWheelAtRef = useRef(0);
+  const wheelLockUntilRef = useRef(0);
 
   const items = projectData.interiors[config];
   const roomTypes = useMemo(
@@ -61,9 +66,49 @@ export const InteriorsModal: React.FC<InteriorsModalProps> = ({
     return () => window.removeEventListener('keydown', onKey);
   }, [filtered.length, onClose, viewMode]);
 
+  useEffect(() => {
+    const el = sectionRef.current;
+    if (!el || viewMode !== 'renders' || filtered.length <= 1) return;
+
+    const handleWheel = (e: WheelEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (target?.closest('.filmstrip-scroll') && Math.abs(e.deltaX) > Math.abs(e.deltaY)) {
+        return;
+      }
+      e.preventDefault();
+      e.stopPropagation();
+
+      const now = performance.now();
+      if (now < wheelLockUntilRef.current) return;
+
+      const delta = Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
+      if (Math.abs(delta) < 2) return;
+
+      if (
+        now - lastWheelAtRef.current > 180 ||
+        (wheelAccumRef.current !== 0 && Math.sign(delta) !== Math.sign(wheelAccumRef.current))
+      ) {
+        wheelAccumRef.current = 0;
+      }
+      lastWheelAtRef.current = now;
+      wheelAccumRef.current += delta;
+
+      if (Math.abs(wheelAccumRef.current) >= 34) {
+        const dir = wheelAccumRef.current > 0 ? 1 : -1;
+        setSelectedIdx((i) => (i + dir + filtered.length) % filtered.length);
+        wheelAccumRef.current = 0;
+        wheelLockUntilRef.current = now + 260;
+      }
+    };
+
+    el.addEventListener('wheel', handleWheel, { passive: false });
+    return () => el.removeEventListener('wheel', handleWheel);
+  }, [filtered.length, viewMode]);
+
   return (
     <div className="overlay-backdrop" onClick={onClose}>
       <section
+        ref={sectionRef}
         id="interiors-modal"
         className="fullscreen-modal dark-modal"
         onClick={(e) => e.stopPropagation()}
@@ -103,8 +148,10 @@ export const InteriorsModal: React.FC<InteriorsModalProps> = ({
           ) : (
             active && (
               <img
+                key={active.src}
                 src={active.src}
                 alt={active.title}
+                className="gallery-slide-img"
                 style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
               />
             )
@@ -292,13 +339,18 @@ export const InteriorsModal: React.FC<InteriorsModalProps> = ({
                         {active.title}
                       </h2>
                     </div>
-                    <span style={{ fontSize: 12.5, color: 'var(--text-secondary)' }}>
-                      {selectedIdx + 1} / {filtered.length}
-                    </span>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: 12.5, color: 'var(--text-secondary)', fontVariantNumeric: 'tabular-nums' }}>
+                      <span style={{ fontSize: 10.5, letterSpacing: '0.1em', textTransform: 'uppercase', opacity: 0.72 }}>
+                        Scroll mouse · ← / →
+                      </span>
+                      <span style={{ color: '#fff', fontWeight: 500 }}>
+                        {selectedIdx + 1} / {filtered.length}
+                      </span>
+                    </div>
                   </div>
                 )}
 
-                <div className="no-scrollbar" style={{ display: 'flex', gap: 8, overflowX: 'auto', paddingBottom: 2 }}>
+                <div className="no-scrollbar filmstrip-scroll" style={{ display: 'flex', gap: 8, overflowX: 'auto', paddingBottom: 2 }}>
                   {filtered.map((item, idx) => (
                     <button
                       key={item.src}

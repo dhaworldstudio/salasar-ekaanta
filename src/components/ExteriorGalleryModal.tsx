@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { X, ChevronLeft, ChevronRight, Grid, Maximize } from 'lucide-react';
 import { projectData } from '../data/projectData';
 
@@ -17,6 +17,11 @@ export const ExteriorGalleryModal: React.FC<ExteriorGalleryModalProps> = ({ onCl
   const [selectedIdx, setSelectedIdx] = useState(0);
   const [viewMode, setViewMode] = useState<'lightbox' | 'grid'>('lightbox');
 
+  const sectionRef = useRef<HTMLElement | null>(null);
+  const wheelAccumRef = useRef(0);
+  const lastWheelAtRef = useRef(0);
+  const wheelLockUntilRef = useRef(0);
+
   const filtered = useMemo(
     () => (category === 'All' ? items : items.filter((i) => i.category === category)),
     [category, items]
@@ -29,7 +34,7 @@ export const ExteriorGalleryModal: React.FC<ExteriorGalleryModalProps> = ({ onCl
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
-      if (viewMode === 'lightbox') {
+      if (viewMode === 'lightbox' && filtered.length > 0) {
         if (e.key === 'ArrowRight') setSelectedIdx((i) => (i + 1) % filtered.length);
         if (e.key === 'ArrowLeft') setSelectedIdx((i) => (i - 1 + filtered.length) % filtered.length);
       }
@@ -38,11 +43,51 @@ export const ExteriorGalleryModal: React.FC<ExteriorGalleryModalProps> = ({ onCl
     return () => window.removeEventListener('keydown', onKey);
   }, [filtered.length, onClose, viewMode]);
 
+  useEffect(() => {
+    const el = sectionRef.current;
+    if (!el || viewMode !== 'lightbox' || filtered.length <= 1) return;
+
+    const handleWheel = (e: WheelEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (target?.closest('.filmstrip-scroll') && Math.abs(e.deltaX) > Math.abs(e.deltaY)) {
+        return;
+      }
+      e.preventDefault();
+      e.stopPropagation();
+
+      const now = performance.now();
+      if (now < wheelLockUntilRef.current) return;
+
+      const delta = Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
+      if (Math.abs(delta) < 2) return;
+
+      if (
+        now - lastWheelAtRef.current > 180 ||
+        (wheelAccumRef.current !== 0 && Math.sign(delta) !== Math.sign(wheelAccumRef.current))
+      ) {
+        wheelAccumRef.current = 0;
+      }
+      lastWheelAtRef.current = now;
+      wheelAccumRef.current += delta;
+
+      if (Math.abs(wheelAccumRef.current) >= 34) {
+        const dir = wheelAccumRef.current > 0 ? 1 : -1;
+        setSelectedIdx((i) => (i + dir + filtered.length) % filtered.length);
+        wheelAccumRef.current = 0;
+        wheelLockUntilRef.current = now + 260;
+      }
+    };
+
+    el.addEventListener('wheel', handleWheel, { passive: false });
+    return () => el.removeEventListener('wheel', handleWheel);
+  }, [filtered.length, viewMode]);
+
   const current = filtered[selectedIdx] ?? filtered[0];
 
   return (
     <div className="overlay-backdrop" onClick={onClose}>
       <section
+        ref={sectionRef}
         id="exterior-gallery-modal"
         className="fullscreen-modal dark-modal"
         onClick={(e) => e.stopPropagation()}
@@ -51,8 +96,10 @@ export const ExteriorGalleryModal: React.FC<ExteriorGalleryModalProps> = ({ onCl
         {viewMode === 'lightbox' && current ? (
           <div style={{ position: 'relative', width: '100%', height: '100%', overflow: 'hidden', background: '#050608' }}>
             <img
+              key={current.src}
               src={current.src}
               alt={current.title}
+              className="gallery-slide-img"
               style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
             />
 
@@ -170,12 +217,17 @@ export const ExteriorGalleryModal: React.FC<ExteriorGalleryModalProps> = ({ onCl
                     {current.title}
                   </h2>
                 </div>
-                <div style={{ fontSize: 12.5, color: 'var(--text-secondary)', fontVariantNumeric: 'tabular-nums' }}>
-                  {selectedIdx + 1} / {filtered.length}
+                <div style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: 12.5, color: 'var(--text-secondary)', fontVariantNumeric: 'tabular-nums' }}>
+                  <span style={{ fontSize: 10.5, letterSpacing: '0.1em', textTransform: 'uppercase', opacity: 0.72 }}>
+                    Scroll mouse · ← / →
+                  </span>
+                  <span style={{ color: '#fff', fontWeight: 500 }}>
+                    {selectedIdx + 1} / {filtered.length}
+                  </span>
                 </div>
               </div>
 
-              <div className="no-scrollbar" style={{ display: 'flex', gap: 8, overflowX: 'auto', paddingBottom: 2 }}>
+              <div className="no-scrollbar filmstrip-scroll" style={{ display: 'flex', gap: 8, overflowX: 'auto', paddingBottom: 2 }}>
                 {filtered.map((item, idx) => (
                   <button
                     key={item.src}
