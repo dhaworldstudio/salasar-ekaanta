@@ -219,6 +219,7 @@ export const ViewsConnectivityModal: React.FC<ViewsConnectivityModalProps> = ({
         id="tab-360-panorama"
         type="button"
         role="tab"
+        data-cursor="360°"
         aria-selected={activeTab === 'drone360'}
         className={`lighting-toggle__opt ${activeTab === 'drone360' ? 'active' : ''}`}
         onClick={() => setActiveTab('drone360')}
@@ -230,6 +231,7 @@ export const ViewsConnectivityModal: React.FC<ViewsConnectivityModalProps> = ({
         id="tab-live-tours"
         type="button"
         role="tab"
+        data-cursor="360°"
         aria-selected={activeTab === 'livetours'}
         className={`lighting-toggle__opt ${activeTab === 'livetours' ? 'active' : ''}`}
         onClick={() => setActiveTab('livetours')}
@@ -241,6 +243,7 @@ export const ViewsConnectivityModal: React.FC<ViewsConnectivityModalProps> = ({
         id="tab-interior-360"
         type="button"
         role="tab"
+        data-cursor="360°"
         aria-selected={activeTab === 'interior360'}
         className={`lighting-toggle__opt ${activeTab === 'interior360' ? 'active' : ''}`}
         onClick={() => setActiveTab('interior360')}
@@ -252,6 +255,7 @@ export const ViewsConnectivityModal: React.FC<ViewsConnectivityModalProps> = ({
         id="tab-walkthrough"
         type="button"
         role="tab"
+        data-cursor="PLAY"
         aria-selected={activeTab === 'walkthrough'}
         className={`lighting-toggle__opt ${activeTab === 'walkthrough' ? 'active' : ''}`}
         onClick={() => setActiveTab('walkthrough')}
@@ -284,7 +288,7 @@ export const ViewsConnectivityModal: React.FC<ViewsConnectivityModalProps> = ({
         {/* Drone 360° Full-Bleed Edge-to-Edge Viewport (matching Rustomjee 360° frame) */}
         {activeTab === 'drone360' ? (
           <div style={{ position: 'relative', width: '100%', height: '100%', overflow: 'hidden', background: '#05070a' }}>
-            <div ref={panoContainerRef} style={{ width: '100%', height: '100%' }} />
+            <div ref={panoContainerRef} data-cursor="DRAG" style={{ width: '100%', height: '100%' }} />
 
             {/* Top Floating Bar */}
             <div

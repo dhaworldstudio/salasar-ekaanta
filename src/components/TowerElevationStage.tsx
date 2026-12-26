@@ -162,6 +162,7 @@ export const TowerElevationStage: React.FC<TowerElevationStageProps> = ({
                 id={`zone-poly-${zone.id}`}
                 data-zone-id={zone.id}
                 data-zone-kind={zone.kind}
+                data-cursor="VIEW"
                 points={pointsAttr}
                 fill={getZoneFill(zone, isHighlighted, isDim)}
                 stroke={getZoneStroke(zone, isHighlighted)}
@@ -200,6 +201,7 @@ export const TowerElevationStage: React.FC<TowerElevationStageProps> = ({
         <button
           id="floor-sky-callout"
           type="button"
+          data-cursor="VIEW"
           className={`floor-sky-callout ${lighting === 'golden' ? 'is-sunset' : ''}`}
           style={{ top: `${calloutTopPercent}%` }}
           onClick={() => onSelectZone(calloutZone)}

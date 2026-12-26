@@ -186,6 +186,7 @@ export const InteriorsModal: React.FC<InteriorsModalProps> = ({
                   id="interior-mode-tour360"
                   type="button"
                   role="tab"
+                  data-cursor="360°"
                   aria-selected={viewMode === 'tour360'}
                   className={`lighting-toggle__opt ${viewMode === 'tour360' ? 'active' : ''}`}
                   onClick={() => setViewMode('tour360')}

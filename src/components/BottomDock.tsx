@@ -27,10 +27,15 @@ interface BottomDockProps {
   onSelect: (tab: DockTab) => void;
 }
 
-const DOCK_ITEMS: { id: DockTab; label: string; icon: React.ComponentType<{ size?: number; strokeWidth?: number }> }[] = [
+const DOCK_ITEMS: {
+  id: DockTab;
+  label: string;
+  dataCursor?: string;
+  icon: React.ComponentType<{ size?: number; strokeWidth?: number }>;
+}[] = [
   { id: 'home', label: 'Home', icon: Home },
   { id: 'overview', label: 'Features', icon: Building2 },
-  { id: 'views360', label: '360° & Film', icon: Compass },
+  { id: 'views360', label: '360° & Film', dataCursor: '360°', icon: Compass },
   { id: 'exterior', label: 'Amenities', icon: Trees },
   { id: 'floorplans', label: 'Plans & Iso', icon: LayoutGrid },
   { id: 'topfloor', label: 'Sky Club', icon: Sparkles },
@@ -43,7 +48,7 @@ export const BottomDock: React.FC<BottomDockProps> = ({ activeTab, onSelect }) =
   return (
     <nav className="bottom-dock-wrap" aria-label="Primary architectural navigation">
       <div className="bottom-dock no-scrollbar">
-        {DOCK_ITEMS.map(({ id, label, icon: Icon }) => {
+        {DOCK_ITEMS.map(({ id, label, dataCursor, icon: Icon }) => {
           const active = activeTab === id;
           return (
             <button
@@ -51,6 +56,7 @@ export const BottomDock: React.FC<BottomDockProps> = ({ activeTab, onSelect }) =
               id={`dock-${id}`}
               type="button"
               className={`dock-item ${active ? 'active' : ''}`}
+              data-cursor={dataCursor}
               onClick={() => onSelect(id)}
               aria-pressed={active}
               aria-label={label}

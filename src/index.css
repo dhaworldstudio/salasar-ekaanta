@@ -1924,8 +1924,9 @@ a {
 }
 
 /* ==========================================================================
-   White Custom Mouse Cursor (Instant Smooth Outer Circle + Following Inner Dot)
-   Circle scales up automatically on links/buttons and hides on touch devices.
+   White Custom Mouse Cursor (Dhaworld Reference Animation)
+   34px smooth trailing outer circle -> 48px link -> 82px frosted labeled circle,
+   paired with 7px white inner dot following smoothly. Hides on touch devices.
    ========================================================================== */
 html.has-custom-cursor,
 html.has-custom-cursor * {
@@ -1936,127 +1937,160 @@ html.has-custom-cursor iframe {
   cursor: auto !important;
 }
 
-.custom-cursor-layer {
+.custom-cursor {
   position: fixed;
-  inset: 0;
+  top: 0;
+  left: 0;
   z-index: 20000;
   pointer-events: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  will-change: transform;
   opacity: 0;
   transition: opacity 0.2s ease;
 }
 
-.custom-cursor-layer.is-visible {
+.custom-cursor.is-visible {
   opacity: 1;
 }
 
-.custom-cursor__ring {
-  position: fixed;
-  top: 0;
-  left: 0;
-  pointer-events: none;
-  will-change: transform;
-  transition: transform 0.08s cubic-bezier(0.16, 1, 0.3, 1);
+.custom-cursor.is-hidden {
+  opacity: 0;
 }
 
-.custom-cursor__dot {
-  position: fixed;
-  top: 0;
-  left: 0;
-  pointer-events: none;
-  will-change: transform;
-}
-
-.custom-cursor__ring-core {
-  display: block;
-  width: 36px;
-  height: 36px;
-  border-radius: 999px;
-  border: 1.5px solid rgba(255, 255, 255, 0.95);
-  background: rgba(255, 255, 255, 0.04);
-  box-shadow:
-    0 0 0 1px rgba(10, 11, 14, 0.24),
-    0 0 12px rgba(255, 255, 255, 0.16);
-  transform: translate(-50%, -50%) scale(1);
+.cursor-ring {
+  width: 34px;
+  height: 34px;
+  margin-left: -17px;
+  margin-top: -17px;
+  border-radius: 9999px;
+  border: 1.25px solid rgba(255, 255, 255, 0.78);
+  background: rgba(11, 11, 13, 0.06);
+  box-shadow: 0 0 0 1px rgba(10, 11, 14, 0.16);
+  display: flex;
+  align-items: center;
+  justify-content: center;
   transition:
-    transform 0.24s var(--ease-luxury),
-    border-color 0.2s ease,
-    background-color 0.2s ease,
-    box-shadow 0.2s ease;
+    width 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    height 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    margin 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.3s ease,
+    border-color 0.3s ease,
+    box-shadow 0.3s ease,
+    opacity 0.2s ease;
 }
 
-.custom-cursor__dot-core {
+.cursor-label {
+  font-family: var(--font-geometric);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  color: #ffffff;
+  white-space: nowrap;
+  text-transform: uppercase;
+  opacity: 0;
+  transform: scale(0.8);
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
+.cursor-dot {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 20001;
+  pointer-events: none;
+  will-change: transform;
+  opacity: 0;
+  transition: transform 0.2s ease, opacity 0.2s ease;
+}
+
+.cursor-dot.is-visible {
+  opacity: 1;
+}
+
+.cursor-dot.is-hidden {
+  opacity: 0;
+}
+
+.cursor-dot__core {
   display: block;
   width: 7px;
   height: 7px;
-  border-radius: 999px;
-  background: #ffffff;
+  margin-left: -3.5px;
+  margin-top: -3.5px;
+  border-radius: 9999px;
+  background-color: #ffffff;
   box-shadow:
-    0 0 0 1.5px rgba(10, 11, 14, 0.32),
-    0 0 10px rgba(255, 255, 255, 0.65);
-  transform: translate(-50%, -50%) scale(1);
-  transition:
-    transform 0.18s var(--ease-luxury),
-    background-color 0.2s ease,
-    box-shadow 0.2s ease;
+    0 0 0 1.5px rgba(10, 11, 14, 0.3),
+    0 0 8px rgba(255, 255, 255, 0.55);
+  transform: scale(1);
+  transition: opacity 0.2s ease, transform 0.2s ease, background-color 0.2s ease;
 }
 
-.custom-cursor-layer.is-hovering .custom-cursor__ring-core {
-  transform: translate(-50%, -50%) scale(1.65);
-  border-color: #ffffff;
-  background: rgba(255, 255, 255, 0.15);
+.cursor-dot.is-hidden .cursor-dot__core {
+  opacity: 0;
+  transform: scale(0.2);
+}
+
+/* Hovering standard links / buttons -> 48x48 smooth expansion */
+.custom-cursor.is-link .cursor-ring {
+  width: 48px;
+  height: 48px;
+  margin-left: -24px;
+  margin-top: -24px;
+  border-color: rgba(255, 255, 255, 0.96);
+  background: rgba(255, 255, 255, 0.1);
   box-shadow:
-    0 0 22px rgba(255, 255, 255, 0.28),
-    0 0 0 1px rgba(10, 11, 14, 0.22);
+    0 0 18px rgba(255, 255, 255, 0.2),
+    0 0 0 1px rgba(10, 11, 14, 0.18);
 }
 
-.custom-cursor-layer.is-hovering .custom-cursor__dot-core {
-  transform: translate(-50%, -50%) scale(0.85);
-  background: #ffffff;
-}
-
-.custom-cursor-layer.is-pressed .custom-cursor__ring-core {
-  transform: translate(-50%, -50%) scale(1.24);
-}
-
-.custom-cursor-layer.is-hovering.is-pressed .custom-cursor__ring-core {
-  transform: translate(-50%, -50%) scale(1.38);
-}
-
-.custom-cursor-layer.is-pressed .custom-cursor__dot-core {
-  transform: translate(-50%, -50%) scale(0.7);
-}
-
-/* Preserve pure white cursor over light paper drawers with subtle dark outline halo */
-.custom-cursor-layer.is-on-paper .custom-cursor__ring-core {
+/* Hovering labeled targets (360° / VIEW / PLAY / DRAG) -> 82x82 frosted lens + label */
+.custom-cursor.is-labeled .cursor-ring {
+  width: 82px;
+  height: 82px;
+  margin-left: -41px;
+  margin-top: -41px;
+  background: rgba(11, 11, 13, 0.82);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
   border-color: #ffffff;
-  background: rgba(23, 26, 32, 0.05);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+}
+
+.custom-cursor.is-labeled .cursor-label {
+  opacity: 1;
+  transform: scale(1);
+}
+
+/* Keep crisp white contrast over light cream paper drawers */
+.custom-cursor.is-on-paper:not(.is-labeled) .cursor-ring {
+  border-color: #ffffff;
+  background: rgba(23, 26, 32, 0.06);
   box-shadow:
     0 0 0 1.25px rgba(23, 26, 32, 0.45),
     inset 0 0 0 1px rgba(23, 26, 32, 0.22),
-    0 2px 10px rgba(23, 26, 32, 0.2);
+    0 2px 10px rgba(23, 26, 32, 0.18);
 }
 
-.custom-cursor-layer.is-on-paper .custom-cursor__dot-core {
-  background: #ffffff;
+.custom-cursor.is-on-paper.is-link .cursor-ring {
+  background: rgba(23, 26, 32, 0.14);
+  box-shadow:
+    0 0 0 1.5px rgba(23, 26, 32, 0.5),
+    0 4px 16px rgba(23, 26, 32, 0.22);
+}
+
+.cursor-dot.is-on-paper .cursor-dot__core {
+  background-color: #ffffff;
   box-shadow:
     0 0 0 1.5px rgba(23, 26, 32, 0.55),
     0 1px 5px rgba(23, 26, 32, 0.28);
 }
 
-.custom-cursor-layer.is-on-paper.is-hovering .custom-cursor__ring-core {
-  border-color: #ffffff;
-  background: rgba(23, 26, 32, 0.14);
-  box-shadow:
-    0 0 0 1.5px rgba(23, 26, 32, 0.5),
-    0 4px 16px rgba(23, 26, 32, 0.24);
-}
-
-.custom-cursor-layer.is-on-paper.is-hovering .custom-cursor__dot-core {
-  background: #ffffff;
-}
-
 @media (hover: none), (pointer: coarse) {
-  .custom-cursor-layer {
+  .custom-cursor,
+  .cursor-dot {
     display: none !important;
   }
 
@@ -2067,9 +2101,10 @@ html.has-custom-cursor iframe {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .custom-cursor__ring,
-  .custom-cursor__ring-core,
-  .custom-cursor__dot-core {
+  .cursor-ring,
+  .cursor-label,
+  .cursor-dot,
+  .cursor-dot__core {
     transition-duration: 0.05s;
   }
 }

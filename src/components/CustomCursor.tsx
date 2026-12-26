@@ -16,7 +16,6 @@ const INTERACTIVE_SELECTOR = [
   '.overview-sketch-reveal',
   '.overview-map-frame',
   '.overview-progress-seg',
-  '[data-cursor="pointer"]',
 ].join(', ');
 
 function detectTouchOnlyEnvironment(): boolean {
@@ -32,16 +31,16 @@ function detectTouchOnlyEnvironment(): boolean {
 export const CustomCursor: React.FC = () => {
   const [disabledForTouch, setDisabledForTouch] = useState<boolean>(detectTouchOnlyEnvironment);
 
-  const rootRef = useRef<HTMLDivElement | null>(null);
+  const cursorWrapRef = useRef<HTMLDivElement | null>(null);
+  const labelRef = useRef<HTMLSpanElement | null>(null);
   const dotRef = useRef<HTMLDivElement | null>(null);
-  const ringRef = useRef<HTMLDivElement | null>(null);
 
   const targetRef = useRef({ x: -120, y: -120 });
-  const dotPosRef = useRef({ x: -120, y: -120 });
+  const ringPosRef = useRef({ x: -120, y: -120 });
   const hasMovedRef = useRef(false);
   const visibleRef = useRef(false);
-  const hoverRef = useRef(false);
-  const pressedRef = useRef(false);
+  const modeRef = useRef<'default' | 'link' | 'labeled'>('default');
+  const labelTextRef = useRef('');
   const onPaperRef = useRef(false);
   const lastTouchTimeRef = useRef(0);
 
@@ -77,36 +76,69 @@ export const CustomCursor: React.FC = () => {
 
     html.classList.add('has-custom-cursor');
 
-    const syncClasses = () => {
-      const el = rootRef.current;
-      if (!el) return;
-      el.classList.toggle('is-visible', visibleRef.current);
-      el.classList.toggle('is-hovering', hoverRef.current);
-      el.classList.toggle('is-pressed', pressedRef.current);
-      el.classList.toggle('is-on-paper', onPaperRef.current);
-      el.dataset.hover = hoverRef.current ? 'true' : 'false';
-      el.dataset.visible = visibleRef.current ? 'true' : 'false';
+    const syncState = () => {
+      const wrap = cursorWrapRef.current;
+      const dot = dotRef.current;
+      const lbl = labelRef.current;
+      if (!wrap || !dot) return;
+
+      const isVisible = visibleRef.current;
+      const isLink = modeRef.current === 'link';
+      const isLabeled = modeRef.current === 'labeled';
+
+      wrap.classList.toggle('is-visible', isVisible);
+      wrap.classList.toggle('is-hidden', !isVisible);
+      wrap.classList.toggle('is-link', isLink);
+      wrap.classList.toggle('is-labeled', isLabeled);
+      wrap.classList.toggle('is-on-paper', onPaperRef.current);
+      wrap.dataset.hover = isLink || isLabeled ? 'true' : 'false';
+      wrap.dataset.mode = modeRef.current;
+      wrap.dataset.visible = isVisible ? 'true' : 'false';
+
+      dot.classList.toggle('is-visible', isVisible);
+      dot.classList.toggle('is-hidden', !isVisible || isLabeled);
+      dot.classList.toggle('is-on-paper', onPaperRef.current);
+
+      if (lbl && lbl.textContent !== labelTextRef.current) {
+        lbl.textContent = labelTextRef.current;
+      }
     };
 
     const evaluateTarget = (target: EventTarget | null) => {
       const element = target instanceof Element ? target : null;
       if (!element) {
-        hoverRef.current = false;
+        modeRef.current = 'default';
+        labelTextRef.current = '';
         onPaperRef.current = false;
-        syncClasses();
+        syncState();
         return;
       }
 
       if (element.tagName === 'IFRAME') {
         visibleRef.current = false;
-        hoverRef.current = false;
-        syncClasses();
+        modeRef.current = 'default';
+        labelTextRef.current = '';
+        syncState();
         return;
       }
 
-      hoverRef.current = Boolean(element.closest(INTERACTIVE_SELECTOR));
       onPaperRef.current = Boolean(element.closest('.paper-modal'));
-      syncClasses();
+
+      const dataCursorEl = element.closest('[data-cursor]');
+      const dataVal = dataCursorEl?.getAttribute('data-cursor')?.trim() ?? '';
+
+      if (dataVal && dataVal.toLowerCase() !== 'link') {
+        modeRef.current = 'labeled';
+        labelTextRef.current = dataVal;
+      } else if (dataVal.toLowerCase() === 'link' || element.closest(INTERACTIVE_SELECTOR)) {
+        modeRef.current = 'link';
+        labelTextRef.current = '';
+      } else {
+        modeRef.current = 'default';
+        labelTextRef.current = '';
+      }
+
+      syncState();
     };
 
     const updatePointer = (x: number, y: number, target: EventTarget | null) => {
@@ -115,15 +147,19 @@ export const CustomCursor: React.FC = () => {
 
       if (!hasMovedRef.current) {
         hasMovedRef.current = true;
-        dotPosRef.current.x = x;
-        dotPosRef.current.y = y;
-        if (dotRef.current) {
-          dotRef.current.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+        ringPosRef.current.x = x;
+        ringPosRef.current.y = y;
+        if (cursorWrapRef.current) {
+          cursorWrapRef.current.style.transform = `translate3d(${x}px, ${y}px, 0)`;
         }
-      }
-
-      if (ringRef.current) {
-        ringRef.current.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+        if (dotRef.current) {
+          dotRef.current.style.transition = 'none';
+          dotRef.current.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+          void dotRef.current.offsetWidth;
+          dotRef.current.style.transition = '';
+        }
+      } else if (dotRef.current) {
+        dotRef.current.style.transform = `translate3d(${x}px, ${y}px, 0)`;
       }
 
       visibleRef.current = true;
@@ -134,6 +170,7 @@ export const CustomCursor: React.FC = () => {
       if (e.pointerType === 'touch' || e.pointerType === 'pen') {
         lastTouchTimeRef.current = performance.now();
         visibleRef.current = false;
+        syncState();
         setDisabledForTouch(true);
         return;
       }
@@ -149,32 +186,24 @@ export const CustomCursor: React.FC = () => {
     const onTouchStart = () => {
       lastTouchTimeRef.current = performance.now();
       visibleRef.current = false;
-      hoverRef.current = false;
-      pressedRef.current = false;
+      modeRef.current = 'default';
+      labelTextRef.current = '';
       hasMovedRef.current = false;
-      syncClasses();
+      syncState();
       setDisabledForTouch(true);
     };
 
     const onPointerDown = (e: PointerEvent) => {
       if (e.pointerType === 'touch') {
         onTouchStart();
-        return;
       }
-      pressedRef.current = true;
-      syncClasses();
-    };
-
-    const onPointerUp = () => {
-      pressedRef.current = false;
-      syncClasses();
     };
 
     const onMouseLeave = () => {
       visibleRef.current = false;
-      hoverRef.current = false;
-      pressedRef.current = false;
-      syncClasses();
+      modeRef.current = 'default';
+      labelTextRef.current = '';
+      syncState();
     };
 
     const onScrollOrMutate = () => {
@@ -190,20 +219,21 @@ export const CustomCursor: React.FC = () => {
       const dt = Math.min(48, Math.max(4, now - lastTs));
       lastTs = now;
 
-      if (hasMovedRef.current && dotRef.current) {
-        const dx = targetRef.current.x - dotPosRef.current.x;
-        const dy = targetRef.current.y - dotPosRef.current.y;
+      if (hasMovedRef.current && cursorWrapRef.current) {
+        const dx = targetRef.current.x - ringPosRef.current.x;
+        const dy = targetRef.current.y - ringPosRef.current.y;
 
         if (Math.abs(dx) > 0.08 || Math.abs(dy) > 0.08) {
-          const ease = 1 - Math.exp(-dt * 0.0155);
-          dotPosRef.current.x += dx * ease;
-          dotPosRef.current.y += dy * ease;
+          // Matches smooth GSAP-like quickTo outer circle progression (~71% by 100ms)
+          const ease = 1 - Math.exp(-dt * 0.0145);
+          ringPosRef.current.x += dx * ease;
+          ringPosRef.current.y += dy * ease;
         } else {
-          dotPosRef.current.x = targetRef.current.x;
-          dotPosRef.current.y = targetRef.current.y;
+          ringPosRef.current.x = targetRef.current.x;
+          ringPosRef.current.y = targetRef.current.y;
         }
 
-        dotRef.current.style.transform = `translate3d(${dotPosRef.current.x.toFixed(2)}px, ${dotPosRef.current.y.toFixed(2)}px, 0)`;
+        cursorWrapRef.current.style.transform = `translate3d(${ringPosRef.current.x.toFixed(2)}px, ${ringPosRef.current.y.toFixed(2)}px, 0)`;
       }
 
       rafId = requestAnimationFrame(tick);
@@ -214,7 +244,6 @@ export const CustomCursor: React.FC = () => {
     window.addEventListener('pointermove', onPointerMove, { passive: true });
     window.addEventListener('mousemove', onMouseMove, { passive: true });
     window.addEventListener('pointerdown', onPointerDown, { passive: true });
-    window.addEventListener('pointerup', onPointerUp, { passive: true });
     window.addEventListener('touchstart', onTouchStart, { passive: true });
     window.addEventListener('blur', onMouseLeave);
     document.addEventListener('mouseleave', onMouseLeave);
@@ -226,7 +255,6 @@ export const CustomCursor: React.FC = () => {
       window.removeEventListener('pointermove', onPointerMove);
       window.removeEventListener('mousemove', onMouseMove);
       window.removeEventListener('pointerdown', onPointerDown);
-      window.removeEventListener('pointerup', onPointerUp);
       window.removeEventListener('touchstart', onTouchStart);
       window.removeEventListener('blur', onMouseLeave);
       document.removeEventListener('mouseleave', onMouseLeave);
@@ -234,7 +262,6 @@ export const CustomCursor: React.FC = () => {
     };
   }, [disabledForTouch]);
 
-  // Re-activate if user touches earlier on a hybrid laptop and then moves a real mouse later
   useEffect(() => {
     if (!disabledForTouch) return;
     if (detectTouchOnlyEnvironment()) return;
@@ -251,20 +278,23 @@ export const CustomCursor: React.FC = () => {
   if (disabledForTouch) return null;
 
   return (
-    <div
-      ref={rootRef}
-      id="custom-cursor"
-      className="custom-cursor-layer"
-      aria-hidden="true"
-      data-hover="false"
-      data-visible="false"
-    >
-      <div ref={ringRef} id="custom-cursor-ring" className="custom-cursor__ring">
-        <span className="custom-cursor__ring-core" />
+    <>
+      <div
+        ref={cursorWrapRef}
+        id="custom-cursor"
+        className="custom-cursor"
+        aria-hidden="true"
+        data-hover="false"
+        data-mode="default"
+        data-visible="false"
+      >
+        <div className="cursor-ring">
+          <span ref={labelRef} id="cursor-label" className="cursor-label" />
+        </div>
       </div>
-      <div ref={dotRef} id="custom-cursor-dot" className="custom-cursor__dot">
-        <span className="custom-cursor__dot-core" />
+      <div ref={dotRef} id="cursor-dot" className="cursor-dot" aria-hidden="true">
+        <span className="cursor-dot__core" />
       </div>
-    </div>
+    </>
   );
 };
