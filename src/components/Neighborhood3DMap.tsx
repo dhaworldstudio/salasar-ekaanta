@@ -87,8 +87,8 @@ const CAMERA_PRESETS: Record<
   },
   'region-10km': {
     label: '10 km Region',
-    pos: [-108, 108, 148],
-    target: [-10, 1.5, 18],
+    pos: [-240, 156, 285],
+    target: [14, 4, 72],
   },
   'metro-highway': {
     label: 'NH-48 & Metro 9',
@@ -502,6 +502,9 @@ export const Neighborhood3DMap: React.FC<Neighborhood3DMapProps> = ({
   const skyModeRef = useRef(skyMode);
   skyModeRef.current = skyMode;
 
+  const selectedLandmarkIdRef = useRef<string | null>(selectedLandmarkId);
+  selectedLandmarkIdRef.current = selectedLandmarkId;
+
   const visibleLandmarks = useMemo(() => {
     if (activeCategory === 'overview') return MAP_3D_LANDMARKS;
     return MAP_3D_LANDMARKS.filter((l) => l.category === activeCategory);
@@ -590,7 +593,7 @@ export const Neighborhood3DMap: React.FC<Neighborhood3DMapProps> = ({
     controls.maxPolarAngle = Math.PI * 0.468;
     controls.minPolarAngle = 0.12;
     controls.minDistance = 8;
-    controls.maxDistance = 330;
+    controls.maxDistance = 420;
     controls.update();
 
     const hemiLight = new THREE.HemisphereLight(0xf3f8ff, 0x3b4d3e, 1.15);
@@ -659,31 +662,31 @@ export const Neighborhood3DMap: React.FC<Neighborhood3DMapProps> = ({
       c.height = 256;
       const ctx = c.getContext('2d');
       if (ctx) {
-        ctx.fillStyle = isSunset ? '#2e3844' : '#9ac4c2';
+        ctx.fillStyle = isSunset ? '#252d36' : '#536d6a';
         ctx.fillRect(0, 0, 256, 256);
-        const cells = 4;
+        const cells = 6;
         const step = 256 / cells;
         for (let r = 0; r < cells; r++) {
           for (let col = 0; col < cells; col++) {
             const p = (r * 3 + col * 5) % 4;
             ctx.fillStyle = isSunset
               ? p === 0
-                ? '#394658'
+                ? '#2d3743'
                 : p === 1
-                  ? '#344150'
-                  : '#2b3642'
+                  ? '#28323d'
+                  : '#222b34'
               : p === 0
-                ? '#b8dddb'
+                ? '#5f7c79'
                 : p === 1
-                  ? '#c9ded4'
+                  ? '#68837c'
                   : p === 2
-                    ? '#a6cccf'
-                    : '#d2d4c2';
-            ctx.fillRect(col * step + 3, r * step + 3, step - 6, step - 6);
+                    ? '#526f72'
+                    : '#6c7a69';
+            ctx.fillRect(col * step + 2, r * step + 2, step - 4, step - 4);
           }
         }
-        ctx.strokeStyle = isSunset ? 'rgba(130, 122, 108, 0.5)' : 'rgba(214, 206, 186, 0.78)';
-        ctx.lineWidth = 3;
+        ctx.strokeStyle = isSunset ? 'rgba(90, 82, 70, 0.55)' : 'rgba(82, 74, 60, 0.72)';
+        ctx.lineWidth = 2.5;
         for (let i = 0; i <= cells; i++) {
           ctx.beginPath();
           ctx.moveTo(i * step, 0);
@@ -698,7 +701,7 @@ export const Neighborhood3DMap: React.FC<Neighborhood3DMapProps> = ({
       const tex = new THREE.CanvasTexture(c);
       tex.wrapS = THREE.RepeatWrapping;
       tex.wrapT = THREE.RepeatWrapping;
-      tex.repeat.set(0.24, 0.24);
+      tex.repeat.set(0.45, 0.45);
       tex.colorSpace = THREE.SRGBColorSpace;
       return tex;
     };
@@ -708,10 +711,10 @@ export const Neighborhood3DMap: React.FC<Neighborhood3DMapProps> = ({
     waterTex.repeat.set(16, 16);
     const waterMat = new THREE.MeshStandardMaterial({
       map: waterTex,
-      color: skyModeRef.current === 'sunset' ? 0x203549 : 0x4fc2cc,
+      color: skyModeRef.current === 'sunset' ? 0x203549 : 0x288ca3,
       roughness: 0.16,
       metalness: 0.56,
-      emissive: new THREE.Color(skyModeRef.current === 'sunset' ? 0x241928 : 0x0b3a4a),
+      emissive: new THREE.Color(skyModeRef.current === 'sunset' ? 0x241928 : 0x082e3d),
       emissiveIntensity: 0.28,
     });
     const oceanMesh = new THREE.Mesh(new THREE.PlaneGeometry(880, 880), waterMat);
@@ -722,11 +725,11 @@ export const Neighborhood3DMap: React.FC<Neighborhood3DMapProps> = ({
 
     // Coastal Bathymetric Shelves & Tidal Flats (Arabian Sea & Creek Shoals)
     const shoalMat = new THREE.MeshStandardMaterial({
-      color: skyModeRef.current === 'sunset' ? 0x28475a : 0x6dd5d1,
+      color: skyModeRef.current === 'sunset' ? 0x28475a : 0x46b0ba,
       roughness: 0.28,
       metalness: 0.34,
       transparent: true,
-      opacity: 0.72,
+      opacity: 0.65,
       side: THREE.DoubleSide,
     });
     SHOAL_POLYGONS.forEach((poly) => {
@@ -828,20 +831,20 @@ export const Neighborhood3DMap: React.FC<Neighborhood3DMapProps> = ({
         const isWestCoast = vx < -90;
         if (isSunset) {
           if (h > 8.5) {
-            cAttr.setXYZ(i, 0.24, 0.22, 0.21);
+            cAttr.setXYZ(i, 0.13, 0.19, 0.16);
           } else if (h > 3.5) {
-            cAttr.setXYZ(i, 0.14, 0.21, 0.18);
+            cAttr.setXYZ(i, 0.08, 0.15, 0.12);
           } else {
-            cAttr.setXYZ(i, isWestCoast ? 0.19 : 0.11, 0.16, 0.14);
+            cAttr.setXYZ(i, isWestCoast ? 0.11 : 0.06, 0.13, 0.10);
           }
         } else if (h > 9.5) {
-          cAttr.setXYZ(i, 0.44, 0.48, 0.37);
+          cAttr.setXYZ(i, 0.42, 0.47, 0.36);
         } else if (h > 4.2) {
-          cAttr.setXYZ(i, 0.25, 0.46, 0.26);
+          cAttr.setXYZ(i, 0.24, 0.45, 0.25);
         } else if (isWestCoast) {
-          cAttr.setXYZ(i, 0.39, 0.51, 0.31);
+          cAttr.setXYZ(i, 0.36, 0.49, 0.30);
         } else {
-          cAttr.setXYZ(i, 0.34, 0.54, 0.32);
+          cAttr.setXYZ(i, 0.32, 0.52, 0.30);
         }
       }
       cAttr.needsUpdate = true;
@@ -891,8 +894,8 @@ export const Neighborhood3DMap: React.FC<Neighborhood3DMapProps> = ({
       roughness: 0.9,
     });
     const canopyMat = new THREE.MeshStandardMaterial({
-      color: skyModeRef.current === 'sunset' ? 0x2b5735 : 0x3c8246,
-      roughness: 0.85,
+      color: skyModeRef.current === 'sunset' ? 0x172b1d : 0x3c8246,
+      roughness: 0.88,
     });
     const trunkMat = new THREE.MeshStandardMaterial({ color: 0x5c4331, roughness: 0.9 });
     const terracottaWalkMat = new THREE.MeshStandardMaterial({ color: 0xc26e4b, roughness: 0.72 });
@@ -919,16 +922,18 @@ export const Neighborhood3DMap: React.FC<Neighborhood3DMapProps> = ({
     const roadSegs = precomputeRoadSegments(1.1);
 
     MAP_PARKS.forEach((park) => {
-      const shape = buildPolygonShape(park.polygon);
-      const extrudeGeo = new THREE.ExtrudeGeometry(shape, { depth: 0.12, bevelEnabled: false });
-      extrudeGeo.rotateX(-Math.PI / 2);
-      const parkMesh = new THREE.Mesh(
-        extrudeGeo,
-        park.kind === 'mangrove' || park.kind === 'forest' ? mangroveMat : grassMat
-      );
-      parkMesh.position.y = 0.045;
-      parkMesh.receiveShadow = true;
-      scene.add(parkMesh);
+      if (park.kind !== 'forest') {
+        const shape = buildPolygonShape(park.polygon);
+        const extrudeGeo = new THREE.ExtrudeGeometry(shape, { depth: 0.12, bevelEnabled: false });
+        extrudeGeo.rotateX(-Math.PI / 2);
+        const parkMesh = new THREE.Mesh(
+          extrudeGeo,
+          park.kind === 'mangrove' ? mangroveMat : grassMat
+        );
+        parkMesh.position.y = 0.045;
+        parkMesh.receiveShadow = true;
+        scene.add(parkMesh);
+      }
 
       if (park.id === 'traffic-garden') {
         const cx = 0.88;
@@ -1927,8 +1932,8 @@ export const Neighborhood3DMap: React.FC<Neighborhood3DMapProps> = ({
       waterTex = createWaterCanvasTexture(sunset);
       waterTex.repeat.set(16, 16);
       waterMat.map = waterTex;
-      waterMat.color.set(sunset ? 0x203549 : 0x4fc2cc);
-      waterMat.emissive.set(sunset ? 0x241928 : 0x0b3a4a);
+      waterMat.color.set(sunset ? 0x203549 : 0x288ca3);
+      waterMat.emissive.set(sunset ? 0x241928 : 0x082e3d);
       waterMat.needsUpdate = true;
       oldWater.dispose();
 
@@ -1938,7 +1943,7 @@ export const Neighborhood3DMap: React.FC<Neighborhood3DMapProps> = ({
       saltpanMat.needsUpdate = true;
       oldSaltpan.dispose();
 
-      shoalMat.color.set(sunset ? 0x28475a : 0x6dd5d1);
+      shoalMat.color.set(sunset ? 0x28475a : 0x46b0ba);
       lakeMat.color.set(sunset ? 0x24425c : 0x2da5c9);
       lakeMat.emissive.set(sunset ? 0x1b1526 : 0x093142);
       applyHillVertexColors(sunset);
@@ -1959,6 +1964,7 @@ export const Neighborhood3DMap: React.FC<Neighborhood3DMapProps> = ({
       shoreSandMat.color.set(sunset ? 0x5e4a38 : 0xcfa978);
       grassMat.color.set(sunset ? 0x284d30 : 0x5c9b5d);
       mangroveMat.color.set(sunset ? 0x1f3c29 : 0x3b7646);
+      canopyMat.color.set(sunset ? 0x172b1d : 0x3c8246);
       roadMat.color.set(sunset ? 0x262930 : 0x3b414a);
       dpRoadMat.color.set(sunset ? 0x2a2f39 : 0x363d47);
       highwayMat.color.set(sunset ? 0x1e232c : 0x2a313a);
@@ -1992,6 +1998,7 @@ export const Neighborhood3DMap: React.FC<Neighborhood3DMapProps> = ({
     let lastPinSync = -1;
     let lastCamKey = '';
     let adaptiveIdleGap = 0.085;
+    let lastRenderCostMs = 0;
     const clock = new THREE.Clock();
     const tempVec = new THREE.Vector3();
 
@@ -2001,7 +2008,7 @@ export const Neighborhood3DMap: React.FC<Neighborhood3DMapProps> = ({
       const elapsed = clock.getElapsedTime();
 
       if (camAnim) {
-        camAnim.progress = Math.min(1, camAnim.progress + dt * 1.45);
+        camAnim.progress = Math.min(1, camAnim.progress + dt * (lastRenderCostMs > 80 ? 2.2 : 1.45));
         const t = 1 - Math.pow(1 - camAnim.progress, 3);
         camera.position.lerpVectors(camAnim.startPos, camAnim.endPos, t);
         controls.target.lerpVectors(camAnim.startTarget, camAnim.endTarget, t);
@@ -2063,7 +2070,8 @@ export const Neighborhood3DMap: React.FC<Neighborhood3DMapProps> = ({
       const renderStart = performance.now();
       renderer.render(scene, camera);
       const renderCostMs = performance.now() - renderStart;
-      adaptiveIdleGap = renderCostMs > 45 ? Math.min(0.65, (renderCostMs / 1000) * 3.5) : 0.085;
+      lastRenderCostMs = renderCostMs;
+      adaptiveIdleGap = renderCostMs > 45 ? Math.min(1.2, (renderCostMs / 1000) * 4.5) : 0.085;
       if (renderCostMs > 95 && renderer.getPixelRatio() > 0.85) {
         renderer.setPixelRatio(renderCostMs > 180 ? 0.75 : 1);
       }
@@ -2073,44 +2081,41 @@ export const Neighborhood3DMap: React.FC<Neighborhood3DMapProps> = ({
         const cw = container.clientWidth || window.innerWidth;
         const ch = container.clientHeight || window.innerHeight;
         const allowed = visibleLandmarkIdsRef.current;
-        const camKey = `${Math.round(camera.position.x * 10)},${Math.round(camera.position.y * 10)},${Math.round(camera.position.z * 10)},${Math.round(controls.target.x * 10)},${Math.round(controls.target.z * 10)},${allowed.size},${cw}x${ch}`;
+        const selectedId = selectedLandmarkIdRef.current;
+        const camKey = `${Math.round(camera.position.x * 10)},${Math.round(camera.position.y * 10)},${Math.round(camera.position.z * 10)},${Math.round(controls.target.x * 10)},${Math.round(controls.target.z * 10)},${allowed.size},${selectedId ?? ''},${cw}x${ch}`;
 
         if (camKey !== lastCamKey) {
           lastCamKey = camKey;
           const nextPins: Record<string, ProjectedPin> = {};
+          const occupied: Array<{ l: number; t: number; r: number; b: number }> = [];
+          const overlaps = (box: { l: number; t: number; r: number; b: number }) =>
+            occupied.some((o) => box.l < o.r && box.r > o.l && box.t < o.b && box.b > o.t);
 
           const dirX = controls.target.x - camera.position.x;
           const dirZ = controls.target.z - camera.position.z;
           const bearingRad = Math.atan2(dirX, -dirZ);
           setNorthAngleDeg(Math.round((-bearingRad * 180) / Math.PI));
 
-          // Hero Ekaanta Project Tag
+          // Hero Ekaanta Project Tag (highest visual priority)
           tempVec.set(0, 10.6, 0).project(camera);
-          nextPins.ekaanta = {
-            id: 'ekaanta',
-            x: (tempVec.x * 0.5 + 0.5) * cw,
-            y: (-tempVec.y * 0.5 + 0.5) * ch,
-            visible: tempVec.z > 0 && tempVec.z < 1,
-          };
+          const heroX = (tempVec.x * 0.5 + 0.5) * cw;
+          const heroY = (-tempVec.y * 0.5 + 0.5) * ch;
+          const heroVis = tempVec.z > 0 && tempVec.z < 1;
+          nextPins.ekaanta = { id: 'ekaanta', x: heroX, y: heroY, visible: heroVis };
+          if (heroVis) {
+            occupied.push({ l: heroX - 98, t: heroY - 82, r: heroX + 98, b: heroY + 6 });
+          }
 
-          // District Labels
-          DISTRICT_LABELS.forEach((lbl) => {
-            tempVec.set(...lbl.coords).project(camera);
-            const px = (tempVec.x * 0.5 + 0.5) * cw;
-            const py = (-tempVec.y * 0.5 + 0.5) * ch;
-            const ok =
-              tempVec.z > 0 &&
-              tempVec.z < 1 &&
-              px > 70 &&
-              px < cw - 70 &&
-              py > 80 &&
-              py < ch - 110;
-            nextPins[lbl.id] = { id: lbl.id, x: px, y: py, visible: ok };
-          });
+          // Landmark Pins clipped neatly & de-cluttered in priority order
+          const prioritizedLandmarks = MAP_3D_LANDMARKS.filter((lm) => allowed.has(lm.id)).sort(
+            (a, b) => {
+              if (a.id === selectedId) return -1;
+              if (b.id === selectedId) return 1;
+              return a.pinPriority - b.pinPriority;
+            }
+          );
 
-          // Landmark Pins clipped neatly clear of minimal HUD bars
-          MAP_3D_LANDMARKS.forEach((lm) => {
-            if (!allowed.has(lm.id)) return;
+          prioritizedLandmarks.forEach((lm) => {
             tempVec.set(...lm.coords).project(camera);
             const px = (tempVec.x * 0.5 + 0.5) * cw;
             const py = (-tempVec.y * 0.5 + 0.5) * ch;
@@ -2119,9 +2124,31 @@ export const Neighborhood3DMap: React.FC<Neighborhood3DMapProps> = ({
               tempVec.z < 1 &&
               px > 54 &&
               px < cw - 54 &&
-              py > 84 &&
-              py < ch - 96;
-            nextPins[lm.id] = { id: lm.id, x: px, y: py, visible: inSafeBounds };
+              py > 88 &&
+              py < ch - 102;
+            const box = { l: px - 88, t: py - 30, r: px + 88, b: py + 4 };
+            const isSel = lm.id === selectedId;
+            const visible = inSafeBounds && (isSel || !overlaps(box));
+            if (visible) occupied.push(box);
+            nextPins[lm.id] = { id: lm.id, x: px, y: py, visible };
+          });
+
+          // District Labels suppressed where colliding with Hero or active pins
+          DISTRICT_LABELS.forEach((lbl) => {
+            tempVec.set(...lbl.coords).project(camera);
+            const px = (tempVec.x * 0.5 + 0.5) * cw;
+            const py = (-tempVec.y * 0.5 + 0.5) * ch;
+            const dBox = { l: px - 60, t: py - 10, r: px + 60, b: py + 10 };
+            const ok =
+              tempVec.z > 0 &&
+              tempVec.z < 1 &&
+              px > 70 &&
+              px < cw - 70 &&
+              py > 80 &&
+              py < ch - 110 &&
+              !overlaps(dBox);
+            if (ok) occupied.push(dBox);
+            nextPins[lbl.id] = { id: lbl.id, x: px, y: py, visible: ok };
           });
 
           setPinPositions(nextPins);
