@@ -1924,8 +1924,8 @@ a {
 }
 
 /* ==========================================================================
-   Luxury Custom Mouse Cursor (Instant Inner Dot + Trailing Outer Circle)
-   Automatically scales on interactive targets and hides on touch devices.
+   White Custom Mouse Cursor (Instant Smooth Outer Circle + Following Inner Dot)
+   Circle scales up automatically on links/buttons and hides on touch devices.
    ========================================================================== */
 html.has-custom-cursor,
 html.has-custom-cursor * {
@@ -1942,14 +1942,22 @@ html.has-custom-cursor iframe {
   z-index: 20000;
   pointer-events: none;
   opacity: 0;
-  transition: opacity 0.22s ease;
+  transition: opacity 0.2s ease;
 }
 
 .custom-cursor-layer.is-visible {
   opacity: 1;
 }
 
-.custom-cursor__ring,
+.custom-cursor__ring {
+  position: fixed;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  will-change: transform;
+  transition: transform 0.08s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
 .custom-cursor__dot {
   position: fixed;
   top: 0;
@@ -1963,17 +1971,17 @@ html.has-custom-cursor iframe {
   width: 36px;
   height: 36px;
   border-radius: 999px;
-  border: 1.5px solid rgba(213, 174, 130, 0.88);
-  background: rgba(213, 174, 130, 0.04);
+  border: 1.5px solid rgba(255, 255, 255, 0.95);
+  background: rgba(255, 255, 255, 0.04);
   box-shadow:
-    0 0 0 1px rgba(10, 11, 14, 0.28),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.14);
+    0 0 0 1px rgba(10, 11, 14, 0.24),
+    0 0 12px rgba(255, 255, 255, 0.16);
   transform: translate(-50%, -50%) scale(1);
   transition:
     transform 0.24s var(--ease-luxury),
-    border-color 0.22s ease,
-    background-color 0.22s ease,
-    box-shadow 0.22s ease;
+    border-color 0.2s ease,
+    background-color 0.2s ease,
+    box-shadow 0.2s ease;
 }
 
 .custom-cursor__dot-core {
@@ -1981,10 +1989,10 @@ html.has-custom-cursor iframe {
   width: 7px;
   height: 7px;
   border-radius: 999px;
-  background: var(--accent-gold);
+  background: #ffffff;
   box-shadow:
-    0 0 0 1.5px rgba(10, 11, 14, 0.42),
-    0 0 10px rgba(213, 174, 130, 0.55);
+    0 0 0 1.5px rgba(10, 11, 14, 0.32),
+    0 0 10px rgba(255, 255, 255, 0.65);
   transform: translate(-50%, -50%) scale(1);
   transition:
     transform 0.18s var(--ease-luxury),
@@ -1993,17 +2001,17 @@ html.has-custom-cursor iframe {
 }
 
 .custom-cursor-layer.is-hovering .custom-cursor__ring-core {
-  transform: translate(-50%, -50%) scale(1.62);
-  border-color: rgba(251, 247, 242, 0.94);
-  background: rgba(213, 174, 130, 0.16);
+  transform: translate(-50%, -50%) scale(1.65);
+  border-color: #ffffff;
+  background: rgba(255, 255, 255, 0.15);
   box-shadow:
-    0 0 20px rgba(213, 174, 130, 0.24),
-    0 0 0 1px rgba(10, 11, 14, 0.24);
+    0 0 22px rgba(255, 255, 255, 0.28),
+    0 0 0 1px rgba(10, 11, 14, 0.22);
 }
 
 .custom-cursor-layer.is-hovering .custom-cursor__dot-core {
-  transform: translate(-50%, -50%) scale(0.8);
-  background: #fbf7f2;
+  transform: translate(-50%, -50%) scale(0.85);
+  background: #ffffff;
 }
 
 .custom-cursor-layer.is-pressed .custom-cursor__ring-core {
@@ -2011,34 +2019,40 @@ html.has-custom-cursor iframe {
 }
 
 .custom-cursor-layer.is-hovering.is-pressed .custom-cursor__ring-core {
-  transform: translate(-50%, -50%) scale(1.36);
+  transform: translate(-50%, -50%) scale(1.38);
 }
 
 .custom-cursor-layer.is-pressed .custom-cursor__dot-core {
-  transform: translate(-50%, -50%) scale(0.65);
+  transform: translate(-50%, -50%) scale(0.7);
 }
 
+/* Preserve pure white cursor over light paper drawers with subtle dark outline halo */
 .custom-cursor-layer.is-on-paper .custom-cursor__ring-core {
-  border-color: rgba(23, 26, 32, 0.72);
-  background: rgba(184, 145, 70, 0.06);
+  border-color: #ffffff;
+  background: rgba(23, 26, 32, 0.05);
   box-shadow:
-    0 0 0 1px rgba(246, 244, 239, 0.65),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.35);
+    0 0 0 1.25px rgba(23, 26, 32, 0.45),
+    inset 0 0 0 1px rgba(23, 26, 32, 0.22),
+    0 2px 10px rgba(23, 26, 32, 0.2);
 }
 
 .custom-cursor-layer.is-on-paper .custom-cursor__dot-core {
-  background: #171a20;
-  box-shadow: 0 0 0 1.5px rgba(246, 244, 239, 0.85);
+  background: #ffffff;
+  box-shadow:
+    0 0 0 1.5px rgba(23, 26, 32, 0.55),
+    0 1px 5px rgba(23, 26, 32, 0.28);
 }
 
 .custom-cursor-layer.is-on-paper.is-hovering .custom-cursor__ring-core {
-  border-color: #9e7528;
-  background: rgba(184, 145, 70, 0.16);
-  box-shadow: 0 0 18px rgba(184, 145, 70, 0.22);
+  border-color: #ffffff;
+  background: rgba(23, 26, 32, 0.14);
+  box-shadow:
+    0 0 0 1.5px rgba(23, 26, 32, 0.5),
+    0 4px 16px rgba(23, 26, 32, 0.24);
 }
 
 .custom-cursor-layer.is-on-paper.is-hovering .custom-cursor__dot-core {
-  background: #9e7528;
+  background: #ffffff;
 }
 
 @media (hover: none), (pointer: coarse) {
@@ -2053,6 +2067,7 @@ html.has-custom-cursor iframe {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .custom-cursor__ring,
   .custom-cursor__ring-core,
   .custom-cursor__dot-core {
     transition-duration: 0.05s;

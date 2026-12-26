@@ -37,7 +37,7 @@ export const CustomCursor: React.FC = () => {
   const ringRef = useRef<HTMLDivElement | null>(null);
 
   const targetRef = useRef({ x: -120, y: -120 });
-  const ringRefPos = useRef({ x: -120, y: -120 });
+  const dotPosRef = useRef({ x: -120, y: -120 });
   const hasMovedRef = useRef(false);
   const visibleRef = useRef(false);
   const hoverRef = useRef(false);
@@ -115,15 +115,15 @@ export const CustomCursor: React.FC = () => {
 
       if (!hasMovedRef.current) {
         hasMovedRef.current = true;
-        ringRefPos.current.x = x;
-        ringRefPos.current.y = y;
-        if (ringRef.current) {
-          ringRef.current.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+        dotPosRef.current.x = x;
+        dotPosRef.current.y = y;
+        if (dotRef.current) {
+          dotRef.current.style.transform = `translate3d(${x}px, ${y}px, 0)`;
         }
       }
 
-      if (dotRef.current) {
-        dotRef.current.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+      if (ringRef.current) {
+        ringRef.current.style.transform = `translate3d(${x}px, ${y}px, 0)`;
       }
 
       visibleRef.current = true;
@@ -190,20 +190,20 @@ export const CustomCursor: React.FC = () => {
       const dt = Math.min(48, Math.max(4, now - lastTs));
       lastTs = now;
 
-      if (hasMovedRef.current && ringRef.current) {
-        const dx = targetRef.current.x - ringRefPos.current.x;
-        const dy = targetRef.current.y - ringRefPos.current.y;
+      if (hasMovedRef.current && dotRef.current) {
+        const dx = targetRef.current.x - dotPosRef.current.x;
+        const dy = targetRef.current.y - dotPosRef.current.y;
 
         if (Math.abs(dx) > 0.08 || Math.abs(dy) > 0.08) {
           const ease = 1 - Math.exp(-dt * 0.0155);
-          ringRefPos.current.x += dx * ease;
-          ringRefPos.current.y += dy * ease;
+          dotPosRef.current.x += dx * ease;
+          dotPosRef.current.y += dy * ease;
         } else {
-          ringRefPos.current.x = targetRef.current.x;
-          ringRefPos.current.y = targetRef.current.y;
+          dotPosRef.current.x = targetRef.current.x;
+          dotPosRef.current.y = targetRef.current.y;
         }
 
-        ringRef.current.style.transform = `translate3d(${ringRefPos.current.x.toFixed(2)}px, ${ringRefPos.current.y.toFixed(2)}px, 0)`;
+        dotRef.current.style.transform = `translate3d(${dotPosRef.current.x.toFixed(2)}px, ${dotPosRef.current.y.toFixed(2)}px, 0)`;
       }
 
       rafId = requestAnimationFrame(tick);
