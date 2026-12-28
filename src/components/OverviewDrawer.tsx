@@ -158,9 +158,11 @@ const SketchRevealImage: React.FC<SketchRevealImageProps> = ({
   const borderRadius = style?.borderRadius ?? 2;
   const objectFit = style?.objectFit ?? 'cover';
   const objectPosition = style?.objectPosition ?? 'center';
+  const revealClass =
+    objectFit === 'contain' ? 'overview-sketch-reveal no-zoom' : 'overview-sketch-reveal';
 
   return (
-    <span className="overview-sketch-reveal" style={{ borderRadius, ...containerStyle }}>
+    <span className={revealClass} style={{ borderRadius, ...containerStyle }}>
       <img
         src={sketchSrc}
         alt={alt}
@@ -777,7 +779,15 @@ export const OverviewDrawer: React.FC<OverviewDrawerProps> = ({ onClose, onNavig
                 </div>
               </div>
 
-              <div className="overview-sketch-frame">
+              <div
+                className="overview-sketch-frame"
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  background: '#f5f2eb',
+                }}
+              >
                 <SketchRevealImage
                   sketchSrc={
                     interiorPreview === '2bhk'
@@ -787,7 +797,19 @@ export const OverviewDrawer: React.FC<OverviewDrawerProps> = ({ onClose, onNavig
                         : './assets/07_Overview_Sketches/Ekaanta_3BHK_Living RM.jpg'
                   }
                   alt="Salasar Ekaanta Residence Interior Hand Sketch"
-                  style={{ aspectRatio: '16 / 10.6', objectFit: 'cover', borderRadius: 2 }}
+                  containerStyle={{
+                    width: interiorPreview === 'kitchen' ? 'auto' : '100%',
+                    maxWidth: '100%',
+                    height: interiorPreview === 'kitchen' ? 'min(62vh, 520px)' : 'auto',
+                    aspectRatio: interiorPreview === 'kitchen' ? '3 / 4' : '16 / 9',
+                    margin: '0 auto',
+                  }}
+                  style={{
+                    width: '100%',
+                    height: '100%',
+                    objectFit: 'contain',
+                    borderRadius: 2,
+                  }}
                 />
               </div>
             </div>
@@ -810,7 +832,11 @@ export const OverviewDrawer: React.FC<OverviewDrawerProps> = ({ onClose, onNavig
                   <SketchRevealImage
                     sketchSrc={SANCTUARY_MEDIA[activeSanctuaryObj.id] ?? './assets/07_Overview_Sketches/EKANTA_01_POOL01A.jpg'}
                     alt={`${activeSanctuaryObj.name} — ${activeSanctuaryObj.subtitle}`}
-                    style={{ aspectRatio: '16 / 10.6', objectFit: 'cover', borderRadius: 2 }}
+                    style={{
+                      aspectRatio: activeSanctuaryObj.id === 'sutra' ? '16 / 9' : '16 / 10.6',
+                      objectFit: activeSanctuaryObj.id === 'sutra' ? 'contain' : 'cover',
+                      borderRadius: 2,
+                    }}
                   />
                 </div>
                 <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, color: 'var(--ink-muted)' }}>
@@ -1162,27 +1188,29 @@ export const OverviewDrawer: React.FC<OverviewDrawerProps> = ({ onClose, onNavig
                 alignItems: 'center',
               }}
             >
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
-                <div className="overview-sketch-frame" style={{ gridColumn: '1 / -1' }}>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                <div className="overview-sketch-frame">
                   <SketchRevealImage
                     sketchSrc="./assets/07_Overview_Sketches/Ekaanta_3BHK_Master Bedroom_01.jpg"
                     alt="Warm Timber Fluted Millwork and Sutra Finish Hand Sketch"
-                    style={{ aspectRatio: '16 / 9.2', objectFit: 'cover', borderRadius: 2 }}
+                    style={{ aspectRatio: '16 / 9', objectFit: 'contain', borderRadius: 2 }}
                   />
                 </div>
-                <div className="overview-sketch-frame">
-                  <SketchRevealImage
-                    sketchSrc="./assets/07_Overview_Sketches/Ekaanta_3BHK_Powder RM.jpg"
-                    alt="Travertine & Brushed Bronze Powder Suite Hand Sketch"
-                    style={{ aspectRatio: '4 / 3', objectFit: 'cover', borderRadius: 2 }}
-                  />
-                </div>
-                <div className="overview-sketch-frame">
-                  <SketchRevealImage
-                    sketchSrc="./assets/07_Overview_Sketches/TERRACE_AMENITIES_01.jpg"
-                    alt="Gagana Sky Lounge Stone & Deck Hand Sketch"
-                    style={{ aspectRatio: '4 / 3', objectFit: 'cover', borderRadius: 2 }}
-                  />
+                <div style={{ display: 'grid', gridTemplateColumns: '0.75fr 1.778fr', gap: 8, alignItems: 'stretch' }}>
+                  <div className="overview-sketch-frame">
+                    <SketchRevealImage
+                      sketchSrc="./assets/07_Overview_Sketches/Ekaanta_3BHK_Powder RM.jpg"
+                      alt="Travertine & Brushed Bronze Powder Suite Hand Sketch"
+                      style={{ aspectRatio: '3 / 4', objectFit: 'contain', borderRadius: 2 }}
+                    />
+                  </div>
+                  <div className="overview-sketch-frame">
+                    <SketchRevealImage
+                      sketchSrc="./assets/07_Overview_Sketches/TERRACE_AMENITIES_01.jpg"
+                      alt="Gagana Sky Lounge Stone & Deck Hand Sketch"
+                      style={{ aspectRatio: '16 / 9', objectFit: 'contain', borderRadius: 2 }}
+                    />
+                  </div>
                 </div>
               </div>
 

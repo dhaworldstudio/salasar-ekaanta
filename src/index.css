@@ -1730,6 +1730,19 @@ a {
   animation: gallerySlideCrossfade 0.28s var(--ease-luxury) both;
 }
 
+@keyframes interiorRenderFadeIn {
+  from {
+    opacity: 0.45;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.interior-render-img {
+  animation: interiorRenderFadeIn 0.26s var(--ease-luxury) both;
+}
+
 .overview-slide-inner {
   width: 100%;
   max-width: min(1840px, 100%);
@@ -1785,6 +1798,11 @@ a {
 
 .overview-sketch-reveal:hover .overview-sketch-media {
   transform: scale(1.018);
+}
+
+.overview-sketch-reveal.no-zoom:hover .overview-sketch-color,
+.overview-sketch-reveal.no-zoom:hover .overview-sketch-media {
+  transform: none;
 }
 
 .overview-map-color {

@@ -107,64 +107,37 @@ export const InteriorsModal: React.FC<InteriorsModalProps> = ({
         onClick={(e) => e.stopPropagation()}
         aria-label="2 BHK and 3 BHK Residence Interior Renders and 360° Virtual Tour"
       >
-        <div style={{ position: 'relative', width: '100%', height: '100%', overflow: 'hidden', background: '#050608' }}>
-          {viewMode === 'tour360' ? (
-            <div
-              id="interior-kuula-360-embed"
-              style={{
-                position: 'absolute',
-                top: '76px',
-                left: 0,
-                right: 0,
-                bottom: 0,
-                width: '100%',
-                height: 'calc(100% - 76px)',
-                background: '#050608',
-              }}
-            >
-              <iframe
-                id="interior-kuula-360-iframe"
-                key={kuulaUrl}
-                title={`Salasar Ekaanta ${config.toUpperCase()} Interactive Interior 360° Virtual Tour (Kuula)`}
-                src={kuulaUrl}
-                allow="xr-spatial-tracking; gyroscope; accelerometer; fullscreen"
-                allowFullScreen
-                style={{
-                  width: '100%',
-                  height: '100%',
-                  border: 'none',
-                  display: 'block',
-                  background: '#050608',
-                }}
-              />
-            </div>
-          ) : (
-            active && (
-              <img
-                key={active.src}
-                src={active.src}
-                alt={active.title}
-                className="gallery-slide-img"
-                style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
-              />
-            )
-          )}
-
-          {/* Top Floating Header */}
+        <div
+          style={{
+            position: 'relative',
+            width: '100%',
+            height: '100%',
+            overflow: 'hidden',
+            background: '#050608',
+            display: 'flex',
+            flexDirection: 'column',
+          }}
+        >
+          {/* Top Header */}
           <div
             style={{
-              position: 'absolute',
+              position: viewMode === 'tour360' ? 'absolute' : 'relative',
               top: 0,
               left: 0,
               right: 0,
-              padding: '18px 24px 36px',
-              background: 'linear-gradient(to bottom, rgba(4,5,8,0.88) 0%, rgba(4,5,8,0.45) 68%, transparent 100%)',
+              padding: viewMode === 'tour360' ? '18px 24px 36px' : '14px 24px',
+              background:
+                viewMode === 'tour360'
+                  ? 'linear-gradient(to bottom, rgba(4,5,8,0.88) 0%, rgba(4,5,8,0.45) 68%, transparent 100%)'
+                  : '#050608',
+              borderBottom: viewMode === 'tour360' ? 'none' : '1px solid rgba(255,255,255,0.08)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'space-between',
               gap: 12,
               flexWrap: 'wrap',
-              pointerEvents: 'none',
+              pointerEvents: viewMode === 'tour360' ? 'none' : 'auto',
+              flexShrink: 0,
               zIndex: 10,
             }}
           >
@@ -250,39 +223,117 @@ export const InteriorsModal: React.FC<InteriorsModalProps> = ({
             </div>
           </div>
 
-          {viewMode === 'renders' && (
+          {viewMode === 'tour360' ? (
+            <div
+              id="interior-kuula-360-embed"
+              style={{
+                position: 'absolute',
+                top: '76px',
+                left: 0,
+                right: 0,
+                bottom: 0,
+                width: '100%',
+                height: 'calc(100% - 76px)',
+                background: '#050608',
+              }}
+            >
+              <iframe
+                id="interior-kuula-360-iframe"
+                key={kuulaUrl}
+                title={`Salasar Ekaanta ${config.toUpperCase()} Interactive Interior 360° Virtual Tour (Kuula)`}
+                src={kuulaUrl}
+                allow="xr-spatial-tracking; gyroscope; accelerometer; fullscreen"
+                allowFullScreen
+                style={{
+                  width: '100%',
+                  height: '100%',
+                  border: 'none',
+                  display: 'block',
+                  background: '#050608',
+                }}
+              />
+            </div>
+          ) : (
             <>
-              <button
-                type="button"
-                aria-label="Previous interior render"
-                onClick={() => setSelectedIdx((i) => (i - 1 + filtered.length) % filtered.length)}
-                className="close-btn glass-pill"
-                style={{ position: 'absolute', left: 20, top: '50%', transform: 'translateY(-50%)', width: 46, height: 46 }}
+              {/* Center Uncropped Render Showcase Stage */}
+              <div
+                id="interior-render-stage"
+                style={{
+                  position: 'relative',
+                  flex: 1,
+                  minHeight: 0,
+                  width: '100%',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  padding: '12px clamp(58px, 6vw, 84px)',
+                  overflow: 'hidden',
+                }}
               >
-                <ChevronLeft size={22} />
-              </button>
-              <button
-                type="button"
-                aria-label="Next interior render"
-                onClick={() => setSelectedIdx((i) => (i + 1) % filtered.length)}
-                className="close-btn glass-pill"
-                style={{ position: 'absolute', right: 20, top: '50%', transform: 'translateY(-50%)', width: 46, height: 46 }}
-              >
-                <ChevronRight size={22} />
-              </button>
+                {active && (
+                  <img
+                    id="interior-render-active-img"
+                    key={active.src}
+                    src={active.src}
+                    alt={active.title}
+                    className="interior-render-img"
+                    style={{
+                      maxWidth: '100%',
+                      maxHeight: '100%',
+                      width: 'auto',
+                      height: 'auto',
+                      objectFit: 'contain',
+                      display: 'block',
+                      borderRadius: 4,
+                      boxShadow: '0 22px 68px rgba(0, 0, 0, 0.72)',
+                    }}
+                  />
+                )}
 
-              {/* Bottom Editorial Caption + Thumbnail Filmstrip */}
+                <button
+                  type="button"
+                  aria-label="Previous interior render"
+                  onClick={() => setSelectedIdx((i) => (i - 1 + filtered.length) % filtered.length)}
+                  className="close-btn glass-pill"
+                  style={{
+                    position: 'absolute',
+                    left: 'clamp(10px, 1.4vw, 20px)',
+                    top: '50%',
+                    transform: 'translateY(-50%)',
+                    width: 44,
+                    height: 44,
+                  }}
+                >
+                  <ChevronLeft size={22} />
+                </button>
+                <button
+                  type="button"
+                  aria-label="Next interior render"
+                  onClick={() => setSelectedIdx((i) => (i + 1) % filtered.length)}
+                  className="close-btn glass-pill"
+                  style={{
+                    position: 'absolute',
+                    right: 'clamp(10px, 1.4vw, 20px)',
+                    top: '50%',
+                    transform: 'translateY(-50%)',
+                    width: 44,
+                    height: 44,
+                  }}
+                >
+                  <ChevronRight size={22} />
+                </button>
+              </div>
+
+              {/* Bottom Editorial Caption + Natural-Ratio Thumbnail Filmstrip */}
               <div
                 style={{
-                  position: 'absolute',
-                  left: 0,
-                  right: 0,
-                  bottom: 0,
-                  padding: '48px 24px 18px',
-                  background: 'linear-gradient(to top, rgba(4,5,8,0.92) 0%, rgba(4,5,8,0.5) 60%, transparent 100%)',
+                  flexShrink: 0,
+                  padding: '12px 24px 16px',
+                  background: '#07080c',
+                  borderTop: '1px solid rgba(255,255,255,0.08)',
                   display: 'flex',
                   flexDirection: 'column',
-                  gap: 12,
+                  gap: 10,
                 }}
               >
                 {active && (
@@ -294,7 +345,7 @@ export const InteriorsModal: React.FC<InteriorsModalProps> = ({
                       <h2
                         className="font-geometric"
                         style={{
-                          fontSize: 'clamp(20px, 2.2vw, 30px)',
+                          fontSize: 'clamp(18px, 2vw, 26px)',
                           fontWeight: 500,
                           letterSpacing: '0.1em',
                           textTransform: 'uppercase',
@@ -315,18 +366,20 @@ export const InteriorsModal: React.FC<InteriorsModalProps> = ({
                   </div>
                 )}
 
-                <div className="no-scrollbar filmstrip-scroll" style={{ display: 'flex', gap: 8, overflowX: 'auto', paddingBottom: 2 }}>
+                <div className="no-scrollbar filmstrip-scroll" style={{ display: 'flex', alignItems: 'center', gap: 8, overflowX: 'auto', paddingBottom: 2 }}>
                   {filtered.map((item, idx) => (
                     <button
                       key={item.src}
                       type="button"
                       onClick={() => setSelectedIdx(idx)}
                       style={{
-                        width: 128,
-                        height: 74,
-                        borderRadius: 8,
+                        height: 66,
+                        width: 'auto',
+                        padding: 0,
+                        borderRadius: 6,
                         overflow: 'hidden',
                         flexShrink: 0,
+                        background: '#0b0d12',
                         border: `2px solid ${idx === selectedIdx ? 'var(--accent-gold)' : 'rgba(255,255,255,0.18)'}`,
                         opacity: idx === selectedIdx ? 1 : 0.62,
                         transition: 'all 0.2s ease',
@@ -335,7 +388,7 @@ export const InteriorsModal: React.FC<InteriorsModalProps> = ({
                       <img
                         src={item.src}
                         alt={item.title}
-                        style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
+                        style={{ height: '100%', width: 'auto', display: 'block' }}
                       />
                     </button>
                   ))}
