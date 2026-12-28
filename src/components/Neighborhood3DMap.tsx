@@ -919,12 +919,12 @@ export const Neighborhood3DMap: React.FC<Neighborhood3DMapProps> = ({
       treeMatrices.push(dummy.matrix.clone());
     };
 
-    const roadSegs = precomputeRoadSegments(1.1);
+    const roadSegs = precomputeRoadSegments(0.65);
 
     MAP_PARKS.forEach((park) => {
       if (park.kind !== 'forest') {
         const shape = buildPolygonShape(park.polygon);
-        const extrudeGeo = new THREE.ExtrudeGeometry(shape, { depth: 0.12, bevelEnabled: false });
+        const extrudeGeo = new THREE.ExtrudeGeometry(shape, { depth: 0.08, bevelEnabled: false });
         extrudeGeo.rotateX(-Math.PI / 2);
         const parkMesh = new THREE.Mesh(
           extrudeGeo,
@@ -936,20 +936,20 @@ export const Neighborhood3DMap: React.FC<Neighborhood3DMapProps> = ({
       }
 
       if (park.id === 'traffic-garden') {
-        const cx = 0.88;
-        const cz = -1.08;
-        const ring1 = new THREE.Mesh(new THREE.RingGeometry(0.22, 0.36, 28), terracottaWalkMat);
+        const cx = 0.68;
+        const cz = -1.05;
+        const ring1 = new THREE.Mesh(new THREE.RingGeometry(0.18, 0.3, 28), terracottaWalkMat);
         ring1.rotation.x = -Math.PI / 2;
         ring1.position.set(cx, 0.18, cz);
         scene.add(ring1);
 
-        const ring2 = new THREE.Mesh(new THREE.RingGeometry(0.12, 0.2, 24), creamWalkMat);
+        const ring2 = new THREE.Mesh(new THREE.RingGeometry(0.1, 0.17, 24), creamWalkMat);
         ring2.rotation.x = -Math.PI / 2;
-        ring2.position.set(cx - 0.18, 0.185, cz + 0.18);
+        ring2.position.set(cx - 0.14, 0.185, cz + 0.14);
         scene.add(ring2);
 
-        const gazebo = new THREE.Mesh(new THREE.ConeGeometry(0.18, 0.24, 6), terracottaWalkMat);
-        gazebo.position.set(cx, 0.28, cz);
+        const gazebo = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.2, 6), terracottaWalkMat);
+        gazebo.position.set(cx, 0.26, cz);
         scene.add(gazebo);
       }
 
@@ -977,11 +977,33 @@ export const Neighborhood3DMap: React.FC<Neighborhood3DMapProps> = ({
         const tx = minX + rand() * (maxX - minX);
         const tz = minZ + rand() * (maxZ - minZ);
         if (pointInPolygon(tx, tz, park.polygon)) {
-          if (park.id === 'traffic-garden' && Math.hypot(tx - 0.88, tz + 1.08) < 0.36) continue;
+          if (park.id === 'traffic-garden' && Math.hypot(tx - 0.68, tz + 1.05) < 0.3) continue;
           addTreeAt(tx, tz, 0.52 + rand() * 0.52);
           placed++;
         }
       }
+    });
+
+    // Subtle landscaped rotary islands at key urban junctions
+    [
+      { x: 3.8, z: 0.9, r: 0.26 },   // Shehnai Banquet / Kanakia-Jangid
+      { x: 2.8, z: 2.15, r: 0.22 },  // Kanakia - 18m DP
+      { x: -2.4, z: 7.9, r: 0.28 },  // Kanakia - Mira Bhayander Link
+      { x: -30.5, z: -1.4, r: 0.56 }, // Golden Nest 5-Way Circle
+    ].forEach(({ x, z, r }) => {
+      const curb = new THREE.Mesh(
+        new THREE.CylinderGeometry(r, r * 1.06, 0.08, 20),
+        creamWalkMat
+      );
+      curb.position.set(x, 0.14, z);
+      scene.add(curb);
+
+      const core = new THREE.Mesh(
+        new THREE.CylinderGeometry(r * 0.72, r * 0.76, 0.11, 18),
+        grassMat
+      );
+      core.position.set(x, 0.16, z);
+      scene.add(core);
     });
 
     // Scatter regional greenery outside roads, water & saltpans
@@ -1033,12 +1055,12 @@ export const Neighborhood3DMap: React.FC<Neighborhood3DMapProps> = ({
     }[] = [];
 
     const roadMat = new THREE.MeshStandardMaterial({
-      color: skyModeRef.current === 'sunset' ? 0x262930 : 0x3b414a,
+      color: skyModeRef.current === 'sunset' ? 0x232730 : 0x333944,
       roughness: 0.78,
       side: THREE.DoubleSide,
     });
     const dpRoadMat = new THREE.MeshStandardMaterial({
-      color: skyModeRef.current === 'sunset' ? 0x2a2f39 : 0x363d47,
+      color: skyModeRef.current === 'sunset' ? 0x2c323e : 0x3e4551,
       roughness: 0.72,
       side: THREE.DoubleSide,
     });
@@ -1578,12 +1600,13 @@ export const Neighborhood3DMap: React.FC<Neighborhood3DMapProps> = ({
     };
 
     const parkPolys = MAP_PARKS.map((p) => p.polygon);
-    const fineRoadSegs = precomputeRoadSegments(1.1);
+    const fineRoadSegs = precomputeRoadSegments(0.62);
 
     CITY_DENSITY_ZONES.forEach((zone) => {
       let placed = 0;
       let attempts = 0;
       const maxAttempts = zone.count * 7;
+      const isLocalCore = zone.radiusX <= 22;
 
       while (placed < zone.count && attempts < maxAttempts) {
         attempts++;
@@ -1595,12 +1618,12 @@ export const Neighborhood3DMap: React.FC<Neighborhood3DMapProps> = ({
         if (isNonUrbanLand(bx, bz)) continue;
         if (parkPolys.some((poly) => pointInPolygon(bx, bz, poly))) continue;
         if (isNearRoadFast(bx, bz, fineRoadSegs)) continue;
-        if (SURROUNDING_BUILDINGS.some((sb) => Math.hypot(bx - sb.x, bz - sb.z) < 2.2)) continue;
+        if (SURROUNDING_BUILDINGS.some((sb) => Math.hypot(bx - sb.x, bz - sb.z) < 1.7)) continue;
 
-        const w = 1.45 + bRand() * 1.45;
-        const d = 1.25 + bRand() * 1.25;
+        const w = isLocalCore ? 0.85 + bRand() * 0.7 : 1.45 + bRand() * 1.45;
+        const d = isLocalCore ? 0.8 + bRand() * 0.65 : 1.25 + bRand() * 1.25;
         const h = zone.minH + Math.pow(bRand(), 1.25) * (zone.maxH - zone.minH);
-        const rotY = zone.rotY + (bRand() - 0.5) * 0.45;
+        const rotY = zone.rotY + (bRand() - 0.5) * (isLocalCore ? 0.16 : 0.45);
         buildingTransforms.push({ x: bx, z: bz, w, h, d, rotY, tone: bRand() });
         placed++;
       }
@@ -1965,8 +1988,8 @@ export const Neighborhood3DMap: React.FC<Neighborhood3DMapProps> = ({
       grassMat.color.set(sunset ? 0x284d30 : 0x5c9b5d);
       mangroveMat.color.set(sunset ? 0x1f3c29 : 0x3b7646);
       canopyMat.color.set(sunset ? 0x172b1d : 0x3c8246);
-      roadMat.color.set(sunset ? 0x262930 : 0x3b414a);
-      dpRoadMat.color.set(sunset ? 0x2a2f39 : 0x363d47);
+      roadMat.color.set(sunset ? 0x232730 : 0x333944);
+      dpRoadMat.color.set(sunset ? 0x2c323e : 0x3e4551);
       highwayMat.color.set(sunset ? 0x1e232c : 0x2a313a);
 
       scene.remove(ekaantaGroup);
