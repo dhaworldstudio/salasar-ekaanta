@@ -245,6 +245,40 @@ function isFootprintClearOfPolysAndWater(
   return true;
 }
 
+interface BuildingFootprint {
+  x: number;
+  z: number;
+  w: number;
+  d: number;
+  rotY: number;
+}
+
+function doObbOverlapSAT(a: BuildingFootprint, b: BuildingFootprint, gap = 0.14): boolean {
+  const ra = Math.hypot(a.w, a.d) * 0.5 + gap;
+  const rb = Math.hypot(b.w, b.d) * 0.5;
+  const dx = b.x - a.x;
+  const dz = b.z - a.z;
+  if (dx * dx + dz * dz >= (ra + rb) * (ra + rb)) return false;
+
+  const cA = Math.cos(a.rotY);
+  const sA = Math.sin(a.rotY);
+  const cB = Math.cos(b.rotY);
+  const sB = Math.sin(b.rotY);
+  const hwA = a.w * 0.5 + gap;
+  const hdA = a.d * 0.5 + gap;
+  const hwB = b.w * 0.5;
+  const hdB = b.d * 0.5;
+
+  const checkAxis = (ux: number, uz: number) => {
+    const dist = Math.abs(dx * ux + dz * uz);
+    const rA = hwA * Math.abs(ux * cA - uz * sA) + hdA * Math.abs(ux * sA + uz * cA);
+    const rB = hwB * Math.abs(ux * cB - uz * sB) + hdB * Math.abs(ux * sB + uz * cB);
+    return dist < rA + rB;
+  };
+
+  return checkAxis(cA, -sA) && checkAxis(sA, cA) && checkAxis(cB, -sB) && checkAxis(sB, cB);
+}
+
 function buildPolygonShape(poly: [number, number][]): THREE.Shape {
   const shape = new THREE.Shape();
   poly.forEach(([px, pz], idx) => {
@@ -1107,21 +1141,25 @@ export const Neighborhood3DMap: React.FC<Neighborhood3DMapProps> = ({
       return (treeSeed - 1) / 2147483646;
     };
     const isNearSpecialSite = (tx: number, tz: number) => {
-      const dxE = tx - -0.18;
+      const dxE = tx + 0.18;
       const dzE = tz - 0.24;
-      const lxE = dxE * Math.cos(-0.64) + dzE * Math.sin(-0.64);
-      const lzE = -dxE * Math.sin(-0.64) + dzE * Math.cos(-0.64);
+      const cosE = Math.cos(-0.64);
+      const sinE = Math.sin(-0.64);
+      const lxE = dxE * cosE - dzE * sinE;
+      const lzE = dxE * sinE + dzE * cosE;
       if (Math.abs(lxE) < 0.92 && Math.abs(lzE) < 0.58) return true;
 
       return SURROUNDING_BUILDINGS.some((sb) => {
         if (sb.style === 'water-tank') {
-          return Math.hypot(tx - sb.x, tz - sb.z) < 0.42;
+          return Math.hypot(tx - sb.x, tz - sb.z) < 0.48;
         }
         const rot = sb.rotY ?? 0;
+        const c = Math.cos(rot);
+        const s = Math.sin(rot);
         const dx = tx - sb.x;
         const dz = tz - sb.z;
-        const lx = dx * Math.cos(rot) + dz * Math.sin(rot);
-        const lz = -dx * Math.sin(rot) + dz * Math.cos(rot);
+        const lx = dx * c - dz * s;
+        const lz = dx * s + dz * c;
         return Math.abs(lx) < sb.w * 0.62 + 0.2 && Math.abs(lz) < sb.d * 0.62 + 0.2;
       });
     };
@@ -1707,50 +1745,95 @@ export const Neighborhood3DMap: React.FC<Neighborhood3DMapProps> = ({
 
     const parkPolys = MAP_PARKS.map((p) => p.polygon);
     const fineRoadSegs = precomputeRoadSegments(0.24);
-    const cosEka = Math.cos(-0.64);
-    const sinEka = Math.sin(-0.64);
+
+    const staticBlockers: BuildingFootprint[] = [
+      { x: -0.18, z: 0.24, w: 1.42, d: 0.76, rotY: -0.64 },
+      ...SURROUNDING_BUILDINGS.map((sb) =>
+        sb.style === 'water-tank'
+          ? { x: sb.x, z: sb.z, w: 0.7, d: 0.7, rotY: sb.rotY ?? 0 }
+          : { x: sb.x, z: sb.z, w: sb.w, d: sb.d, rotY: sb.rotY ?? 0 }
+      ),
+      ...RAILWAY_STATION_NODES.map((stn) => ({
+        x: stn.x,
+        z: stn.z,
+        w: 2.3,
+        d: stn.isMajor ? 4.4 : 3.0,
+        rotY: ((stn.rotDeg ?? 0) * Math.PI) / 180,
+      })),
+      ...METRO_STATION_NODES.map((node) =>
+        node.line === 'depot'
+          ? { x: node.x, z: node.z, w: 7.0, d: 4.6, rotY: ((node.rotDeg ?? 0) * Math.PI) / 180 }
+          : {
+              x: node.x,
+              z: node.z,
+              w: node.isMajor ? 1.6 : 1.35,
+              d: node.isMajor ? 3.2 : 2.4,
+              rotY: ((node.rotDeg ?? 0) * Math.PI) / 180,
+            }
+      ),
+      ...TRANSIT_HUB_NODES.map((hub) =>
+        hub.line === 'ferry'
+          ? { x: hub.x, z: hub.z, w: 1.1, d: 2.6, rotY: ((hub.rotDeg ?? 0) * Math.PI) / 180 }
+          : { x: hub.x, z: hub.z, w: hub.isMajor ? 2.9 : 2.1, d: 1.7, rotY: ((hub.rotDeg ?? 0) * Math.PI) / 180 }
+      ),
+      { x: -139.9, z: 148.5, w: 5.4, d: 5.4, rotY: 0 },
+      { x: 32.4, z: -2.2, w: 3.4, d: 3.4, rotY: 0 },
+      { x: -123.0, z: -78.7, w: 6.0, d: 6.0, rotY: 0 },
+    ];
+
+    const GRID_CELL = 5.0;
+    const MAX_PROC_RADIUS = 1.9;
+    const buildingGrid = new Map<string, BuildingFootprint[]>();
+    const addBuildingToGrid = (fp: BuildingFootprint) => {
+      const span = Math.hypot(fp.w, fp.d) * 0.5 + MAX_PROC_RADIUS;
+      const minCx = Math.floor((fp.x - span) / GRID_CELL);
+      const maxCx = Math.floor((fp.x + span) / GRID_CELL);
+      const minCz = Math.floor((fp.z - span) / GRID_CELL);
+      const maxCz = Math.floor((fp.z + span) / GRID_CELL);
+      for (let cx = minCx; cx <= maxCx; cx++) {
+        for (let cz = minCz; cz <= maxCz; cz++) {
+          const key = `${cx},${cz}`;
+          let bucket = buildingGrid.get(key);
+          if (!bucket) {
+            bucket = [];
+            buildingGrid.set(key, bucket);
+          }
+          bucket.push(fp);
+        }
+      }
+    };
+    staticBlockers.forEach(addBuildingToGrid);
 
     CITY_DENSITY_ZONES.forEach((zone) => {
       let placed = 0;
       let attempts = 0;
-      const maxAttempts = zone.count * 12;
+      const maxAttempts = zone.count * 30;
       const isLocalCore = zone.radiusX <= 22;
+      const minBuildingGap = isLocalCore ? 0.16 : 0.24;
 
       while (placed < zone.count && attempts < maxAttempts) {
         attempts++;
         const bx = zone.centerX + (bRand() * 2 - 1) * zone.radiusX;
         const bz = zone.centerZ + (bRand() * 2 - 1) * zone.radiusZ;
-        const w = isLocalCore ? 0.72 + bRand() * 0.56 : 1.35 + bRand() * 1.25;
-        const d = isLocalCore ? 0.68 + bRand() * 0.52 : 1.15 + bRand() * 1.1;
+        const w = isLocalCore ? 0.65 + bRand() * 0.45 : 1.25 + bRand() * 1.15;
+        const d = isLocalCore ? 0.6 + bRand() * 0.42 : 1.05 + bRand() * 0.98;
         const uH = bRand();
         const rotY = zone.rotY + (bRand() - 0.5) * (isLocalCore ? 0.16 : 0.45);
         const tone = bRand();
 
-        const halfDiag = Math.hypot(w, d) * 0.5;
-
-        // Clear Ekaanta Hero Site & immediate court
-        const dxE = bx + 0.18;
-        const dzE = bz - 0.24;
-        const lxE = dxE * cosEka + dzE * sinEka;
-        const lzE = -dxE * sinEka + dzE * cosEka;
-        if (Math.abs(lxE) < 0.82 + halfDiag && Math.abs(lzE) < 0.48 + halfDiag) continue;
-
-        // Enforce rotated OBB clearance from SURROUNDING_BUILDINGS
-        if (
-          SURROUNDING_BUILDINGS.some((sb) => {
-            const rot = sb.rotY ?? 0;
-            const dx = bx - sb.x;
-            const dz = bz - sb.z;
-            const lx = dx * Math.cos(rot) + dz * Math.sin(rot);
-            const lz = -dx * Math.sin(rot) + dz * Math.cos(rot);
-            return (
-              Math.abs(lx) < sb.w * 0.5 + halfDiag * 0.85 + 0.28 &&
-              Math.abs(lz) < sb.d * 0.5 + halfDiag * 0.85 + 0.28
-            );
-          })
-        ) {
-          continue;
+        const cand: BuildingFootprint = { x: bx, z: bz, w, d, rotY };
+        const cellKey = `${Math.floor(bx / GRID_CELL)},${Math.floor(bz / GRID_CELL)}`;
+        const nearby = buildingGrid.get(cellKey);
+        let hitsOtherBuilding = false;
+        if (nearby) {
+          for (let k = 0; k < nearby.length; k++) {
+            if (doObbOverlapSAT(cand, nearby[k], minBuildingGap)) {
+              hitsOtherBuilding = true;
+              break;
+            }
+          }
         }
+        if (hitsOtherBuilding) continue;
 
         // Reject if ANY corner or edge hits water, saltpans, hills, or parks
         if (!isFootprintClearOfPolysAndWater(bx, bz, w, d, rotY, parkPolys, 0.12)) continue;
@@ -1765,6 +1848,7 @@ export const Neighborhood3DMap: React.FC<Neighborhood3DMapProps> = ({
               ? 0.34 + (uH - 0.72) * 1.4
               : 0.72 + (uH - 0.94) * 4.5;
         const h = zone.minH + Math.min(1, hFrac) * (zone.maxH - zone.minH);
+        addBuildingToGrid(cand);
         buildingTransforms.push({ x: bx, z: bz, w, h, d, rotY, tone });
         placed++;
       }
@@ -2022,10 +2106,10 @@ export const Neighborhood3DMap: React.FC<Neighborhood3DMapProps> = ({
         body.castShadow = true;
         buildingGroup.add(body);
         const redCanopy = new THREE.Mesh(
-          new THREE.CylinderGeometry(b.w * 0.46, b.w * 0.48, 0.24, 16, 1, false, -Math.PI * 0.4, Math.PI * 0.8),
+          new THREE.CylinderGeometry(b.w * 0.34, b.w * 0.36, 0.24, 16, 1, false, -Math.PI * 0.4, Math.PI * 0.8),
           new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.38 })
         );
-        redCanopy.position.set(0, b.h * 0.72, b.d * 0.25);
+        redCanopy.position.set(0, b.h * 0.72, b.d * 0.14);
         buildingGroup.add(redCanopy);
       } else if (b.style === 'hospital') {
         const body = new THREE.Mesh(new THREE.BoxGeometry(b.w, b.h, b.d), contextWallMat);

@@ -1521,7 +1521,7 @@ export const TRANSIT_HUB_NODES: TransitNodeSpec[] = [
   { id: 'ferry-bhayandar', name: 'Bhayandar Wharf', line: 'ferry', x: -33.0, z: -53.0, rotDeg: 15 },
   { id: 'ferry-vasai-fort', name: 'Vasai Fort Jetty', line: 'ferry', x: -136.0, z: -79.0, rotDeg: 10 },
   { id: 'bus-kashimira', name: 'MBMC Central Bus Hub', line: 'bus', x: 24.5, z: 33.5, isMajor: true, rotDeg: -20 },
-  { id: 'bus-bhayandar-w', name: 'Bhayandar Bus Depot', line: 'bus', x: -43.5, z: -34.0, rotDeg: 0 },
+  { id: 'bus-bhayandar-w', name: 'Bhayandar Bus Depot', line: 'bus', x: -45.0, z: -34.0, rotDeg: 0 },
   { id: 'bus-mira-stn', name: 'Mira Road Stn Bus Plaza', line: 'bus', x: -30.5, z: 32.8, rotDeg: 0 },
 ];
 
