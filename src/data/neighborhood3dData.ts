@@ -102,6 +102,12 @@ export interface SurroundingBlockSpec {
     | 'hermitage-tower'
     | 'twin-tall'
     | 'brown-tower'
+    | 'striped-tower'
+    | 'under-construction'
+    | 'cleared-plot'
+    | 'water-tank'
+    | 'slender-landmark'
+    | 'yellow-lowrise'
     | 'cinema-mall'
     | 'commercial'
     | 'hospital'
@@ -1651,35 +1657,62 @@ export const MAP_PARKS: ParkZoneSpec[] = [
 // IMMEDIATE KANAKIA NEIGHBORS & NAMED TOWERS
 // ============================================================================
 export const SURROUNDING_BUILDINGS: SurroundingBlockSpec[] = [
-  { x: 0.95, z: 0.72, w: 0.62, d: 1.05, h: 1.85, rotY: Math.PI * 0.24, style: 'residential' },
-  { x: -1.12, z: -0.98, w: 1.15, d: 0.48, h: 1.15, rotY: Math.PI * 0.24, style: 'shweta' },
-  { x: -0.82, z: -2.65, w: 1.72, d: 0.52, h: 2.35, rotY: Math.PI * 0.24, style: 'twin-tall' },
-  { x: -2.68, z: 1.15, w: 1.15, d: 0.58, h: 1.75, rotY: Math.PI * 0.24, style: 'hermitage-tower' },
-  { x: -3.1, z: 2.55, w: 1.25, d: 0.64, h: 0.95, rotY: Math.PI * 0.24, style: 'commercial' },
-  { x: -2.6, z: 4.9, w: 1.75, d: 1.1, h: 1.05, rotY: Math.PI * 0.24, style: 'cinema-mall' },
-  { x: 4.3, z: 2.38, w: 1.25, d: 0.74, h: 1.9, rotY: Math.PI * 0.24, style: 'twin-tall' },
-  { x: 5.9, z: -4.2, w: 1.5, d: 1.05, h: 1.2, rotY: Math.PI * 0.24, style: 'hospital' },
-  { x: 9.2, z: -8.8, w: 1.4, d: 0.95, h: 0.85, rotY: Math.PI * 0.24, style: 'school' },
-  { x: 4.6, z: 5.4, w: 1.35, d: 0.88, h: 0.78, rotY: Math.PI * 0.24, style: 'school' },
-  { x: -16.9, z: -3.4, w: 1.5, d: 1.05, h: 1.1, rotY: 0.2, style: 'hospital' },
-  { x: -22.2, z: 5.2, w: 1.45, d: 1.0, h: 1.05, rotY: -0.3, style: 'hospital' },
-  { x: -22.5, z: 24.5, w: 1.9, d: 1.2, h: 1.35, rotY: 0.15, style: 'hospital' },
-  { x: -4.5, z: 55.6, w: 1.8, d: 1.25, h: 1.3, rotY: 0.1, style: 'hospital' },
-  { x: -46.8, z: -1.5, w: 2.3, d: 1.45, h: 1.05, rotY: 0.05, style: 'cinema-mall' },
-  { x: 1.2, z: 86.0, w: 2.2, d: 1.4, h: 1.1, rotY: -0.3, style: 'cinema-mall' },
+  // Immediate Kanakia / 18m DP frontage neighbors matching EKANTA_Aerial01/02 & Pixeldo 360
+  { x: 0.78, z: 1.92, w: 0.74, d: 1.02, h: 2.35, rotY: 0.73, style: 'striped-tower' },       // SE cream/espresso corner tower on 18m DP
+  { x: 1.75, z: 0.45, w: 0.95, d: 0.72, h: 0.14, rotY: 0.73, style: 'cleared-plot' },        // Unpaved corner lot SE of Traffic Garden
+  { x: 2.45, z: 1.05, w: 0.56, d: 0.56, h: 1.18, rotY: 0, style: 'water-tank' },              // MBMC circular blue overhead water tank at Kanakia corner
+  { x: -1.35, z: -0.18, w: 1.06, d: 0.54, h: 1.12, rotY: 0.73, style: 'shweta' },            // NW neighbor w/ green turf podium terrace
+  { x: -0.55, z: -1.35, w: 0.88, d: 0.58, h: 0.16, rotY: 0.73, style: 'cleared-plot' },      // Red-crane fenced plot NW of Traffic Garden
+  { x: -1.32, z: -4.05, w: 1.75, d: 0.62, h: 2.75, rotY: 0.73, style: 'twin-tall' },         // Vasudev Sky High / Chheda light-grey + dark high-rise twins
+  { x: -2.42, z: 1.42, w: 1.12, d: 0.58, h: 1.72, rotY: 0.73, style: 'hermitage-tower' },    // Eden Rose / Hermitage complex + azure courtyard pool
+  { x: -3.2, z: 2.95, w: 1.25, d: 0.64, h: 0.85, rotY: 0.73, style: 'commercial' },          // Krishna Palace low/mid-rise street edge
+  { x: -2.6, z: 4.9, w: 1.82, d: 1.15, h: 0.68, rotY: 0.73, style: 'cinema-mall' },          // MovieMax / Cine Prime Mall curved red & grey low-rise
+  { x: -0.92, z: 4.15, w: 1.1, d: 0.72, h: 1.55, rotY: 0.73, style: 'residential' },         // Beverly/Nova House 14-storey adjacent to MovieMax
+  { x: -5.6, z: 2.45, w: 0.88, d: 0.74, h: 2.35, rotY: 0.73, style: 'under-construction' },  // Slim SW RCC crane tower seen on Aerial01 left
+  { x: -8.8, z: 10.2, w: 0.96, d: 0.86, h: 3.15, rotY: 0.52, style: 'slender-landmark' },    // Prominent Shivar Garden solitary white skyscraper
+
+  // Across Kanakia Rd East / Beverly Park / Paradise Rd (Pixeldo East & Aerial01 right)
+  { x: 4.95, z: 0.25, w: 1.18, d: 0.74, h: 2.65, rotY: 0.73, style: 'under-construction' },  // 24s raw RCC brown-top tower w/ crane across Kanakia Rd
+  { x: 6.25, z: -1.65, w: 1.38, d: 0.72, h: 2.55, rotY: 0.73, style: 'twin-tall' },          // Seven Eleven Residency South dark glass/grey twin slab
+  { x: 4.1, z: 2.6, w: 1.18, d: 0.72, h: 1.82, rotY: 0.73, style: 'residential' },           // Bhairav Residency cream tower
+  { x: 4.6, z: 5.4, w: 1.35, d: 0.88, h: 0.78, rotY: 0.73, style: 'school' },                // RBK International Academy
+  { x: 6.65, z: 3.65, w: 1.32, d: 0.84, h: 0.46, rotY: 0.73, style: 'yellow-lowrise' },      // Twin 4-storey yellow-ochre walk-ups (Pixeldo East)
+  { x: 7.75, z: 1.45, w: 1.85, d: 1.35, h: 0.14, rotY: 0.73, style: 'cleared-plot' },        // Big fenced open dirt plot & pond near Paradise Rd
+  { x: 10.75, z: 2.35, w: 1.95, d: 0.92, h: 2.05, rotY: 0.73, style: 'twin-tall' },          // Gaurav City / Paradise wide white slab complex
+
+  // Kanakia North / Seven Eleven / Ostwal / L.R. Tiwari / Creekside Skyline
+  { x: 4.1, z: -3.9, w: 1.25, d: 0.7, h: 2.28, rotY: 0.73, style: 'twin-tall' },             // Seven Eleven Residency sleek grey high-rise
+  { x: 5.9, z: -4.2, w: 1.55, d: 1.05, h: 1.2, rotY: 0.73, style: 'hospital' },              // Seven Eleven Hospital
+  { x: 9.2, z: -8.8, w: 1.85, d: 1.22, h: 0.85, rotY: 0.73, style: 'school' },               // Shree L.R. Tiwari College campus
+  { x: 11.4, z: -10.8, w: 2.05, d: 1.05, h: 0.56, rotY: 0.73, style: 'commercial' },         // Seven Eleven Club & Hotel complex
+  { x: 11.2, z: -4.5, w: 1.08, d: 0.84, h: 2.45, rotY: 0.73, style: 'striped-tower' },       // Ostwal Horizon / Creekside tall tan tower
+  { x: 1.8, z: -16.5, w: 1.05, d: 0.92, h: 2.95, rotY: 0.45, style: 'slender-landmark' },    // Tall slender creekfront tower near Ranuja Ramdev Park
+  { x: 4.5, z: -14.5, w: 1.15, d: 0.85, h: 2.55, rotY: 0.52, style: 'striped-tower' },       // Tall creekfront tower east of Ranuja
+
+  // West / NW Ramdev Park, Deepak Hospital, Indralok Creekfront Cluster & Regional Hubs
+  { x: -11.8, z: -4.2, w: 1.65, d: 1.05, h: 2.65, rotY: 0.42, style: 'brown-tower' },        // Prominent broad dark-charcoal WNW tower (Pixeldo West)
+  { x: -16.5, z: -16.5, w: 2.35, d: 1.05, h: 2.25, rotY: 0.65, style: 'twin-tall' },         // 4-slab white Indralok high-rise cluster (Aerial02 left)
+  { x: -19.5, z: -14.0, w: 2.15, d: 0.95, h: 2.15, rotY: 0.65, style: 'residential' },       // Adjacent light-grey Indralok high-rise slabs
+  { x: -14.5, z: -19.5, w: 1.45, d: 0.95, h: 2.65, rotY: 0.65, style: 'under-construction' },// Twin under-construction creekfront towers w/ cranes
+  { x: -16.9, z: -3.4, w: 1.5, d: 1.05, h: 1.1, rotY: 0.2, style: 'hospital' },              // Shree Mahalaxmi Hospital
+  { x: -22.2, z: 5.2, w: 1.45, d: 1.0, h: 1.05, rotY: -0.3, style: 'hospital' },             // Thunga Hospital
+  { x: -22.5, z: 24.5, w: 1.9, d: 1.2, h: 1.35, rotY: 0.15, style: 'hospital' },             // Wockhardt Hospital
+  { x: -4.5, z: 55.6, w: 1.8, d: 1.25, h: 1.3, rotY: 0.1, style: 'hospital' },               // Bhaktivedanta Hospital
+  { x: -46.8, z: -1.5, w: 2.3, d: 1.45, h: 1.05, rotY: 0.05, style: 'cinema-mall' },         // Maxus Mall
+  { x: 1.2, z: 86.0, w: 2.2, d: 1.4, h: 1.1, rotY: -0.3, style: 'cinema-mall' },             // Thakur Mall
 ];
 
 export const CITY_DENSITY_ZONES: CityDensityZone[] = [
-  { centerX: 1.5, centerZ: -0.5, radiusX: 14, radiusZ: 14, count: 240, minH: 0.45, maxH: 1.95, rotY: 0.73 },
-  { centerX: -8, centerZ: 24, radiusX: 24, radiusZ: 20, count: 340, minH: 0.42, maxH: 1.75, rotY: 0.31 },
-  { centerX: 12, centerZ: 3, radiusX: 9, radiusZ: 13, count: 160, minH: 0.45, maxH: 1.8, rotY: 0.62 },
-  { centerX: -24, centerZ: -20, radiusX: 18, radiusZ: 22, count: 300, minH: 0.36, maxH: 1.35, rotY: 0.17 },
-  { centerX: -48, centerZ: -14, radiusX: 10, radiusZ: 24, count: 220, minH: 0.34, maxH: 1.25, rotY: -0.09 },
-  { centerX: 16, centerZ: 48, radiusX: 22, radiusZ: 22, count: 240, minH: 0.45, maxH: 1.9, rotY: 0.38 },
-  { centerX: -28, centerZ: 94, radiusX: 32, radiusZ: 24, count: 260, minH: 0.38, maxH: 1.55, rotY: 0.1 },
-  { centerX: -44, centerZ: 148, radiusX: 38, radiusZ: 36, count: 310, minH: 0.4, maxH: 1.65, rotY: 0.07 },
-  { centerX: -48, centerZ: 215, radiusX: 46, radiusZ: 40, count: 260, minH: 0.42, maxH: 1.75, rotY: 0.03 },
-  { centerX: -88, centerZ: -148, radiusX: 42, radiusZ: 42, count: 240, minH: 0.28, maxH: 0.95, rotY: -0.17, coastal: true },
+  { centerX: 1.5, centerZ: -0.5, radiusX: 14, radiusZ: 14, count: 290, minH: 0.28, maxH: 1.45, rotY: 0.73 },
+  { centerX: -8, centerZ: 24, radiusX: 24, radiusZ: 20, count: 360, minH: 0.3, maxH: 1.55, rotY: 0.31 },
+  { centerX: 12, centerZ: 3, radiusX: 9, radiusZ: 13, count: 185, minH: 0.3, maxH: 1.45, rotY: 0.62 },
+  { centerX: -24, centerZ: -20, radiusX: 18, radiusZ: 22, count: 310, minH: 0.28, maxH: 1.25, rotY: 0.17 },
+  { centerX: -48, centerZ: -14, radiusX: 10, radiusZ: 24, count: 230, minH: 0.26, maxH: 1.15, rotY: -0.09 },
+  { centerX: 16, centerZ: 48, radiusX: 22, radiusZ: 22, count: 250, minH: 0.35, maxH: 1.75, rotY: 0.38 },
+  { centerX: -28, centerZ: 94, radiusX: 32, radiusZ: 24, count: 260, minH: 0.32, maxH: 1.45, rotY: 0.1 },
+  { centerX: -44, centerZ: 148, radiusX: 38, radiusZ: 36, count: 310, minH: 0.34, maxH: 1.55, rotY: 0.07 },
+  { centerX: -48, centerZ: 215, radiusX: 46, radiusZ: 40, count: 260, minH: 0.36, maxH: 1.65, rotY: 0.03 },
+  { centerX: -88, centerZ: -148, radiusX: 42, radiusZ: 42, count: 240, minH: 0.24, maxH: 0.9, rotY: -0.17, coastal: true },
   { centerX: -178, centerZ: 28, radiusX: 18, radiusZ: 14, count: 55, minH: 0.16, maxH: 0.38, rotY: 0, coastal: true },
   { centerX: -176, centerZ: 120, radiusX: 14, radiusZ: 14, count: 42, minH: 0.16, maxH: 0.36, rotY: 0, coastal: true },
 ];

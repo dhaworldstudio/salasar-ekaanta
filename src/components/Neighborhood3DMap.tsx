@@ -239,24 +239,30 @@ function createFacadeCanvasTexture(isSunset: boolean): THREE.CanvasTexture {
   canvas.height = 512;
   const ctx = canvas.getContext('2d');
   if (ctx) {
-    ctx.fillStyle = isSunset ? '#3b4250' : '#ebe6dc';
+    ctx.fillStyle = isSunset ? '#737d91' : '#f4efe6';
     ctx.fillRect(0, 0, 256, 512);
+
+    // Subtle vertical pilaster ribbing
+    ctx.fillStyle = isSunset ? 'rgba(42, 48, 62, 0.25)' : 'rgba(182, 174, 158, 0.22)';
+    for (let c = 0; c < 6; c++) {
+      ctx.fillRect(c * 42 + 4, 0, 3, 512);
+    }
 
     const rows = 16;
     const rowH = 512 / rows;
     for (let r = 0; r < rows; r++) {
       const y = r * rowH;
-      ctx.fillStyle = isSunset ? 'rgba(24, 28, 36, 0.7)' : 'rgba(170, 162, 148, 0.42)';
-      ctx.fillRect(0, y, 256, 5);
+      ctx.fillStyle = isSunset ? 'rgba(34, 40, 54, 0.55)' : 'rgba(176, 168, 152, 0.36)';
+      ctx.fillRect(0, y, 256, 4);
       for (let c = 0; c < 6; c++) {
         const wx = 12 + c * 40;
-        const lit = isSunset && ((r * 7 + c * 11) % 3 === 0);
+        const lit = isSunset && ((r * 7 + c * 11) % 3 === 0 || (r + c) % 5 === 0);
         ctx.fillStyle = lit
-          ? 'rgba(248, 186, 86, 0.86)'
+          ? 'rgba(255, 206, 112, 0.94)'
           : isSunset
-            ? 'rgba(24, 30, 42, 0.88)'
-            : 'rgba(104, 134, 156, 0.65)';
-        ctx.fillRect(wx, y + 9, 26, rowH - 14);
+            ? 'rgba(38, 48, 68, 0.85)'
+            : 'rgba(110, 142, 166, 0.62)';
+        ctx.fillRect(wx, y + 8, 25, rowH - 13);
       }
     }
   }
@@ -394,6 +400,13 @@ function buildEkaantaElevationMesh(isSunset: boolean): THREE.Group {
   const podiumPool = new THREE.Mesh(new THREE.BoxGeometry(0.78, 0.05, 0.38), poolMat);
   podiumPool.position.set(-0.58, 1.21, -0.42);
   group.add(podiumPool);
+
+  const podiumCourt = new THREE.Mesh(
+    new THREE.BoxGeometry(0.76, 0.055, 0.44),
+    new THREE.MeshStandardMaterial({ color: isSunset ? 0x2d6a3e : 0x3eb858, roughness: 0.8 })
+  );
+  podiumCourt.position.set(0.58, 1.21, -0.38);
+  group.add(podiumCourt);
 
   const podiumBand = new THREE.Mesh(new THREE.BoxGeometry(2.55, 0.08, 1.9), goldTrimMat);
   podiumBand.position.set(0, 1.14, 0.05);
@@ -1012,17 +1025,43 @@ export const Neighborhood3DMap: React.FC<Neighborhood3DMapProps> = ({
       treeSeed = (treeSeed * 16807) % 2147483647;
       return (treeSeed - 1) / 2147483646;
     };
+    const isNearSpecialSite = (tx: number, tz: number) =>
+      SURROUNDING_BUILDINGS.some((sb) => {
+        if (sb.style === 'water-tank') {
+          // Allow lush tree grove around water tank base while clearing tank legs
+          const d = Math.hypot(tx - sb.x, tz - sb.z);
+          return d < 0.36;
+        }
+        return Math.abs(tx - sb.x) < sb.w * 0.65 && Math.abs(tz - sb.z) < sb.d * 0.65;
+      });
+
     let cityTrees = 0;
     let treeTries = 0;
-    while (cityTrees < 260 && treeTries < 2200) {
+    while (cityTrees < 280 && treeTries < 2200) {
       treeTries++;
       const tx = -195 + tRand() * 415;
       const tz = -225 + tRand() * 470;
-      if (Math.hypot(tx, tz) < 3.0) continue;
+      if (Math.hypot(tx, tz) < 2.6) continue;
       if (isNonUrbanLand(tx, tz)) continue;
       if (isNearRoadFast(tx, tz, roadSegs)) continue;
+      if (isNearSpecialSite(tx, tz)) continue;
       addTreeAt(tx, tz, 0.5 + tRand() * 0.55);
       cityTrees++;
+    }
+
+    // Lush courtyard & boulevard tree canopy in immediate Kanakia / Beverly / Ramdev Park neighborhood
+    let localTrees = 0;
+    let localTries = 0;
+    while (localTrees < 220 && localTries < 2400) {
+      localTries++;
+      const tx = -16 + tRand() * 30;
+      const tz = -15 + tRand() * 30;
+      if (Math.hypot(tx, tz) < 1.85) continue;
+      if (isNonUrbanLand(tx, tz)) continue;
+      if (isNearRoadFast(tx, tz, roadSegs)) continue;
+      if (isNearSpecialSite(tx, tz)) continue;
+      addTreeAt(tx, tz, 0.42 + tRand() * 0.42);
+      localTrees++;
     }
 
     if (treeMatrices.length > 0) {
@@ -1613,16 +1652,30 @@ export const Neighborhood3DMap: React.FC<Neighborhood3DMapProps> = ({
         const bx = zone.centerX + (bRand() * 2 - 1) * zone.radiusX;
         const bz = zone.centerZ + (bRand() * 2 - 1) * zone.radiusZ;
 
-        // Clear Ekaanta Hero Site (R < 3.6) and immediate named landmarks
-        if (Math.hypot(bx, bz) < 3.8) continue;
+        // Clear Ekaanta Hero Site (R < 2.6) and named landmarks / open construction lots
+        if (Math.hypot(bx, bz) < 2.6) continue;
         if (isNonUrbanLand(bx, bz)) continue;
         if (parkPolys.some((poly) => pointInPolygon(bx, bz, poly))) continue;
         if (isNearRoadFast(bx, bz, fineRoadSegs)) continue;
-        if (SURROUNDING_BUILDINGS.some((sb) => Math.hypot(bx - sb.x, bz - sb.z) < 1.7)) continue;
+        if (
+          SURROUNDING_BUILDINGS.some(
+            (sb) =>
+              Math.abs(bx - sb.x) < sb.w * 0.72 + 0.55 &&
+              Math.abs(bz - sb.z) < sb.d * 0.72 + 0.55
+          )
+        )
+          continue;
 
-        const w = isLocalCore ? 0.85 + bRand() * 0.7 : 1.45 + bRand() * 1.45;
-        const d = isLocalCore ? 0.8 + bRand() * 0.65 : 1.25 + bRand() * 1.25;
-        const h = zone.minH + Math.pow(bRand(), 1.25) * (zone.maxH - zone.minH);
+        const w = isLocalCore ? 0.8 + bRand() * 0.65 : 1.4 + bRand() * 1.35;
+        const d = isLocalCore ? 0.75 + bRand() * 0.6 : 1.2 + bRand() * 1.2;
+        const uH = bRand();
+        const hFrac =
+          uH < 0.72
+            ? uH * 0.32
+            : uH < 0.94
+              ? 0.34 + (uH - 0.72) * 1.4
+              : 0.72 + (uH - 0.94) * 4.5;
+        const h = zone.minH + Math.min(1, hFrac) * (zone.maxH - zone.minH);
         const rotY = zone.rotY + (bRand() - 0.5) * (isLocalCore ? 0.16 : 0.45);
         buildingTransforms.push({ x: bx, z: bz, w, h, d, rotY, tone: bRand() });
         placed++;
@@ -1637,15 +1690,26 @@ export const Neighborhood3DMap: React.FC<Neighborhood3DMapProps> = ({
     instBodies.castShadow = false;
     instBodies.receiveShadow = true;
 
+    const instRoofMat = new THREE.MeshLambertMaterial({
+      color: skyModeRef.current === 'sunset' ? 0x5c6373 : 0xdad3c6,
+    });
+    const instRoofs = new THREE.InstancedMesh(
+      new THREE.BoxGeometry(1, 1, 1),
+      instRoofMat,
+      Math.max(1, buildingTransforms.length)
+    );
+    instRoofs.castShadow = false;
+    instRoofs.receiveShadow = true;
+
     const bDummy = new THREE.Object3D();
     const tmpColor = new THREE.Color();
+    const morningPalette = [0xf4eee2, 0xe8d9be, 0xd4e2ce, 0xe6cbb5, 0xd4dce6, 0xf2e8be];
+    const sunsetPalette = [0xd8cbb8, 0xcab9a4, 0xb8c5bd, 0xcfb29e, 0xbac4d4, 0xd8c89e];
     const applyInstancedColors = (sunset: boolean) => {
+      const pal = sunset ? sunsetPalette : morningPalette;
       buildingTransforms.forEach((b, i) => {
-        if (sunset) {
-          tmpColor.setHSL(0.62, 0.14, 0.3 + b.tone * 0.16);
-        } else {
-          tmpColor.setHSL(0.11, 0.14, 0.85 + b.tone * 0.14);
-        }
+        const idx = Math.min(pal.length - 1, Math.floor(b.tone * pal.length));
+        tmpColor.setHex(pal[idx]);
         instBodies.setColorAt(i, tmpColor);
       });
       if (instBodies.instanceColor) instBodies.instanceColor.needsUpdate = true;
@@ -1658,20 +1722,26 @@ export const Neighborhood3DMap: React.FC<Neighborhood3DMapProps> = ({
       bDummy.scale.set(b.w, b.h, b.d);
       bDummy.updateMatrix();
       instBodies.setMatrixAt(i, bDummy.matrix);
+
+      bDummy.position.set(b.x, groundY + b.h + 0.028, b.z);
+      bDummy.scale.set(b.w * 0.9, 0.056, b.d * 0.9);
+      bDummy.updateMatrix();
+      instRoofs.setMatrixAt(i, bDummy.matrix);
     });
     applyInstancedColors(skyModeRef.current === 'sunset');
     scene.add(instBodies);
+    scene.add(instRoofs);
 
     // Hero & Civic Named Landmark Blocks
     const contextWallMat = new THREE.MeshStandardMaterial({
       map: facadeTex,
-      color: skyModeRef.current === 'sunset' ? 0x6b7280 : 0xfaf7f2,
+      color: skyModeRef.current === 'sunset' ? 0x9ea7b8 : 0xfaf7f2,
       roughness: 0.62,
       metalness: 0.08,
     });
     const contextCommercialMat = new THREE.MeshStandardMaterial({
       map: facadeTex,
-      color: skyModeRef.current === 'sunset' ? 0x4b5563 : 0xdccbb8,
+      color: skyModeRef.current === 'sunset' ? 0x8c8276 : 0xdccbb8,
       roughness: 0.52,
       metalness: 0.18,
     });
@@ -1682,21 +1752,164 @@ export const Neighborhood3DMap: React.FC<Neighborhood3DMapProps> = ({
       buildingGroup.position.set(b.x, baseY, b.z);
       if (b.rotY) buildingGroup.rotation.y = b.rotY;
 
-      if (b.style === 'shweta') {
+      if (b.style === 'water-tank') {
+        // Circular MBMC elevated overhead water tank in concrete stilts + blue drum
+        const legMat = new THREE.MeshStandardMaterial({ color: 0xd6d3cb, roughness: 0.78 });
+        const tankBlueMat = new THREE.MeshStandardMaterial({
+          color: 0x38bdf8,
+          roughness: 0.32,
+          metalness: 0.15,
+        });
+        const drumBodyMat = new THREE.MeshStandardMaterial({ color: 0xe6e2d8, roughness: 0.62 });
+        const coreShaft = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.08, 0.1, b.h * 0.72, 10),
+          legMat
+        );
+        coreShaft.position.y = b.h * 0.36;
+        buildingGroup.add(coreShaft);
+        for (let l = 0; l < 6; l++) {
+          const ang = (l / 6) * Math.PI * 2;
+          const col = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.032, 0.038, b.h * 0.72, 6),
+            legMat
+          );
+          col.position.set(Math.cos(ang) * 0.2, b.h * 0.36, Math.sin(ang) * 0.2);
+          buildingGroup.add(col);
+        }
+        const bowl = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.32, 0.24, b.h * 0.32, 18),
+          drumBodyMat
+        );
+        bowl.position.y = b.h * 0.84;
+        bowl.castShadow = true;
+        buildingGroup.add(bowl);
+        const blueBand = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.332, 0.332, b.h * 0.16, 18),
+          tankBlueMat
+        );
+        blueBand.position.y = b.h * 0.91;
+        buildingGroup.add(blueBand);
+      } else if (b.style === 'cleared-plot') {
+        // Unpaved construction plot with perimeter blue hoarding & site shed
+        const earthPad = new THREE.Mesh(
+          new THREE.BoxGeometry(b.w, 0.06, b.d),
+          new THREE.MeshStandardMaterial({ color: 0xb59b78, roughness: 0.94 })
+        );
+        earthPad.position.y = 0.03;
+        earthPad.receiveShadow = true;
+        buildingGroup.add(earthPad);
+        const fenceMat = new THREE.MeshStandardMaterial({ color: 0x2563eb, roughness: 0.55 });
+        const fN = new THREE.Mesh(new THREE.BoxGeometry(b.w, 0.11, 0.04), fenceMat);
+        fN.position.set(0, 0.07, -b.d / 2);
+        const fS = new THREE.Mesh(new THREE.BoxGeometry(b.w, 0.11, 0.04), fenceMat);
+        fS.position.set(0, 0.07, b.d / 2);
+        const fW = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.11, b.d), fenceMat);
+        fW.position.set(-b.w / 2, 0.07, 0);
+        buildingGroup.add(fN, fS, fW);
+        const siteShed = new THREE.Mesh(
+          new THREE.BoxGeometry(0.24, 0.16, 0.18),
+          new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.65 })
+        );
+        siteShed.position.set(-b.w * 0.28, 0.1, b.d * 0.22);
+        buildingGroup.add(siteShed);
+        if (b.w > 1.5) {
+          const pond = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.32, 0.34, 0.04, 14),
+            new THREE.MeshStandardMaterial({ color: 0x2c6f58, roughness: 0.25 })
+          );
+          pond.position.set(b.w * 0.22, 0.055, -b.d * 0.15);
+          buildingGroup.add(pond);
+        }
+      } else if (b.style === 'under-construction') {
+        // Exposed concrete core with slab ribbing, brown top shuttering & crane jib
+        const concreteMat = new THREE.MeshStandardMaterial({ color: 0x777d85, roughness: 0.8 });
+        const body = new THREE.Mesh(
+          new THREE.BoxGeometry(b.w * 0.92, b.h * 0.86, b.d * 0.92),
+          concreteMat
+        );
+        body.position.y = (b.h * 0.86) / 2;
+        body.castShadow = true;
+        buildingGroup.add(body);
+        const slabCount = Math.max(4, Math.floor(b.h / 0.28));
+        const slabMat = new THREE.MeshStandardMaterial({ color: 0x525861, roughness: 0.85 });
+        for (let s = 1; s < slabCount; s++) {
+          const ledge = new THREE.Mesh(
+            new THREE.BoxGeometry(b.w, 0.04, b.d),
+            slabMat
+          );
+          ledge.position.y = (s / slabCount) * (b.h * 0.86);
+          buildingGroup.add(ledge);
+        }
+        const formwork = new THREE.Mesh(
+          new THREE.BoxGeometry(b.w * 1.02, b.h * 0.16, b.d * 1.02),
+          new THREE.MeshStandardMaterial({ color: 0x8f5b34, roughness: 0.72 })
+        );
+        formwork.position.y = b.h * 0.92;
+        formwork.castShadow = true;
+        buildingGroup.add(formwork);
+        const mast = new THREE.Mesh(
+          new THREE.BoxGeometry(0.08, 0.68, 0.08),
+          new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.5 })
+        );
+        mast.position.set(0, b.h + 0.34, 0);
+        buildingGroup.add(mast);
+        const jib = new THREE.Mesh(
+          new THREE.BoxGeometry(0.95, 0.06, 0.06),
+          new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.45 })
+        );
+        jib.position.set(0.28, b.h + 0.62, 0);
+        buildingGroup.add(jib);
+      } else if (b.style === 'striped-tower') {
+        const creamShaft = new THREE.Mesh(
+          new THREE.BoxGeometry(b.w, b.h, b.d),
+          new THREE.MeshStandardMaterial({ map: facadeTex, color: 0xf2ece0, roughness: 0.55 })
+        );
+        creamShaft.position.y = b.h / 2;
+        creamShaft.castShadow = true;
+        buildingGroup.add(creamShaft);
+        const espressoMat = new THREE.MeshStandardMaterial({ color: 0x6b4d37, roughness: 0.62 });
+        [-b.w * 0.38, b.w * 0.38].forEach((ox) => {
+          const fin = new THREE.Mesh(new THREE.BoxGeometry(b.w * 0.16, b.h * 0.98, b.d * 1.04), espressoMat);
+          fin.position.set(ox, (b.h * 0.98) / 2, 0);
+          buildingGroup.add(fin);
+        });
+      } else if (b.style === 'slender-landmark') {
+        const base = new THREE.Mesh(
+          new THREE.BoxGeometry(b.w, b.h * 0.92, b.d),
+          new THREE.MeshStandardMaterial({ map: facadeTex, color: 0xf5f1e8, roughness: 0.46 })
+        );
+        base.position.y = (b.h * 0.92) / 2;
+        base.castShadow = true;
+        buildingGroup.add(base);
+        const crown = new THREE.Mesh(
+          new THREE.BoxGeometry(b.w * 0.72, b.h * 0.12, b.d * 0.72),
+          new THREE.MeshStandardMaterial({ color: 0xdad4c6, roughness: 0.4 })
+        );
+        crown.position.y = b.h * 0.94;
+        buildingGroup.add(crown);
+      } else if (b.style === 'yellow-lowrise') {
+        const yMat = new THREE.MeshStandardMaterial({ map: facadeTex, color: 0xe6c16b, roughness: 0.68 });
+        [-b.w * 0.28, b.w * 0.28].forEach((ox) => {
+          const blk = new THREE.Mesh(new THREE.BoxGeometry(b.w * 0.42, b.h, b.d), yMat);
+          blk.position.set(ox, b.h / 2, 0);
+          blk.castShadow = true;
+          buildingGroup.add(blk);
+        });
+      } else if (b.style === 'shweta') {
         const body = new THREE.Mesh(new THREE.BoxGeometry(b.w, b.h, b.d), contextWallMat);
         body.position.y = b.h / 2;
         body.castShadow = true;
         buildingGroup.add(body);
         const turf = new THREE.Mesh(
-          new THREE.BoxGeometry(b.w * 0.44, 0.04, b.d * 0.68),
-          new THREE.MeshStandardMaterial({ color: 0x3a8749, roughness: 0.85 })
+          new THREE.BoxGeometry(b.w * 0.56, 0.05, b.d * 0.74),
+          new THREE.MeshStandardMaterial({ color: 0x3eb858, roughness: 0.85 })
         );
-        turf.position.set(-b.w * 0.2, b.h + 0.02, 0);
+        turf.position.set(-b.w * 0.12, b.h + 0.025, 0);
         buildingGroup.add(turf);
       } else if (b.style === 'hermitage-tower') {
         const podium = new THREE.Mesh(
           new THREE.BoxGeometry(b.w, b.h, b.d),
-          new THREE.MeshStandardMaterial({ color: 0xe3dcd0, roughness: 0.68 })
+          new THREE.MeshStandardMaterial({ map: facadeTex, color: 0xe3dcd0, roughness: 0.68 })
         );
         podium.position.y = b.h / 2;
         buildingGroup.add(podium);
@@ -1709,28 +1922,28 @@ export const Neighborhood3DMap: React.FC<Neighborhood3DMapProps> = ({
       } else if (b.style === 'cinema-mall') {
         const body = new THREE.Mesh(
           new THREE.BoxGeometry(b.w, b.h, b.d),
-          new THREE.MeshStandardMaterial({ color: 0x525d6d, roughness: 0.48 })
+          new THREE.MeshStandardMaterial({ color: 0x4b5563, roughness: 0.48 })
         );
         body.position.y = b.h / 2;
         body.castShadow = true;
         buildingGroup.add(body);
-        const accent = new THREE.Mesh(
-          new THREE.BoxGeometry(b.w * 1.02, 0.28, b.d * 1.02),
-          new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.4 })
+        const redCanopy = new THREE.Mesh(
+          new THREE.CylinderGeometry(b.w * 0.46, b.w * 0.48, 0.24, 16, 1, false, -Math.PI * 0.4, Math.PI * 0.8),
+          new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.38 })
         );
-        accent.position.y = b.h * 0.72;
-        buildingGroup.add(accent);
+        redCanopy.position.set(0, b.h * 0.72, b.d * 0.25);
+        buildingGroup.add(redCanopy);
       } else if (b.style === 'hospital') {
         const body = new THREE.Mesh(new THREE.BoxGeometry(b.w, b.h, b.d), contextWallMat);
         body.position.y = b.h / 2;
         body.castShadow = true;
         buildingGroup.add(body);
-        const pad = new THREE.Mesh(
-          new THREE.BoxGeometry(b.w * 0.4, 0.06, b.d * 0.4),
-          new THREE.MeshStandardMaterial({ color: 0xef4444, roughness: 0.5 })
-        );
-        pad.position.y = b.h + 0.03;
-        buildingGroup.add(pad);
+        const crossMat = new THREE.MeshStandardMaterial({ color: 0xef4444, roughness: 0.45 });
+        const c1 = new THREE.Mesh(new THREE.BoxGeometry(b.w * 0.36, 0.06, 0.14), crossMat);
+        const c2 = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.06, b.d * 0.42), crossMat);
+        c1.position.y = b.h + 0.03;
+        c2.position.y = b.h + 0.03;
+        buildingGroup.add(c1, c2);
       } else if (b.style === 'school') {
         const body = new THREE.Mesh(
           new THREE.BoxGeometry(b.w, b.h, b.d),
@@ -1748,14 +1961,14 @@ export const Neighborhood3DMap: React.FC<Neighborhood3DMapProps> = ({
       } else if (b.style === 'twin-tall') {
         const wingA = new THREE.Mesh(
           new THREE.BoxGeometry(b.w * 0.44, b.h, b.d),
-          new THREE.MeshStandardMaterial({ map: facadeTex, color: 0x6b7280, roughness: 0.55 })
+          new THREE.MeshStandardMaterial({ map: facadeTex, color: 0xd8dce3, roughness: 0.55 })
         );
         wingA.position.set(-b.w * 0.26, b.h / 2, 0);
         wingA.castShadow = true;
         buildingGroup.add(wingA);
         const wingB = new THREE.Mesh(
           new THREE.BoxGeometry(b.w * 0.44, b.h * 0.92, b.d),
-          new THREE.MeshStandardMaterial({ map: facadeTex, color: 0x9ca3af, roughness: 0.58 })
+          new THREE.MeshStandardMaterial({ map: facadeTex, color: 0x646e7c, roughness: 0.58 })
         );
         wingB.position.set(b.w * 0.26, (b.h * 0.92) / 2, 0);
         wingB.castShadow = true;
@@ -1763,7 +1976,7 @@ export const Neighborhood3DMap: React.FC<Neighborhood3DMapProps> = ({
       } else if (b.style === 'brown-tower') {
         const body = new THREE.Mesh(
           new THREE.BoxGeometry(b.w, b.h, b.d),
-          new THREE.MeshStandardMaterial({ map: facadeTex, color: 0xb08968, roughness: 0.6 })
+          new THREE.MeshStandardMaterial({ map: facadeTex, color: 0x6e594a, roughness: 0.6 })
         );
         body.position.y = b.h / 2;
         body.castShadow = true;
@@ -1975,11 +2188,12 @@ export const Neighborhood3DMap: React.FC<Neighborhood3DMapProps> = ({
       facadeTex = createFacadeCanvasTexture(sunset);
       instBuildingMat.map = facadeTex;
       instBuildingMat.needsUpdate = true;
+      instRoofMat.color.set(sunset ? 0x5c6373 : 0xdad3c6);
       contextWallMat.map = facadeTex;
-      contextWallMat.color.set(sunset ? 0x6b7280 : 0xfaf7f2);
+      contextWallMat.color.set(sunset ? 0x9ea7b8 : 0xfaf7f2);
       contextWallMat.needsUpdate = true;
       contextCommercialMat.map = facadeTex;
-      contextCommercialMat.color.set(sunset ? 0x4b5563 : 0xdccbb8);
+      contextCommercialMat.color.set(sunset ? 0x8c8276 : 0xdccbb8);
       contextCommercialMat.needsUpdate = true;
       oldFacade.dispose();
 
@@ -2122,8 +2336,9 @@ export const Neighborhood3DMap: React.FC<Neighborhood3DMapProps> = ({
           // Hero Ekaanta Project Tag (highest visual priority)
           tempVec.set(0, 10.6, 0).project(camera);
           const heroX = (tempVec.x * 0.5 + 0.5) * cw;
-          const heroY = (-tempVec.y * 0.5 + 0.5) * ch;
-          const heroVis = tempVec.z > 0 && tempVec.z < 1;
+          const rawHeroY = (-tempVec.y * 0.5 + 0.5) * ch;
+          const heroY = Math.max(176, Math.min(ch - 115, rawHeroY));
+          const heroVis = tempVec.z > 0 && tempVec.z < 1 && rawHeroY > 36;
           nextPins.ekaanta = { id: 'ekaanta', x: heroX, y: heroY, visible: heroVis };
           if (heroVis) {
             occupied.push({ l: heroX - 98, t: heroY - 82, r: heroX + 98, b: heroY + 6 });
