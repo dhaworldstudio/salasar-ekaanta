@@ -1571,10 +1571,10 @@ export const MAP_PARKS: ParkZoneSpec[] = [
     kind: 'mbmc-park',
     treeCount: 45,
     polygon: [
-      [-1.55, -31.5],
-      [3.3, -29.6],
-      [2.0, -26.65],
-      [-2.85, -28.55],
+      [-1.55, -31.6],
+      [3.3, -29.7],
+      [2.0, -26.75],
+      [-2.85, -28.65],
     ],
   },
   {
@@ -1595,10 +1595,10 @@ export const MAP_PARKS: ParkZoneSpec[] = [
     kind: 'theme-park',
     treeCount: 22,
     polygon: [
-      [-57.75, -25.5],
-      [-53.25, -25.5],
-      [-53.25, -20.0],
-      [-57.75, -20.0],
+      [-56.5, -26.25],
+      [-52.0, -26.25],
+      [-52.0, -20.75],
+      [-56.5, -20.75],
     ],
   },
   {
@@ -1715,7 +1715,7 @@ export const SURROUNDING_BUILDINGS: SurroundingBlockSpec[] = [
   { x: 2.65, z: -5.65, w: 1.15, d: 0.64, h: 2.28, rotY: -0.64, style: 'twin-tall' },           // Seven Eleven Residency sleek grey high-rise
   { x: 5.25, z: -4.15, w: 1.22, d: 0.78, h: 1.2, rotY: -0.64, style: 'hospital' },             // Seven Eleven Hospital
   { x: 8.6, z: -9.4, w: 1.65, d: 1.05, h: 0.85, rotY: -0.64, style: 'school' },                // Shree L.R. Tiwari College campus
-  { x: 12.6, z: -12.8, w: 1.8, d: 0.95, h: 0.56, rotY: -0.64, style: 'commercial' },           // Seven Eleven Club & Hotel complex
+  { x: 12.75, z: -12.85, w: 1.8, d: 0.95, h: 0.56, rotY: -0.64, style: 'commercial' },           // Seven Eleven Club & Hotel complex
   { x: 11.2, z: -4.5, w: 1.08, d: 0.84, h: 2.45, rotY: -0.64, style: 'striped-tower' },        // Ostwal Horizon / Creekside tall tan tower
   { x: 1.8, z: -16.5, w: 1.05, d: 0.92, h: 2.95, rotY: 0.45, style: 'slender-landmark' },     // Tall slender creekfront tower near Ranuja Ramdev Park
   { x: 4.5, z: -14.5, w: 1.15, d: 0.85, h: 2.55, rotY: 0.52, style: 'striped-tower' },        // Tall creekfront tower east of Ranuja
@@ -1726,7 +1726,7 @@ export const SURROUNDING_BUILDINGS: SurroundingBlockSpec[] = [
   { x: -19.8, z: -15.5, w: 1.95, d: 0.9, h: 2.15, rotY: 0.65, style: 'residential' },         // Adjacent light-grey Indralok high-rise slabs
   { x: -14.5, z: -19.8, w: 1.45, d: 0.95, h: 2.65, rotY: 0.65, style: 'under-construction' }, // Twin under-construction creekfront towers w/ cranes
   { x: -16.8, z: -5.2, w: 1.45, d: 1.0, h: 1.1, rotY: 0.2, style: 'hospital' },               // Shree Mahalaxmi Hospital
-  { x: -22.2, z: 6.7, w: 1.4, d: 0.95, h: 1.05, rotY: -0.3, style: 'hospital' },              // Thunga Hospital
+  { x: -22.5, z: 6.5, w: 1.4, d: 0.95, h: 1.05, rotY: -0.3, style: 'hospital' },              // Thunga Hospital
   { x: -22.5, z: 22.8, w: 1.8, d: 1.15, h: 1.35, rotY: 0.15, style: 'hospital' },             // Wockhardt Hospital
   { x: -4.5, z: 55.6, w: 1.8, d: 1.25, h: 1.3, rotY: 0.1, style: 'hospital' },                // Bhaktivedanta Hospital
   { x: -47.0, z: -3.6, w: 2.2, d: 1.35, h: 1.05, rotY: 0.05, style: 'cinema-mall' },          // Maxus Mall
@@ -2130,7 +2130,7 @@ export const MAP_3D_LANDMARKS: Map3DLandmark[] = [
     uiCategoryLabel: 'IMMEDIATE PARKLAND',
     distance: '45 m NE',
     driveTime: '1 min walk',
-    coords: [0.74, 1.25, -1.12],
+    coords: [0.76, 0.42, -1.12],
     routePoints: [
       [-0.18, 0.2, 0.24],
       [-0.08, 0.2, -0.18],

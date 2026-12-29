@@ -155,7 +155,7 @@ function precomputeRoadSegments(margin = 0.25): PrecomputedRoadSeg[] {
   const segs: PrecomputedRoadSeg[] = [];
   const addChain = (points: [number, number][], width: number) => {
     const curve = new THREE.CatmullRomCurve3(points.map(([x, z]) => new THREE.Vector3(x, 0, z)));
-    const steps = Math.max(14, (points.length - 1) * 6);
+    const steps = Math.max(24, (points.length - 1) * 14);
     const sampled = curve.getPoints(steps);
     const halfWidth = width / 2;
     const threshSq = (halfWidth + margin) ** 2;
@@ -202,8 +202,8 @@ function isFootprintClearOfRoads(
   const s = Math.sin(rotY);
   const rBroad = Math.hypot(hw, hd) + margin;
   const pts: [number, number][] = [];
-  for (const lx of [-hw, 0, hw]) {
-    for (const lz of [-hd, 0, hd]) {
+  for (const lx of [-hw, -hw * 0.5, 0, hw * 0.5, hw]) {
+    for (const lz of [-hd, -hd * 0.5, 0, hd * 0.5, hd]) {
       pts.push([cx + lx * c + lz * s, cz - lx * s + lz * c]);
     }
   }
@@ -1020,13 +1020,13 @@ export const Neighborhood3DMap: React.FC<Neighborhood3DMapProps> = ({
       if (park.id === 'traffic-garden') {
         const cx = 0.74;
         const cz = -1.12;
-        const outerWalk = new THREE.Mesh(new THREE.RingGeometry(0.24, 0.3, 28), terracottaWalkMat);
+        const outerWalk = new THREE.Mesh(new THREE.RingGeometry(0.25, 0.32, 28), terracottaWalkMat);
         outerWalk.rotation.x = -Math.PI / 2;
         outerWalk.position.set(cx, 0.145, cz);
         scene.add(outerWalk);
 
         const miniRoadTrack = new THREE.Mesh(
-          new THREE.RingGeometry(0.14, 0.23, 28),
+          new THREE.RingGeometry(0.14, 0.24, 28),
           new THREE.MeshStandardMaterial({ color: 0x333944, roughness: 0.75 })
         );
         miniRoadTrack.rotation.x = -Math.PI / 2;
@@ -1038,8 +1038,8 @@ export const Neighborhood3DMap: React.FC<Neighborhood3DMapProps> = ({
         innerRing.position.set(cx, 0.155, cz);
         scene.add(innerRing);
 
-        const gazebo = new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.18, 6), terracottaWalkMat);
-        gazebo.position.set(cx, 0.24, cz);
+        const gazebo = new THREE.Mesh(new THREE.ConeGeometry(0.095, 0.16, 6), terracottaWalkMat);
+        gazebo.position.set(cx, 0.23, cz);
         scene.add(gazebo);
       }
 
@@ -1054,6 +1054,7 @@ export const Neighborhood3DMap: React.FC<Neighborhood3DMapProps> = ({
         maxZ = Math.max(maxZ, pz);
       });
 
+      const targetTrees = park.id === 'traffic-garden' ? 14 : park.treeCount;
       let placed = 0;
       let tries = 0;
       let seed = park.id.split('').reduce((acc, ch) => acc + ch.charCodeAt(0) * 17, 31);
@@ -1062,14 +1063,15 @@ export const Neighborhood3DMap: React.FC<Neighborhood3DMapProps> = ({
         return (seed - 1) / 2147483646;
       };
 
-      while (placed < park.treeCount && tries < park.treeCount * 10) {
+      while (placed < targetTrees && tries < park.treeCount * 10) {
         tries++;
         const tx = minX + rand() * (maxX - minX);
         const tz = minZ + rand() * (maxZ - minZ);
         if (pointInPolygon(tx, tz, park.polygon)) {
-          if (park.id === 'traffic-garden' && Math.hypot(tx - 0.74, tz + 1.12) < 0.34) continue;
+          if (park.id === 'traffic-garden' && Math.hypot(tx - 0.74, tz + 1.12) < 0.37) continue;
           if (isNearRoadFast(tx, tz, roadSegs)) continue;
-          addTreeAt(tx, tz, 0.45 + rand() * 0.45);
+          const treeScale = park.id === 'traffic-garden' ? 0.26 + rand() * 0.14 : 0.45 + rand() * 0.45;
+          addTreeAt(tx, tz, treeScale);
           placed++;
         }
       }
@@ -1875,6 +1877,12 @@ export const Neighborhood3DMap: React.FC<Neighborhood3DMapProps> = ({
         );
         blueBand.position.y = b.h * 0.91;
         buildingGroup.add(blueBand);
+        const blueLid = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.27, 0.33, 0.04, 18),
+          tankBlueMat
+        );
+        blueLid.position.y = b.h * 1.01;
+        buildingGroup.add(blueLid);
       } else if (b.style === 'cleared-plot') {
         // Unpaved construction plot with perimeter blue hoarding & site shed
         const earthPad = new THREE.Mesh(
@@ -2427,7 +2435,7 @@ export const Neighborhood3DMap: React.FC<Neighborhood3DMapProps> = ({
           const heroVis = tempVec.z > 0 && tempVec.z < 1 && rawHeroY > 36;
           nextPins.ekaanta = { id: 'ekaanta', x: heroX, y: heroY, visible: heroVis };
           if (heroVis) {
-            occupied.push({ l: heroX - 98, t: heroY - 82, r: heroX + 98, b: heroY + 6 });
+            occupied.push({ l: heroX - 94, t: heroY - 78, r: heroX + 94, b: heroY - 12 });
           }
 
           // Landmark Pins clipped neatly & de-cluttered in priority order
@@ -2435,6 +2443,8 @@ export const Neighborhood3DMap: React.FC<Neighborhood3DMapProps> = ({
             (a, b) => {
               if (a.id === selectedId) return -1;
               if (b.id === selectedId) return 1;
+              if (a.id === 'pk-traffic-garden') return -1;
+              if (b.id === 'pk-traffic-garden') return 1;
               return a.pinPriority - b.pinPriority;
             }
           );
