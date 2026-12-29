@@ -147,22 +147,34 @@ interface PrecomputedRoadSeg {
   az: number;
   bx: number;
   bz: number;
+  halfWidth: number;
   threshSq: number;
 }
 
-function precomputeRoadSegments(margin = 1.15): PrecomputedRoadSeg[] {
+function precomputeRoadSegments(margin = 0.25): PrecomputedRoadSeg[] {
   const segs: PrecomputedRoadSeg[] = [];
-  for (const road of MAP_ROADS) {
-    const threshSq = (road.width / 2 + margin) ** 2;
-    for (let i = 0; i < road.points.length - 1; i++) {
+  const addChain = (points: [number, number][], width: number) => {
+    const curve = new THREE.CatmullRomCurve3(points.map(([x, z]) => new THREE.Vector3(x, 0, z)));
+    const steps = Math.max(14, (points.length - 1) * 6);
+    const sampled = curve.getPoints(steps);
+    const halfWidth = width / 2;
+    const threshSq = (halfWidth + margin) ** 2;
+    for (let i = 0; i < sampled.length - 1; i++) {
       segs.push({
-        ax: road.points[i][0],
-        az: road.points[i][1],
-        bx: road.points[i + 1][0],
-        bz: road.points[i + 1][1],
+        ax: sampled[i].x,
+        az: sampled[i].z,
+        bx: sampled[i + 1].x,
+        bz: sampled[i + 1].z,
+        halfWidth,
         threshSq,
       });
     }
+  };
+  for (const road of MAP_ROADS) {
+    addChain(road.points, road.width);
+  }
+  for (const bridge of FLYOVER_BRIDGES) {
+    addChain(bridge.points, bridge.width);
   }
   return segs;
 }
@@ -173,6 +185,64 @@ function isNearRoadFast(x: number, z: number, segs: PrecomputedRoadSeg[]): boole
     if (distToSegmentSq(x, z, s.ax, s.az, s.bx, s.bz) < s.threshSq) return true;
   }
   return false;
+}
+
+function isFootprintClearOfRoads(
+  cx: number,
+  cz: number,
+  w: number,
+  d: number,
+  rotY: number,
+  margin: number,
+  segs: PrecomputedRoadSeg[]
+): boolean {
+  const hw = w / 2;
+  const hd = d / 2;
+  const c = Math.cos(rotY);
+  const s = Math.sin(rotY);
+  const rBroad = Math.hypot(hw, hd) + margin;
+  const pts: [number, number][] = [];
+  for (const lx of [-hw, 0, hw]) {
+    for (const lz of [-hd, 0, hd]) {
+      pts.push([cx + lx * c + lz * s, cz - lx * s + lz * c]);
+    }
+  }
+  for (let i = 0; i < segs.length; i++) {
+    const seg = segs[i];
+    const minBroad = seg.halfWidth + rBroad;
+    if (distToSegmentSq(cx, cz, seg.ax, seg.az, seg.bx, seg.bz) >= minBroad * minBroad) continue;
+    const minExactSq = (seg.halfWidth + margin) ** 2;
+    for (let j = 0; j < pts.length; j++) {
+      if (distToSegmentSq(pts[j][0], pts[j][1], seg.ax, seg.az, seg.bx, seg.bz) < minExactSq) {
+        return false;
+      }
+    }
+  }
+  return true;
+}
+
+function isFootprintClearOfPolysAndWater(
+  cx: number,
+  cz: number,
+  w: number,
+  d: number,
+  rotY: number,
+  parkPolys: [number, number][][],
+  extraPad = 0.08
+): boolean {
+  const hw = w / 2 + extraPad;
+  const hd = d / 2 + extraPad;
+  const c = Math.cos(rotY);
+  const s = Math.sin(rotY);
+  for (const lx of [-hw, 0, hw]) {
+    for (const lz of [-hd, 0, hd]) {
+      const px = cx + lx * c + lz * s;
+      const pz = cz - lx * s + lz * c;
+      if (isNonUrbanLand(px, pz)) return false;
+      if (parkPolys.some((poly) => pointInPolygon(px, pz, poly))) return false;
+    }
+  }
+  return true;
 }
 
 function buildPolygonShape(poly: [number, number][]): THREE.Shape {
@@ -313,8 +383,8 @@ function createWaterCanvasTexture(isSunset: boolean): THREE.CanvasTexture {
 
 function buildEkaantaElevationMesh(isSunset: boolean): THREE.Group {
   const group = new THREE.Group();
-  group.position.set(0, 0, 0);
-  group.rotation.y = -0.58;
+  group.position.set(-0.18, 0, 0.24);
+  group.rotation.y = -0.64;
 
   const champagneMat = new THREE.MeshStandardMaterial({
     color: isSunset ? 0xe8d0a2 : 0xf4ecdc,
@@ -373,125 +443,124 @@ function buildEkaantaElevationMesh(isSunset: boolean): THREE.Group {
     emissiveIntensity: 0.4,
   });
 
-  const plotBase = new THREE.Mesh(new THREE.BoxGeometry(2.8, 0.16, 2.2), warmStoneMat);
-  plotBase.position.set(0, 0.08, 0);
+  const plotBase = new THREE.Mesh(new THREE.BoxGeometry(1.42, 0.14, 0.76), warmStoneMat);
+  plotBase.position.set(0, 0.07, 0);
   plotBase.receiveShadow = true;
   group.add(plotBase);
 
-  const podiumBody = new THREE.Mesh(new THREE.BoxGeometry(2.45, 1.08, 1.8), champagneMat);
-  podiumBody.position.set(0, 0.62, 0.05);
+  const podiumBody = new THREE.Mesh(new THREE.BoxGeometry(1.28, 0.96, 0.64), champagneMat);
+  podiumBody.position.set(0, 0.56, 0.02);
   podiumBody.castShadow = true;
   podiumBody.receiveShadow = true;
   group.add(podiumBody);
 
-  const retailStrip = new THREE.Mesh(new THREE.BoxGeometry(2.3, 0.5, 0.42), glazedRetailMat);
-  retailStrip.position.set(0, 0.4, -0.78);
+  const retailStrip = new THREE.Mesh(new THREE.BoxGeometry(1.18, 0.44, 0.18), glazedRetailMat);
+  retailStrip.position.set(0, 0.36, -0.27);
   group.add(retailStrip);
 
-  const porticoCanopy = new THREE.Mesh(new THREE.BoxGeometry(1.75, 0.1, 0.72), goldTrimMat);
-  porticoCanopy.position.set(-0.08, 0.72, -0.9);
+  const porticoCanopy = new THREE.Mesh(new THREE.BoxGeometry(0.86, 0.08, 0.22), goldTrimMat);
+  porticoCanopy.position.set(-0.04, 0.64, -0.26);
   porticoCanopy.rotation.x = 0.08;
   group.add(porticoCanopy);
 
-  const podiumGreen = new THREE.Mesh(new THREE.BoxGeometry(2.25, 0.07, 0.85), deckLawnMat);
-  podiumGreen.position.set(0, 1.18, -0.36);
+  const podiumGreen = new THREE.Mesh(new THREE.BoxGeometry(1.16, 0.06, 0.3), deckLawnMat);
+  podiumGreen.position.set(0, 1.07, -0.13);
   group.add(podiumGreen);
 
-  const podiumPool = new THREE.Mesh(new THREE.BoxGeometry(0.78, 0.05, 0.38), poolMat);
-  podiumPool.position.set(-0.58, 1.21, -0.42);
+  const podiumPool = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.05, 0.16), poolMat);
+  podiumPool.position.set(-0.3, 1.1, -0.14);
   group.add(podiumPool);
 
   const podiumCourt = new THREE.Mesh(
-    new THREE.BoxGeometry(0.76, 0.055, 0.44),
+    new THREE.BoxGeometry(0.42, 0.055, 0.18),
     new THREE.MeshStandardMaterial({ color: isSunset ? 0x2d6a3e : 0x3eb858, roughness: 0.8 })
   );
-  podiumCourt.position.set(0.58, 1.21, -0.38);
+  podiumCourt.position.set(0.3, 1.1, -0.13);
   group.add(podiumCourt);
 
-  const podiumBand = new THREE.Mesh(new THREE.BoxGeometry(2.55, 0.08, 1.9), goldTrimMat);
-  podiumBand.position.set(0, 1.14, 0.05);
+  const podiumBand = new THREE.Mesh(new THREE.BoxGeometry(1.32, 0.07, 0.68), goldTrimMat);
+  podiumBand.position.set(0, 1.02, 0.02);
   group.add(podiumBand);
 
   const towerHeight = 6.9;
-  const towerBaseY = 1.16;
+  const towerBaseY = 1.04;
 
-  const leftWing = new THREE.Mesh(new THREE.BoxGeometry(0.92, towerHeight, 1.22), champagneMat);
-  leftWing.position.set(-0.58, towerBaseY + towerHeight / 2, 0.14);
+  const leftWing = new THREE.Mesh(new THREE.BoxGeometry(0.48, towerHeight, 0.46), champagneMat);
+  leftWing.position.set(-0.3, towerBaseY + towerHeight / 2, 0.06);
   leftWing.rotation.y = 0.06;
   leftWing.castShadow = true;
   leftWing.receiveShadow = true;
   group.add(leftWing);
 
-  const rightWing = new THREE.Mesh(new THREE.BoxGeometry(0.92, towerHeight, 1.22), champagneMat);
-  rightWing.position.set(0.58, towerBaseY + towerHeight / 2, 0.14);
+  const rightWing = new THREE.Mesh(new THREE.BoxGeometry(0.48, towerHeight, 0.46), champagneMat);
+  rightWing.position.set(0.3, towerBaseY + towerHeight / 2, 0.06);
   rightWing.rotation.y = -0.06;
   rightWing.castShadow = true;
   rightWing.receiveShadow = true;
   group.add(rightWing);
 
   const centerSpine = new THREE.Mesh(
-    new THREE.BoxGeometry(0.52, towerHeight + 0.4, 1.12),
+    new THREE.BoxGeometry(0.26, towerHeight + 0.4, 0.42),
     glassSpineMat
   );
-  centerSpine.position.set(0, towerBaseY + (towerHeight + 0.4) / 2, 0.1);
+  centerSpine.position.set(0, towerBaseY + (towerHeight + 0.4) / 2, 0.04);
   centerSpine.castShadow = true;
   group.add(centerSpine);
 
   for (let f = 0; f < 13; f++) {
     const fy = towerBaseY + 0.38 + f * 0.5;
-    const fin = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.06, 1.34), warmStoneMat);
-    fin.position.set(0, fy, 0.14);
+    const fin = new THREE.Mesh(new THREE.BoxGeometry(1.12, 0.055, 0.5), warmStoneMat);
+    fin.position.set(0, fy, 0.06);
     group.add(fin);
 
-    const glassBand = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.19, 1.28), windowBandMat);
-    glassBand.position.set(0, fy - 0.16, 0.14);
+    const glassBand = new THREE.Mesh(new THREE.BoxGeometry(1.06, 0.19, 0.48), windowBandMat);
+    glassBand.position.set(0, fy - 0.16, 0.06);
     group.add(glassBand);
   }
 
-  [-1.04, 1.04].forEach((fx) => {
+  [-0.54, 0.54].forEach((fx) => {
     const edgeFin = new THREE.Mesh(
-      new THREE.BoxGeometry(0.08, towerHeight + 0.85, 0.12),
+      new THREE.BoxGeometry(0.06, towerHeight + 0.85, 0.08),
       goldTrimMat
     );
-    edgeFin.position.set(fx, towerBaseY + (towerHeight + 0.85) / 2, -0.42);
+    edgeFin.position.set(fx, towerBaseY + (towerHeight + 0.85) / 2, -0.15);
     group.add(edgeFin);
   });
 
   const skyClubY = towerBaseY + towerHeight + 0.38;
-  const skyClubGlass = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.65, 1.2), skyClubGlowMat);
-  skyClubGlass.position.set(0, skyClubY, 0.14);
+  const skyClubGlass = new THREE.Mesh(new THREE.BoxGeometry(1.08, 0.65, 0.46), skyClubGlowMat);
+  skyClubGlass.position.set(0, skyClubY, 0.06);
   group.add(skyClubGlass);
 
   const crownBaseY = skyClubY + 0.38;
-  const crownSlab = new THREE.Mesh(new THREE.BoxGeometry(2.26, 0.12, 1.36), goldTrimMat);
-  crownSlab.position.set(0, crownBaseY, 0.14);
+  const crownSlab = new THREE.Mesh(new THREE.BoxGeometry(1.18, 0.11, 0.52), goldTrimMat);
+  crownSlab.position.set(0, crownBaseY, 0.06);
   group.add(crownSlab);
 
-  const crownFrame = new THREE.Mesh(new THREE.BoxGeometry(1.52, 0.56, 0.88), champagneMat);
-  crownFrame.position.set(0, crownBaseY + 0.36, 0.14);
+  const crownFrame = new THREE.Mesh(new THREE.BoxGeometry(0.82, 0.54, 0.38), champagneMat);
+  crownFrame.position.set(0, crownBaseY + 0.34, 0.06);
   crownFrame.castShadow = true;
   group.add(crownFrame);
 
-  const crownSpire = new THREE.Mesh(new THREE.ConeGeometry(0.66, 1.15, 4), goldTrimMat);
-  crownSpire.position.set(0, crownBaseY + 1.22, 0.14);
+  const crownSpire = new THREE.Mesh(new THREE.ConeGeometry(0.36, 1.05, 4), goldTrimMat);
+  crownSpire.position.set(0, crownBaseY + 1.12, 0.06);
   crownSpire.rotation.y = Math.PI / 4;
   group.add(crownSpire);
 
   const beaconRing = new THREE.Mesh(
-    new THREE.RingGeometry(1.78, 2.08, 48),
+    new THREE.RingGeometry(0.46, 0.52, 48),
     new THREE.MeshBasicMaterial({
       color: 0xe2c07d,
       side: THREE.DoubleSide,
       transparent: true,
-      opacity: 0.82,
+      opacity: 0.78,
     })
   );
   beaconRing.rotation.x = -Math.PI / 2;
+  beaconRing.scale.set(1.42, 0.74, 1);
   beaconRing.position.set(0, 0.06, 0);
   beaconRing.name = 'ekaanta-beacon-ring';
   group.add(beaconRing);
-
-  group.rotation.y = Math.PI * 0.24;
 
   return group;
 }
@@ -932,7 +1001,7 @@ export const Neighborhood3DMap: React.FC<Neighborhood3DMapProps> = ({
       treeMatrices.push(dummy.matrix.clone());
     };
 
-    const roadSegs = precomputeRoadSegments(0.65);
+    const roadSegs = precomputeRoadSegments(0.32);
 
     MAP_PARKS.forEach((park) => {
       if (park.kind !== 'forest') {
@@ -949,20 +1018,28 @@ export const Neighborhood3DMap: React.FC<Neighborhood3DMapProps> = ({
       }
 
       if (park.id === 'traffic-garden') {
-        const cx = 0.68;
-        const cz = -1.05;
-        const ring1 = new THREE.Mesh(new THREE.RingGeometry(0.18, 0.3, 28), terracottaWalkMat);
-        ring1.rotation.x = -Math.PI / 2;
-        ring1.position.set(cx, 0.18, cz);
-        scene.add(ring1);
+        const cx = 0.74;
+        const cz = -1.12;
+        const outerWalk = new THREE.Mesh(new THREE.RingGeometry(0.24, 0.3, 28), terracottaWalkMat);
+        outerWalk.rotation.x = -Math.PI / 2;
+        outerWalk.position.set(cx, 0.145, cz);
+        scene.add(outerWalk);
 
-        const ring2 = new THREE.Mesh(new THREE.RingGeometry(0.1, 0.17, 24), creamWalkMat);
-        ring2.rotation.x = -Math.PI / 2;
-        ring2.position.set(cx - 0.14, 0.185, cz + 0.14);
-        scene.add(ring2);
+        const miniRoadTrack = new THREE.Mesh(
+          new THREE.RingGeometry(0.14, 0.23, 28),
+          new THREE.MeshStandardMaterial({ color: 0x333944, roughness: 0.75 })
+        );
+        miniRoadTrack.rotation.x = -Math.PI / 2;
+        miniRoadTrack.position.set(cx, 0.15, cz);
+        scene.add(miniRoadTrack);
 
-        const gazebo = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.2, 6), terracottaWalkMat);
-        gazebo.position.set(cx, 0.26, cz);
+        const innerRing = new THREE.Mesh(new THREE.RingGeometry(0.08, 0.135, 24), creamWalkMat);
+        innerRing.rotation.x = -Math.PI / 2;
+        innerRing.position.set(cx, 0.155, cz);
+        scene.add(innerRing);
+
+        const gazebo = new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.18, 6), terracottaWalkMat);
+        gazebo.position.set(cx, 0.24, cz);
         scene.add(gazebo);
       }
 
@@ -990,19 +1067,21 @@ export const Neighborhood3DMap: React.FC<Neighborhood3DMapProps> = ({
         const tx = minX + rand() * (maxX - minX);
         const tz = minZ + rand() * (maxZ - minZ);
         if (pointInPolygon(tx, tz, park.polygon)) {
-          if (park.id === 'traffic-garden' && Math.hypot(tx - 0.68, tz + 1.05) < 0.3) continue;
-          addTreeAt(tx, tz, 0.52 + rand() * 0.52);
+          if (park.id === 'traffic-garden' && Math.hypot(tx - 0.74, tz + 1.12) < 0.34) continue;
+          if (isNearRoadFast(tx, tz, roadSegs)) continue;
+          addTreeAt(tx, tz, 0.45 + rand() * 0.45);
           placed++;
         }
       }
     });
 
-    // Subtle landscaped rotary islands at key urban junctions
+    // Subtle landscaped rotary islands at calibrated Kanakia / Mira Road junctions
     [
-      { x: 3.8, z: 0.9, r: 0.26 },   // Shehnai Banquet / Kanakia-Jangid
-      { x: 2.8, z: 2.15, r: 0.22 },  // Kanakia - 18m DP
-      { x: -2.4, z: 7.9, r: 0.28 },  // Kanakia - Mira Bhayander Link
-      { x: -30.5, z: -1.4, r: 0.56 }, // Golden Nest 5-Way Circle
+      { x: 3.95, z: -0.15, r: 0.28 },  // Shehnai Banquet / Kanakia-Jangid rotary
+      { x: 5.4, z: -2.25, r: 0.28 },   // Seven Eleven / Meenatai rotary
+      { x: 2.45, z: 1.4, r: 0.22 },    // Kanakia - 18m DP junction
+      { x: -1.45, z: 5.15, r: 0.26 },  // Kanakia - Sant Jalaram / Mari Gold
+      { x: -30.5, z: -1.4, r: 0.56 },  // Golden Nest 5-Way Circle
     ].forEach(({ x, z, r }) => {
       const curb = new THREE.Mesh(
         new THREE.CylinderGeometry(r, r * 1.06, 0.08, 20),
@@ -1025,15 +1104,25 @@ export const Neighborhood3DMap: React.FC<Neighborhood3DMapProps> = ({
       treeSeed = (treeSeed * 16807) % 2147483647;
       return (treeSeed - 1) / 2147483646;
     };
-    const isNearSpecialSite = (tx: number, tz: number) =>
-      SURROUNDING_BUILDINGS.some((sb) => {
+    const isNearSpecialSite = (tx: number, tz: number) => {
+      const dxE = tx - -0.18;
+      const dzE = tz - 0.24;
+      const lxE = dxE * Math.cos(-0.64) + dzE * Math.sin(-0.64);
+      const lzE = -dxE * Math.sin(-0.64) + dzE * Math.cos(-0.64);
+      if (Math.abs(lxE) < 0.92 && Math.abs(lzE) < 0.58) return true;
+
+      return SURROUNDING_BUILDINGS.some((sb) => {
         if (sb.style === 'water-tank') {
-          // Allow lush tree grove around water tank base while clearing tank legs
-          const d = Math.hypot(tx - sb.x, tz - sb.z);
-          return d < 0.36;
+          return Math.hypot(tx - sb.x, tz - sb.z) < 0.42;
         }
-        return Math.abs(tx - sb.x) < sb.w * 0.65 && Math.abs(tz - sb.z) < sb.d * 0.65;
+        const rot = sb.rotY ?? 0;
+        const dx = tx - sb.x;
+        const dz = tz - sb.z;
+        const lx = dx * Math.cos(rot) + dz * Math.sin(rot);
+        const lz = -dx * Math.sin(rot) + dz * Math.cos(rot);
+        return Math.abs(lx) < sb.w * 0.62 + 0.2 && Math.abs(lz) < sb.d * 0.62 + 0.2;
       });
+    };
 
     let cityTrees = 0;
     let treeTries = 0;
@@ -1041,7 +1130,7 @@ export const Neighborhood3DMap: React.FC<Neighborhood3DMapProps> = ({
       treeTries++;
       const tx = -195 + tRand() * 415;
       const tz = -225 + tRand() * 470;
-      if (Math.hypot(tx, tz) < 2.6) continue;
+      if (Math.hypot(tx, tz) < 1.8) continue;
       if (isNonUrbanLand(tx, tz)) continue;
       if (isNearRoadFast(tx, tz, roadSegs)) continue;
       if (isNearSpecialSite(tx, tz)) continue;
@@ -1056,11 +1145,10 @@ export const Neighborhood3DMap: React.FC<Neighborhood3DMapProps> = ({
       localTries++;
       const tx = -16 + tRand() * 30;
       const tz = -15 + tRand() * 30;
-      if (Math.hypot(tx, tz) < 1.85) continue;
       if (isNonUrbanLand(tx, tz)) continue;
       if (isNearRoadFast(tx, tz, roadSegs)) continue;
       if (isNearSpecialSite(tx, tz)) continue;
-      addTreeAt(tx, tz, 0.42 + tRand() * 0.42);
+      addTreeAt(tx, tz, 0.38 + tRand() * 0.38);
       localTrees++;
     }
 
@@ -1561,29 +1649,6 @@ export const Neighborhood3DMap: React.FC<Neighborhood3DMapProps> = ({
       scene.add(hGroup);
     });
 
-    // MBMC Circular White & Blue Overhead Water Tank (clear of streets)
-    const waterTankGroup = new THREE.Group();
-    waterTankGroup.position.set(-1.75, 0, 2.75);
-    const tankLegs = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.28, 0.34, 0.65, 10),
-      new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.75 })
-    );
-    tankLegs.position.y = 0.32;
-    waterTankGroup.add(tankLegs);
-    const tankBowl = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.46, 0.42, 0.38, 16),
-      new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.5 })
-    );
-    tankBowl.position.y = 0.82;
-    waterTankGroup.add(tankBowl);
-    const tankRim = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.48, 0.48, 0.12, 16),
-      new THREE.MeshStandardMaterial({ color: 0x0ea5e9, roughness: 0.4 })
-    );
-    tankRim.position.y = 1.02;
-    waterTankGroup.add(tankRim);
-    scene.add(waterTankGroup);
-
     // Calibrated Coastal Ferry Traffic (Gorai Creek, Manori-Marve, Bhayandar Wharf & Vasai Creek)
     const boatPaths = [
       { a: [-103.5, 0.15, 136.5] as const, b: [-122.5, 0.15, 143.5] as const, speed: 0.016 },
@@ -1639,36 +1704,58 @@ export const Neighborhood3DMap: React.FC<Neighborhood3DMapProps> = ({
     };
 
     const parkPolys = MAP_PARKS.map((p) => p.polygon);
-    const fineRoadSegs = precomputeRoadSegments(0.62);
+    const fineRoadSegs = precomputeRoadSegments(0.24);
+    const cosEka = Math.cos(-0.64);
+    const sinEka = Math.sin(-0.64);
 
     CITY_DENSITY_ZONES.forEach((zone) => {
       let placed = 0;
       let attempts = 0;
-      const maxAttempts = zone.count * 7;
+      const maxAttempts = zone.count * 12;
       const isLocalCore = zone.radiusX <= 22;
 
       while (placed < zone.count && attempts < maxAttempts) {
         attempts++;
         const bx = zone.centerX + (bRand() * 2 - 1) * zone.radiusX;
         const bz = zone.centerZ + (bRand() * 2 - 1) * zone.radiusZ;
-
-        // Clear Ekaanta Hero Site (R < 2.6) and named landmarks / open construction lots
-        if (Math.hypot(bx, bz) < 2.6) continue;
-        if (isNonUrbanLand(bx, bz)) continue;
-        if (parkPolys.some((poly) => pointInPolygon(bx, bz, poly))) continue;
-        if (isNearRoadFast(bx, bz, fineRoadSegs)) continue;
-        if (
-          SURROUNDING_BUILDINGS.some(
-            (sb) =>
-              Math.abs(bx - sb.x) < sb.w * 0.72 + 0.55 &&
-              Math.abs(bz - sb.z) < sb.d * 0.72 + 0.55
-          )
-        )
-          continue;
-
-        const w = isLocalCore ? 0.8 + bRand() * 0.65 : 1.4 + bRand() * 1.35;
-        const d = isLocalCore ? 0.75 + bRand() * 0.6 : 1.2 + bRand() * 1.2;
+        const w = isLocalCore ? 0.72 + bRand() * 0.56 : 1.35 + bRand() * 1.25;
+        const d = isLocalCore ? 0.68 + bRand() * 0.52 : 1.15 + bRand() * 1.1;
         const uH = bRand();
+        const rotY = zone.rotY + (bRand() - 0.5) * (isLocalCore ? 0.16 : 0.45);
+        const tone = bRand();
+
+        const halfDiag = Math.hypot(w, d) * 0.5;
+
+        // Clear Ekaanta Hero Site & immediate court
+        const dxE = bx + 0.18;
+        const dzE = bz - 0.24;
+        const lxE = dxE * cosEka + dzE * sinEka;
+        const lzE = -dxE * sinEka + dzE * cosEka;
+        if (Math.abs(lxE) < 0.82 + halfDiag && Math.abs(lzE) < 0.48 + halfDiag) continue;
+
+        // Enforce rotated OBB clearance from SURROUNDING_BUILDINGS
+        if (
+          SURROUNDING_BUILDINGS.some((sb) => {
+            const rot = sb.rotY ?? 0;
+            const dx = bx - sb.x;
+            const dz = bz - sb.z;
+            const lx = dx * Math.cos(rot) + dz * Math.sin(rot);
+            const lz = -dx * Math.sin(rot) + dz * Math.cos(rot);
+            return (
+              Math.abs(lx) < sb.w * 0.5 + halfDiag * 0.85 + 0.28 &&
+              Math.abs(lz) < sb.d * 0.5 + halfDiag * 0.85 + 0.28
+            );
+          })
+        ) {
+          continue;
+        }
+
+        // Reject if ANY corner or edge hits water, saltpans, hills, or parks
+        if (!isFootprintClearOfPolysAndWater(bx, bz, w, d, rotY, parkPolys, 0.12)) continue;
+
+        // Reject if ANY corner or edge overlaps ANY curved street, highway, rail, flyover, or metro corridor
+        if (!isFootprintClearOfRoads(bx, bz, w, d, rotY, 0.22, fineRoadSegs)) continue;
+
         const hFrac =
           uH < 0.72
             ? uH * 0.32
@@ -1676,8 +1763,7 @@ export const Neighborhood3DMap: React.FC<Neighborhood3DMapProps> = ({
               ? 0.34 + (uH - 0.72) * 1.4
               : 0.72 + (uH - 0.94) * 4.5;
         const h = zone.minH + Math.min(1, hFrac) * (zone.maxH - zone.minH);
-        const rotY = zone.rotY + (bRand() - 0.5) * (isLocalCore ? 0.16 : 0.45);
-        buildingTransforms.push({ x: bx, z: bz, w, h, d, rotY, tone: bRand() });
+        buildingTransforms.push({ x: bx, z: bz, w, h, d, rotY, tone });
         placed++;
       }
     });
@@ -2273,7 +2359,7 @@ export const Neighborhood3DMap: React.FC<Neighborhood3DMapProps> = ({
       const beaconRing = ekaantaGroup.getObjectByName('ekaanta-beacon-ring');
       if (beaconRing) {
         const s = 1 + Math.sin(elapsed * 2.2) * 0.06;
-        beaconRing.scale.set(s, s, 1);
+        beaconRing.scale.set(1.42 * s, 0.74 * s, 1);
       }
 
       animatedMetroCars.forEach(({ mesh, curve, offset }) => {
@@ -2334,7 +2420,7 @@ export const Neighborhood3DMap: React.FC<Neighborhood3DMapProps> = ({
           setNorthAngleDeg(Math.round((-bearingRad * 180) / Math.PI));
 
           // Hero Ekaanta Project Tag (highest visual priority)
-          tempVec.set(0, 10.6, 0).project(camera);
+          tempVec.set(-0.18, 9.9, 0.24).project(camera);
           const heroX = (tempVec.x * 0.5 + 0.5) * cw;
           const rawHeroY = (-tempVec.y * 0.5 + 0.5) * ch;
           const heroY = Math.max(176, Math.min(ch - 115, rawHeroY));

@@ -698,17 +698,15 @@ export const MAP_ROADS: RoadSegmentSpec[] = [
     id: 'rd-18m-dp',
     name: '18m DP Road (Ekaanta Frontage)',
     kind: 'dp-road',
-    width: 0.44,
+    width: 0.4,
     points: [
-      [-6.8, -4.7],
-      [-4.5, -3.1],
-      [-2.2, -1.4],
-      [0.0, 0.18],
-      [2.8, 2.15],
-      [5.2, 3.8],
-      [7.5, 5.4],
-      [10.5, 7.6],
-      [13.5, 9.8],
+      [-6.65, -5.6],
+      [-4.7, -4.1],
+      [-2.75, -2.6],
+      [-0.8, -1.1],
+      [0.0, -0.48],
+      [1.2, 0.44],
+      [2.45, 1.4],
     ],
   },
   {
@@ -719,16 +717,14 @@ export const MAP_ROADS: RoadSegmentSpec[] = [
     points: [
       [-21.5, 26.5],
       [-12.0, 17.5],
-      [-4.6, 9.6],
-      [-3.5, 8.2],
-      [-2.2, 6.7],
-      [-0.5, 4.9],
-      [0.7, 3.7],
-      [2.8, 1.5],
-      [3.6, 0.4],
-      [5.0, -1.5],
-      [6.7, -3.8],
-      [9.0, -6.8],
+      [-4.8, 9.2],
+      [-1.45, 5.15],
+      [0.65, 3.15],
+      [2.45, 1.4],
+      [3.95, -0.15],
+      [5.4, -2.25],
+      [7.45, -4.6],
+      [10.0, -7.8],
       [11.4, -10.0],
       [9.5, -11.5],
       [6.5, -14.5],
@@ -742,23 +738,60 @@ export const MAP_ROADS: RoadSegmentSpec[] = [
     width: 0.36,
     points: [
       [11.4, -10.0],
-      [12.5, -10.8],
+      [12.8, -11.2],
     ],
   },
   {
     id: 'rd-traffic-garden-north',
-    name: 'Kanakia Traffic Garden North / Jangid Enclave Rd',
+    name: 'RTO Park North / Chheda Greens / Shehnai Rd',
     kind: 'dp-road',
-    width: 0.36,
+    width: 0.34,
     points: [
-      [-5.5, -5.8],
-      [-3.5, -4.4],
-      [-1.4, -2.8],
-      [1.2, -0.9],
-      [3.9, 1.0],
-      [7.4, 3.5],
-      [10.8, 5.9],
-      [13.5, 7.8],
+      [-4.2, -6.1],
+      [-2.7, -4.9],
+      [-1.4, -3.7],
+      [-0.4, -2.95],
+      [0.55, -2.2],
+      [1.8, -1.25],
+      [2.75, -0.55],
+      [3.95, -0.15],
+    ],
+  },
+  {
+    id: 'rd-rto-park-west',
+    name: 'RTO Park West / Vasudev Cross Rd',
+    kind: 'dp-road',
+    width: 0.3,
+    points: [
+      [-0.45, -0.82],
+      [0.55, -2.2],
+      [1.8, -3.45],
+      [3.1, -4.75],
+    ],
+  },
+  {
+    id: 'rd-rto-park-east',
+    name: 'RTO Park East / Shehnai Link Lane',
+    kind: 'dp-road',
+    width: 0.28,
+    points: [
+      [1.25, 0.48],
+      [2.05, -0.35],
+      [2.75, -0.55],
+    ],
+  },
+  {
+    id: 'rd-ekaanta-south-loop',
+    name: 'Salasar Ekaanta Rear & Side Street Loop',
+    kind: 'dp-road',
+    width: 0.28,
+    points: [
+      [-1.85, 1.2],
+      [-1.15, 1.82],
+      [-0.25, 2.55],
+      [0.5, 2.6],
+      [1.2, 1.72],
+      [1.8, 2.08],
     ],
   },
   {
@@ -768,13 +801,13 @@ export const MAP_ROADS: RoadSegmentSpec[] = [
     width: 0.44,
     points: [
       [-12.5, 5.4],
-      [-10.4, 2.7],
-      [-8.4, 0.2],
-      [-6.5, -2.2],
-      [-4.9, -4.2],
-      [-3.3, -6.2],
-      [-1.5, -8.5],
-      [0.2, -10.5],
+      [-10.0, 2.5],
+      [-7.8, -0.1],
+      [-6.1, -2.2],
+      [-4.5, -4.1],
+      [-2.5, -6.3],
+      [-0.5, -8.5],
+      [0.8, -10.0],
     ],
   },
   {
@@ -791,18 +824,26 @@ export const MAP_ROADS: RoadSegmentSpec[] = [
     ],
   },
   {
-    id: 'rd-shweta-cross',
-    name: 'Shweta / Vasudev Sky High Cross Rd',
+    id: 'rd-mahadev-complex',
+    name: 'Mahadev Complex Rd',
     kind: 'dp-road',
-    width: 0.32,
+    width: 0.28,
     points: [
-      [-8.5, 5.8],
-      [-6.5, 3.4],
-      [-4.6, 1.0],
-      [-2.8, -1.2],
-      [-0.4, -3.8],
-      [2.2, -6.5],
-      [4.4, -9.4],
+      [-6.1, -2.9],
+      [-4.5, -1.6],
+      [-3.2, -0.55],
+    ],
+  },
+  {
+    id: 'rd-shweta-cross',
+    name: 'Shweta / Eden Rose Link Rd',
+    kind: 'dp-road',
+    width: 0.3,
+    points: [
+      [-6.4, 2.4],
+      [-4.8, 0.9],
+      [-3.4, -0.35],
+      [-2.4, -1.4],
     ],
   },
   {
@@ -811,29 +852,27 @@ export const MAP_ROADS: RoadSegmentSpec[] = [
     kind: 'dp-road',
     width: 0.34,
     points: [
-      [-9.6, -3.2],
-      [-7.8, -1.7],
-      [-5.8, -0.1],
-      [-3.6, 1.7],
-      [-1.8, 3.2],
-      [0.6, 5.1],
-      [2.9, 6.9],
-      [5.8, 9.1],
+      [-9.6, -2.4],
+      [-7.8, -0.95],
+      [-6.2, 0.3],
+      [-4.5, 1.7],
+      [-3.1, 2.85],
+      [-1.45, 5.15],
+      [1.5, 7.6],
+      [4.5, 10.0],
     ],
   },
   {
     id: 'rd-eden-rose-cross',
-    name: 'Claris / Eden Rose / Nova House Rd',
+    name: 'Krishna Palace / Eden Rose Cross Rd',
     kind: 'dp-road',
-    width: 0.34,
+    width: 0.3,
     points: [
-      [-10.0, -0.1],
-      [-7.8, 1.7],
-      [-5.2, 3.7],
-      [-2.8, 5.6],
-      [-1.2, 6.9],
-      [1.2, 8.8],
-      [3.4, 10.5],
+      [-5.8, 4.95],
+      [-4.4, 3.65],
+      [-3.1, 2.4],
+      [-1.85, 1.2],
+      [-1.45, 0.78],
     ],
   },
   {
@@ -892,14 +931,12 @@ export const MAP_ROADS: RoadSegmentSpec[] = [
     width: 0.38,
     points: [
       [-4.8, -10.8],
-      [-2.5, -9.1],
-      [-0.2, -7.4],
-      [2.2, -5.6],
-      [4.4, -4.0],
-      [6.7, -2.3],
-      [9.2, -0.4],
-      [11.8, 1.5],
-      [14.0, 3.2],
+      [-2.0, -8.5],
+      [0.4, -6.5],
+      [2.8, -4.5],
+      [5.4, -2.25],
+      [8.0, -0.15],
+      [11.5, 2.6],
     ],
   },
   {
@@ -909,25 +946,24 @@ export const MAP_ROADS: RoadSegmentSpec[] = [
     width: 0.36,
     points: [
       [0.6, -10.5],
-      [2.5, -8.9],
-      [4.5, -7.3],
-      [6.7, -5.6],
-      [8.2, -4.4],
-      [10.2, -2.9],
-      [12.2, -1.5],
+      [2.8, -8.6],
+      [5.0, -6.8],
+      [7.45, -4.6],
+      [10.0, -2.4],
+      [12.5, -0.4],
     ],
   },
   {
-    id: 'rd-rafae-beverly',
-    name: 'Beverly East / Seven Eleven Link Rd',
+    id: 'rd-jangid-enclave',
+    name: 'Jangid Enclave Road',
     kind: 'dp-road',
     width: 0.34,
     points: [
-      [5.2, 2.0],
-      [6.7, 0.0],
-      [8.4, -2.2],
-      [10.0, -4.2],
-      [11.8, -6.5],
+      [3.95, -0.15],
+      [5.3, 0.85],
+      [6.85, 2.0],
+      [8.4, 3.18],
+      [10.5, 4.78],
     ],
   },
   {
@@ -936,32 +972,27 @@ export const MAP_ROADS: RoadSegmentSpec[] = [
     kind: 'dp-road',
     width: 0.38,
     points: [
-      [2.2, 10.2],
-      [4.0, 8.0],
-      [5.6, 6.0],
-      [7.0, 4.0],
-      [8.5, 2.0],
-      [10.0, 0.0],
-      [11.6, -2.0],
-      [13.0, -4.0],
+      [3.2, 9.6],
+      [4.9, 7.4],
+      [6.5, 5.4],
+      [8.4, 3.18],
+      [10.2, 0.9],
+      [11.8, -1.1],
+      [13.2, -3.0],
     ],
   },
   {
-    id: 'rd-poonam-garden',
-    name: 'Poonam Garden / Sandstone / Ocean Pearl Rd',
+    id: 'rd-kanakia-mira',
+    name: 'Kanakia Mira Road',
     kind: 'dp-road',
-    width: 0.38,
+    width: 0.36,
     points: [
-      [4.0, 10.5],
-      [5.5, 8.6],
-      [7.6, 6.0],
-      [9.6, 3.5],
-      [11.6, 1.0],
-      [12.8, -0.5],
-      [13.5, -2.5],
-      [12.7, -5.5],
-      [11.8, -8.2],
-      [11.4, -10.0],
+      [3.5, 3.55],
+      [5.05, 4.1],
+      [6.25, 5.05],
+      [7.5, 6.0],
+      [9.5, 7.6],
+      [11.5, 9.2],
     ],
   },
   {
@@ -1024,9 +1055,9 @@ export const MAP_ROADS: RoadSegmentSpec[] = [
       [-25.5, -10.5],
       [-16.1, -2.8],
       [-9.1, 2.3],
-      [-2.4, 7.9],
-      [-0.3, 9.8],
-      [11.0, 19.0],
+      [-2.45, 6.35],
+      [4.5, 12.2],
+      [11.5, 18.2],
       [21.0, 27.0],
       [34.0, 35.0],
     ],
@@ -1042,7 +1073,7 @@ export const MAP_ROADS: RoadSegmentSpec[] = [
       [-11.5, 13.5],
       [-4.0, 17.5],
       [4.0, 21.5],
-      [11.0, 19.0],
+      [11.5, 18.2],
     ],
   },
   {
@@ -1079,10 +1110,10 @@ export const MAP_ROADS: RoadSegmentSpec[] = [
     kind: 'dp-road',
     width: 0.38,
     points: [
-      [4.0, 9.5],
-      [8.5, 6.2],
-      [13.5, 2.5],
-      [17.0, 0.5],
+      [5.8, 9.8],
+      [9.5, 7.6],
+      [13.5, 4.5],
+      [17.0, 1.5],
     ],
   },
   {
@@ -1149,8 +1180,8 @@ export const MAP_ROADS: RoadSegmentSpec[] = [
     kind: 'arterial',
     width: 0.54,
     points: [
-      [-2.4, 7.9],
-      [5.5, 13.5],
+      [-2.45, 6.35],
+      [4.5, 12.2],
       [12.5, 18.5],
       [19.5, 24.0],
       [26.5, 31.0],
@@ -1459,9 +1490,9 @@ export const RAILWAY_STATION_NODES: TransitNodeSpec[] = [
   { id: 'stn-vasai-road', name: 'Vasai Road Jn', line: 'rail-west', x: -85.0, z: -193.2, isMajor: true, rotDeg: -22 },
   { id: 'stn-naigaon', name: 'Naigaon', line: 'rail-west', x: -55.2, z: -124.7, rotDeg: -14 },
   { id: 'stn-bhayandar', name: 'Bhayandar', line: 'rail-west', x: -42.0, z: -36.1, isMajor: true, rotDeg: -7 },
-  { id: 'stn-mira-road', name: 'Mira Road', line: 'rail-west', x: -34.7, z: 33.7, isMajor: true, rotDeg: -7 },
+  { id: 'stn-mira-road', name: 'Mira Road', line: 'rail-west', x: -34.2, z: 38.2, isMajor: true, rotDeg: -7 },
   { id: 'stn-dahisar', name: 'Dahisar', line: 'rail-west', x: -28.0, z: 99.7, rotDeg: 4 },
-  { id: 'stn-borivali', name: 'Borivali', line: 'rail-west', x: -32.8, z: 145.5, isMajor: true, rotDeg: 5 },
+  { id: 'stn-borivali', name: 'Borivali', line: 'rail-west', x: -33.2, z: 150.2, isMajor: true, rotDeg: 5 },
 ];
 
 export const METRO_STATION_NODES: TransitNodeSpec[] = [
@@ -1491,7 +1522,7 @@ export const TRANSIT_HUB_NODES: TransitNodeSpec[] = [
   { id: 'ferry-vasai-fort', name: 'Vasai Fort Jetty', line: 'ferry', x: -136.0, z: -79.0, rotDeg: 10 },
   { id: 'bus-kashimira', name: 'MBMC Central Bus Hub', line: 'bus', x: 24.5, z: 33.5, isMajor: true, rotDeg: -20 },
   { id: 'bus-bhayandar-w', name: 'Bhayandar Bus Depot', line: 'bus', x: -43.5, z: -34.0, rotDeg: 0 },
-  { id: 'bus-mira-stn', name: 'Mira Road Stn Bus Plaza', line: 'bus', x: -31.5, z: 32.0, rotDeg: 0 },
+  { id: 'bus-mira-stn', name: 'Mira Road Stn Bus Plaza', line: 'bus', x: -30.5, z: 32.8, rotDeg: 0 },
 ];
 
 // ============================================================================
@@ -1500,14 +1531,14 @@ export const TRANSIT_HUB_NODES: TransitNodeSpec[] = [
 export const MAP_PARKS: ParkZoneSpec[] = [
   {
     id: 'traffic-garden',
-    name: 'Kanakia Traffic Garden',
+    name: 'RTO Park (Kanakia Traffic Garden)',
     kind: 'traffic-garden',
-    treeCount: 38,
+    treeCount: 36,
     polygon: [
-      [0.15, -1.05],
-      [0.68, -1.6],
-      [1.18, -1.05],
-      [0.68, -0.5],
+      [0.16, -1.06],
+      [0.56, -1.78],
+      [1.32, -1.16],
+      [0.92, -0.44],
     ],
   },
   {
@@ -1516,10 +1547,10 @@ export const MAP_PARKS: ParkZoneSpec[] = [
     kind: 'mbmc-park',
     treeCount: 30,
     polygon: [
-      [-5.8, -5.6],
-      [-4.4, -4.2],
-      [-5.9, -2.7],
-      [-7.2, -3.9],
+      [-7.15, -3.9],
+      [-6.25, -4.65],
+      [-5.55, -3.95],
+      [-6.45, -3.2],
     ],
   },
   {
@@ -1528,10 +1559,10 @@ export const MAP_PARKS: ParkZoneSpec[] = [
     kind: 'mbmc-park',
     treeCount: 24,
     polygon: [
-      [6.2, -2.5],
-      [7.2, -3.4],
-      [8.1, -2.4],
-      [7.0, -1.5],
+      [7.15, -3.3],
+      [7.9, -2.65],
+      [7.3, -1.9],
+      [6.55, -2.55],
     ],
   },
   {
@@ -1540,10 +1571,10 @@ export const MAP_PARKS: ParkZoneSpec[] = [
     kind: 'mbmc-park',
     treeCount: 45,
     polygon: [
-      [-1.5, -36.0],
-      [6.0, -34.0],
-      [4.5, -28.0],
-      [-3.5, -30.5],
+      [-1.55, -31.5],
+      [3.3, -29.6],
+      [2.0, -26.65],
+      [-2.85, -28.55],
     ],
   },
   {
@@ -1552,10 +1583,10 @@ export const MAP_PARKS: ParkZoneSpec[] = [
     kind: 'mbmc-park',
     treeCount: 35,
     polygon: [
-      [-36.5, -52.5],
-      [-29.5, -52.0],
-      [-28.0, -45.5],
-      [-36.0, -45.0],
+      [-35.75, -52.5],
+      [-28.75, -52.0],
+      [-27.25, -45.5],
+      [-35.25, -45.0],
     ],
   },
   {
@@ -1564,10 +1595,10 @@ export const MAP_PARKS: ParkZoneSpec[] = [
     kind: 'theme-park',
     treeCount: 22,
     polygon: [
-      [-56.5, -22.5],
-      [-52.0, -22.5],
-      [-52.0, -17.0],
-      [-56.5, -17.0],
+      [-57.75, -25.5],
+      [-53.25, -25.5],
+      [-53.25, -20.0],
+      [-57.75, -20.0],
     ],
   },
   {
@@ -1658,48 +1689,48 @@ export const MAP_PARKS: ParkZoneSpec[] = [
 // ============================================================================
 export const SURROUNDING_BUILDINGS: SurroundingBlockSpec[] = [
   // Immediate Kanakia / 18m DP frontage neighbors matching EKANTA_Aerial01/02 & Pixeldo 360
-  { x: 0.78, z: 1.92, w: 0.74, d: 1.02, h: 2.35, rotY: 0.73, style: 'striped-tower' },       // SE cream/espresso corner tower on 18m DP
-  { x: 1.75, z: 0.45, w: 0.95, d: 0.72, h: 0.14, rotY: 0.73, style: 'cleared-plot' },        // Unpaved corner lot SE of Traffic Garden
-  { x: 2.45, z: 1.05, w: 0.56, d: 0.56, h: 1.18, rotY: 0, style: 'water-tank' },              // MBMC circular blue overhead water tank at Kanakia corner
-  { x: -1.35, z: -0.18, w: 1.06, d: 0.54, h: 1.12, rotY: 0.73, style: 'shweta' },            // NW neighbor w/ green turf podium terrace
-  { x: -0.55, z: -1.35, w: 0.88, d: 0.58, h: 0.16, rotY: 0.73, style: 'cleared-plot' },      // Red-crane fenced plot NW of Traffic Garden
-  { x: -1.32, z: -4.05, w: 1.75, d: 0.62, h: 2.75, rotY: 0.73, style: 'twin-tall' },         // Vasudev Sky High / Chheda light-grey + dark high-rise twins
-  { x: -2.42, z: 1.42, w: 1.12, d: 0.58, h: 1.72, rotY: 0.73, style: 'hermitage-tower' },    // Eden Rose / Hermitage complex + azure courtyard pool
-  { x: -3.2, z: 2.95, w: 1.25, d: 0.64, h: 0.85, rotY: 0.73, style: 'commercial' },          // Krishna Palace low/mid-rise street edge
-  { x: -2.6, z: 4.9, w: 1.82, d: 1.15, h: 0.68, rotY: 0.73, style: 'cinema-mall' },          // MovieMax / Cine Prime Mall curved red & grey low-rise
-  { x: -0.92, z: 4.15, w: 1.1, d: 0.72, h: 1.55, rotY: 0.73, style: 'residential' },         // Beverly/Nova House 14-storey adjacent to MovieMax
-  { x: -5.6, z: 2.45, w: 0.88, d: 0.74, h: 2.35, rotY: 0.73, style: 'under-construction' },  // Slim SW RCC crane tower seen on Aerial01 left
-  { x: -8.8, z: 10.2, w: 0.96, d: 0.86, h: 3.15, rotY: 0.52, style: 'slender-landmark' },    // Prominent Shivar Garden solitary white skyscraper
+  { x: 0.72, z: 1.05, w: 0.6, d: 0.78, h: 2.35, rotY: -0.64, style: 'striped-tower' },        // SE cream/espresso corner tower on 18m DP
+  { x: 1.34, z: -0.44, w: 0.48, d: 0.34, h: 0.14, rotY: -0.64, style: 'cleared-plot' },        // Unpaved corner lot SE of RTO Park
+  { x: 2.48, z: 0.24, w: 0.48, d: 0.48, h: 1.18, rotY: 0, style: 'water-tank' },              // MBMC circular blue overhead water tank at Kanakia corner
+  { x: -1.62, z: -0.82, w: 0.88, d: 0.44, h: 1.15, rotY: -0.64, style: 'shweta' },             // NW neighbor Shweta Heights w/ green turf terrace
+  { x: -2.95, z: -3.55, w: 0.72, d: 0.48, h: 0.14, rotY: -0.64, style: 'cleared-plot' },       // Red-crane fenced plot NW along 18m DP
+  { x: -1.05, z: -2.55, w: 1.45, d: 0.5, h: 2.75, rotY: -0.64, style: 'twin-tall' },           // Vasudev Sky High / Chheda light-grey + dark twins
+  { x: -2.88, z: 0.65, w: 0.96, d: 0.48, h: 1.65, rotY: -0.64, style: 'hermitage-tower' },     // Eden Rose / Hermitage complex + azure pool
+  { x: -3.55, z: 1.65, w: 1.0, d: 0.5, h: 0.85, rotY: -0.64, style: 'commercial' },            // Krishna Palace mid-rise street edge
+  { x: -3.15, z: 4.75, w: 1.48, d: 0.9, h: 0.68, rotY: -0.64, style: 'cinema-mall' },          // MovieMax / Cine Prime Mall curved red & grey low-rise
+  { x: -1.45, z: 3.75, w: 0.95, d: 0.6, h: 1.55, rotY: -0.64, style: 'residential' },          // Beverly/Nova House 14-storey adjacent to MovieMax
+  { x: -5.7, z: 2.8, w: 0.84, d: 0.66, h: 2.35, rotY: -0.64, style: 'under-construction' },    // Slim SW RCC crane tower seen on Aerial01 left
+  { x: -8.8, z: 10.2, w: 0.96, d: 0.86, h: 3.15, rotY: 0.52, style: 'slender-landmark' },     // Prominent Shivar Garden solitary white skyscraper
 
   // Across Kanakia Rd East / Beverly Park / Paradise Rd (Pixeldo East & Aerial01 right)
-  { x: 4.95, z: 0.25, w: 1.18, d: 0.74, h: 2.65, rotY: 0.73, style: 'under-construction' },  // 24s raw RCC brown-top tower w/ crane across Kanakia Rd
-  { x: 6.25, z: -1.65, w: 1.38, d: 0.72, h: 2.55, rotY: 0.73, style: 'twin-tall' },          // Seven Eleven Residency South dark glass/grey twin slab
-  { x: 4.1, z: 2.6, w: 1.18, d: 0.72, h: 1.82, rotY: 0.73, style: 'residential' },           // Bhairav Residency cream tower
-  { x: 4.6, z: 5.4, w: 1.35, d: 0.88, h: 0.78, rotY: 0.73, style: 'school' },                // RBK International Academy
-  { x: 6.65, z: 3.65, w: 1.32, d: 0.84, h: 0.46, rotY: 0.73, style: 'yellow-lowrise' },      // Twin 4-storey yellow-ochre walk-ups (Pixeldo East)
-  { x: 7.75, z: 1.45, w: 1.85, d: 1.35, h: 0.14, rotY: 0.73, style: 'cleared-plot' },        // Big fenced open dirt plot & pond near Paradise Rd
-  { x: 10.75, z: 2.35, w: 1.95, d: 0.92, h: 2.05, rotY: 0.73, style: 'twin-tall' },          // Gaurav City / Paradise wide white slab complex
+  { x: 5.8, z: -0.45, w: 1.02, d: 0.64, h: 2.65, rotY: -0.64, style: 'under-construction' },   // 24s raw RCC brown-top tower w/ crane across Kanakia Rd
+  { x: 4.1, z: -4.76, w: 1.15, d: 0.62, h: 2.45, rotY: -0.64, style: 'twin-tall' },           // Seven Eleven Residency South dark glass/grey twin slab
+  { x: 4.45, z: 2.15, w: 1.12, d: 0.66, h: 1.82, rotY: -0.64, style: 'residential' },          // Bhairav Residency cream tower
+  { x: 4.55, z: 5.25, w: 1.25, d: 0.8, h: 0.78, rotY: -0.64, style: 'school' },                // RBK International Academy
+  { x: 6.75, z: 3.65, w: 1.15, d: 0.72, h: 0.46, rotY: -0.64, style: 'yellow-lowrise' },       // Twin 4-storey yellow-ochre walk-ups (Pixeldo East)
+  { x: 8.2, z: 1.2, w: 1.25, d: 0.9, h: 0.14, rotY: -0.64, style: 'cleared-plot' },            // Fenced open dirt plot & pond near Paradise Rd
+  { x: 11.3, z: 3.4, w: 1.65, d: 0.82, h: 2.05, rotY: -0.64, style: 'twin-tall' },             // Gaurav City / Paradise wide white slab complex
 
   // Kanakia North / Seven Eleven / Ostwal / L.R. Tiwari / Creekside Skyline
-  { x: 4.1, z: -3.9, w: 1.25, d: 0.7, h: 2.28, rotY: 0.73, style: 'twin-tall' },             // Seven Eleven Residency sleek grey high-rise
-  { x: 5.9, z: -4.2, w: 1.55, d: 1.05, h: 1.2, rotY: 0.73, style: 'hospital' },              // Seven Eleven Hospital
-  { x: 9.2, z: -8.8, w: 1.85, d: 1.22, h: 0.85, rotY: 0.73, style: 'school' },               // Shree L.R. Tiwari College campus
-  { x: 11.4, z: -10.8, w: 2.05, d: 1.05, h: 0.56, rotY: 0.73, style: 'commercial' },         // Seven Eleven Club & Hotel complex
-  { x: 11.2, z: -4.5, w: 1.08, d: 0.84, h: 2.45, rotY: 0.73, style: 'striped-tower' },       // Ostwal Horizon / Creekside tall tan tower
-  { x: 1.8, z: -16.5, w: 1.05, d: 0.92, h: 2.95, rotY: 0.45, style: 'slender-landmark' },    // Tall slender creekfront tower near Ranuja Ramdev Park
-  { x: 4.5, z: -14.5, w: 1.15, d: 0.85, h: 2.55, rotY: 0.52, style: 'striped-tower' },       // Tall creekfront tower east of Ranuja
+  { x: 2.65, z: -5.65, w: 1.15, d: 0.64, h: 2.28, rotY: -0.64, style: 'twin-tall' },           // Seven Eleven Residency sleek grey high-rise
+  { x: 5.25, z: -4.15, w: 1.22, d: 0.78, h: 1.2, rotY: -0.64, style: 'hospital' },             // Seven Eleven Hospital
+  { x: 8.6, z: -9.4, w: 1.65, d: 1.05, h: 0.85, rotY: -0.64, style: 'school' },                // Shree L.R. Tiwari College campus
+  { x: 12.6, z: -12.8, w: 1.8, d: 0.95, h: 0.56, rotY: -0.64, style: 'commercial' },           // Seven Eleven Club & Hotel complex
+  { x: 11.2, z: -4.5, w: 1.08, d: 0.84, h: 2.45, rotY: -0.64, style: 'striped-tower' },        // Ostwal Horizon / Creekside tall tan tower
+  { x: 1.8, z: -16.5, w: 1.05, d: 0.92, h: 2.95, rotY: 0.45, style: 'slender-landmark' },     // Tall slender creekfront tower near Ranuja Ramdev Park
+  { x: 4.5, z: -14.5, w: 1.15, d: 0.85, h: 2.55, rotY: 0.52, style: 'striped-tower' },        // Tall creekfront tower east of Ranuja
 
   // West / NW Ramdev Park, Deepak Hospital, Indralok Creekfront Cluster & Regional Hubs
-  { x: -11.8, z: -4.2, w: 1.65, d: 1.05, h: 2.65, rotY: 0.42, style: 'brown-tower' },        // Prominent broad dark-charcoal WNW tower (Pixeldo West)
-  { x: -16.5, z: -16.5, w: 2.35, d: 1.05, h: 2.25, rotY: 0.65, style: 'twin-tall' },         // 4-slab white Indralok high-rise cluster (Aerial02 left)
-  { x: -19.5, z: -14.0, w: 2.15, d: 0.95, h: 2.15, rotY: 0.65, style: 'residential' },       // Adjacent light-grey Indralok high-rise slabs
-  { x: -14.5, z: -19.5, w: 1.45, d: 0.95, h: 2.65, rotY: 0.65, style: 'under-construction' },// Twin under-construction creekfront towers w/ cranes
-  { x: -16.9, z: -3.4, w: 1.5, d: 1.05, h: 1.1, rotY: 0.2, style: 'hospital' },              // Shree Mahalaxmi Hospital
-  { x: -22.2, z: 5.2, w: 1.45, d: 1.0, h: 1.05, rotY: -0.3, style: 'hospital' },             // Thunga Hospital
-  { x: -22.5, z: 24.5, w: 1.9, d: 1.2, h: 1.35, rotY: 0.15, style: 'hospital' },             // Wockhardt Hospital
-  { x: -4.5, z: 55.6, w: 1.8, d: 1.25, h: 1.3, rotY: 0.1, style: 'hospital' },               // Bhaktivedanta Hospital
-  { x: -46.8, z: -1.5, w: 2.3, d: 1.45, h: 1.05, rotY: 0.05, style: 'cinema-mall' },         // Maxus Mall
-  { x: 1.2, z: 86.0, w: 2.2, d: 1.4, h: 1.1, rotY: -0.3, style: 'cinema-mall' },             // Thakur Mall
+  { x: -11.9, z: -4.2, w: 1.65, d: 1.05, h: 2.65, rotY: 0.42, style: 'brown-tower' },         // Prominent broad dark-charcoal WNW tower (Pixeldo West)
+  { x: -16.8, z: -18.5, w: 2.15, d: 0.95, h: 2.25, rotY: 0.65, style: 'twin-tall' },          // 4-slab white Indralok high-rise cluster (Aerial02 left)
+  { x: -19.8, z: -15.5, w: 1.95, d: 0.9, h: 2.15, rotY: 0.65, style: 'residential' },         // Adjacent light-grey Indralok high-rise slabs
+  { x: -14.5, z: -19.8, w: 1.45, d: 0.95, h: 2.65, rotY: 0.65, style: 'under-construction' }, // Twin under-construction creekfront towers w/ cranes
+  { x: -16.8, z: -5.2, w: 1.45, d: 1.0, h: 1.1, rotY: 0.2, style: 'hospital' },               // Shree Mahalaxmi Hospital
+  { x: -22.2, z: 6.7, w: 1.4, d: 0.95, h: 1.05, rotY: -0.3, style: 'hospital' },              // Thunga Hospital
+  { x: -22.5, z: 22.8, w: 1.8, d: 1.15, h: 1.35, rotY: 0.15, style: 'hospital' },             // Wockhardt Hospital
+  { x: -4.5, z: 55.6, w: 1.8, d: 1.25, h: 1.3, rotY: 0.1, style: 'hospital' },                // Bhaktivedanta Hospital
+  { x: -47.0, z: -3.6, w: 2.2, d: 1.35, h: 1.05, rotY: 0.05, style: 'cinema-mall' },          // Maxus Mall
+  { x: 1.2, z: 86.0, w: 2.2, d: 1.4, h: 1.1, rotY: -0.3, style: 'cinema-mall' },              // Thakur Mall
 ];
 
 export const CITY_DENSITY_ZONES: CityDensityZone[] = [
@@ -1732,12 +1763,12 @@ export const MAP_3D_LANDMARKS: Map3DLandmark[] = [
     driveTime: '8 mins drive',
     coords: [65.0, 1.4, 23.5],
     routePoints: [
-      [0, 0.2, 0],
-      [0.0, 0.2, 0.18],
-      [2.8, 0.2, 2.15],
-      [0.7, 0.2, 3.7],
-      [-0.5, 0.2, 4.9],
-      [-2.4, 0.2, 7.9],
+      [-0.18, 0.2, 0.24],
+      [0.0, 0.2, -0.48],
+      [2.45, 0.2, 1.4],
+      [0.65, 0.2, 3.15],
+      [-1.45, 0.2, 5.15],
+      [-2.45, 0.2, 6.35],
       [19.5, 0.2, 24.0],
       [26.5, 0.2, 31.0],
       [34.0, 0.2, 29.0],
@@ -1758,11 +1789,12 @@ export const MAP_3D_LANDMARKS: Map3DLandmark[] = [
     driveTime: '4 mins drive',
     coords: [-30.5, 1.0, -1.4],
     routePoints: [
-      [0, 0.2, 0],
-      [-2.2, 0.2, -1.4],
-      [-4.5, 0.2, -3.1],
-      [-6.5, 0.2, -2.2],
-      [-8.4, 0.2, 0.2],
+      [-0.18, 0.2, 0.24],
+      [0.0, 0.2, -0.48],
+      [-2.75, 0.2, -2.6],
+      [-4.7, 0.2, -4.1],
+      [-6.1, 0.2, -2.2],
+      [-7.8, 0.2, -0.1],
       [-10.2, 0.2, 0.0],
       [-16.1, 0.2, -2.8],
       [-23.5, 0.2, 4.0],
@@ -1781,11 +1813,11 @@ export const MAP_3D_LANDMARKS: Map3DLandmark[] = [
     driveTime: '9 mins drive',
     coords: [96.0, 1.2, 22.5],
     routePoints: [
-      [0, 0.2, 0],
-      [0.0, 0.2, 0.18],
-      [2.8, 0.2, 2.15],
-      [-0.5, 0.2, 4.9],
-      [-2.4, 0.2, 7.9],
+      [-0.18, 0.2, 0.24],
+      [0.0, 0.2, -0.48],
+      [2.45, 0.2, 1.4],
+      [-1.45, 0.2, 5.15],
+      [-2.45, 0.2, 6.35],
       [19.5, 0.2, 24.0],
       [34.0, 0.2, 29.0],
       [46.0, 0.2, 24.5],
@@ -1805,9 +1837,11 @@ export const MAP_3D_LANDMARKS: Map3DLandmark[] = [
     driveTime: '5 mins drive',
     coords: [32.4, 3.0, -2.2],
     routePoints: [
-      [0, 0.2, 0],
-      [0.0, 0.2, 0.18],
-      [7.5, 0.2, 5.4],
+      [-0.18, 0.2, 0.24],
+      [0.0, 0.2, -0.48],
+      [2.45, 0.2, 1.4],
+      [3.95, 0.2, -0.15],
+      [8.4, 0.2, 3.18],
       [12.2, 0.2, 7.5],
       [25.5, 0.2, 14.5],
       [31.5, 0.3, 14.5],
@@ -1829,9 +1863,9 @@ export const MAP_3D_LANDMARKS: Map3DLandmark[] = [
     driveTime: '22 mins ferry / NH-48',
     coords: [-123.0, 2.2, -78.7],
     routePoints: [
-      [0, 0.2, 0],
-      [2.8, 0.2, 2.15],
-      [-2.4, 0.2, 7.9],
+      [-0.18, 0.2, 0.24],
+      [2.45, 0.2, 1.4],
+      [-2.45, 0.2, 6.35],
       [19.5, 0.2, 24.0],
       [46.0, 0.2, 24.5],
       [65.0, 0.5, 23.5],
@@ -1856,11 +1890,11 @@ export const MAP_3D_LANDMARKS: Map3DLandmark[] = [
     driveTime: '3 mins drive',
     coords: [-18.8, 1.8, 7.8],
     routePoints: [
-      [0, 0.2, 0],
-      [-2.2, 0.2, -1.4],
-      [-4.5, 0.2, -3.1],
-      [-6.5, 0.2, -2.2],
-      [-8.4, 0.2, 0.2],
+      [-0.18, 0.2, 0.24],
+      [0.0, 0.2, -0.48],
+      [-4.7, 0.2, -4.1],
+      [-6.1, 0.2, -2.2],
+      [-7.8, 0.2, -0.1],
       [-10.2, 0.2, 0.0],
       [-16.1, 0.2, -2.8],
       [-23.5, 0.2, 4.0],
@@ -1880,13 +1914,13 @@ export const MAP_3D_LANDMARKS: Map3DLandmark[] = [
     driveTime: '6 mins drive',
     coords: [16.2, 1.8, 37.5],
     routePoints: [
-      [0, 0.2, 0],
-      [0.0, 0.2, 0.18],
-      [2.8, 0.2, 2.15],
-      [0.7, 0.2, 3.7],
-      [-0.5, 0.2, 4.9],
-      [-2.4, 0.2, 7.9],
-      [11.0, 0.2, 19.0],
+      [-0.18, 0.2, 0.24],
+      [0.0, 0.2, -0.48],
+      [2.45, 0.2, 1.4],
+      [0.65, 0.2, 3.15],
+      [-1.45, 0.2, 5.15],
+      [-2.45, 0.2, 6.35],
+      [11.5, 0.2, 18.2],
       [21.0, 0.2, 27.0],
       [16.2, 1.0, 37.5],
     ],
@@ -1904,11 +1938,11 @@ export const MAP_3D_LANDMARKS: Map3DLandmark[] = [
     driveTime: '8 mins drive',
     coords: [13.8, 1.8, 51.5],
     routePoints: [
-      [0, 0.2, 0],
-      [0.0, 0.2, 0.18],
-      [2.8, 0.2, 2.15],
-      [-0.5, 0.2, 4.9],
-      [-2.4, 0.2, 7.9],
+      [-0.18, 0.2, 0.24],
+      [0.0, 0.2, -0.48],
+      [2.45, 0.2, 1.4],
+      [-1.45, 0.2, 5.15],
+      [-2.45, 0.2, 6.35],
       [19.5, 0.2, 24.0],
       [16.2, 0.3, 37.5],
       [13.8, 1.0, 51.5],
@@ -1927,11 +1961,11 @@ export const MAP_3D_LANDMARKS: Map3DLandmark[] = [
     driveTime: '5 mins drive',
     coords: [-36.5, 1.8, -1.2],
     routePoints: [
-      [0, 0.2, 0],
-      [-2.2, 0.2, -1.4],
-      [-4.5, 0.2, -3.1],
-      [-6.5, 0.2, -2.2],
-      [-8.4, 0.2, 0.2],
+      [-0.18, 0.2, 0.24],
+      [0.0, 0.2, -0.48],
+      [-4.7, 0.2, -4.1],
+      [-6.1, 0.2, -2.2],
+      [-7.8, 0.2, -0.1],
       [-16.1, 0.2, -2.8],
       [-23.5, 0.2, 4.0],
       [-30.5, 0.3, -1.4],
@@ -1951,9 +1985,10 @@ export const MAP_3D_LANDMARKS: Map3DLandmark[] = [
     driveTime: '14 mins drive',
     coords: [-104.0, 1.6, -5.5],
     routePoints: [
-      [0, 0.2, 0],
-      [-4.5, 0.2, -3.1],
-      [-8.4, 0.2, 0.2],
+      [-0.18, 0.2, 0.24],
+      [0.0, 0.2, -0.48],
+      [-4.7, 0.2, -4.1],
+      [-7.8, 0.2, -0.1],
       [-16.1, 0.2, -2.8],
       [-23.5, 0.2, 4.0],
       [-30.5, 0.3, -1.4],
@@ -1974,17 +2009,17 @@ export const MAP_3D_LANDMARKS: Map3DLandmark[] = [
     uiCategoryLabel: 'WESTERN SUBURBAN RAIL',
     distance: '2.4 km SW',
     driveTime: '7 mins drive',
-    coords: [-34.7, 1.5, 33.7],
+    coords: [-34.2, 1.5, 38.2],
     routePoints: [
-      [0, 0.2, 0],
-      [0.0, 0.2, 0.18],
-      [2.8, 0.2, 2.15],
-      [-0.5, 0.2, 4.9],
-      [-4.6, 0.2, 9.6],
+      [-0.18, 0.2, 0.24],
+      [0.0, 0.2, -0.48],
+      [2.45, 0.2, 1.4],
+      [-1.45, 0.2, 5.15],
+      [-4.8, 0.2, 9.2],
       [-12.0, 0.2, 17.5],
       [-22.5, 0.2, 25.0],
       [-28.5, 0.3, 29.0],
-      [-34.7, 0.3, 33.7],
+      [-34.2, 0.3, 38.2],
     ],
     color: '#fb7185',
     pinPriority: 1,
@@ -2000,9 +2035,10 @@ export const MAP_3D_LANDMARKS: Map3DLandmark[] = [
     driveTime: '8 mins drive',
     coords: [-42.0, 1.5, -36.1],
     routePoints: [
-      [0, 0.2, 0],
-      [-4.5, 0.2, -3.1],
-      [-8.4, 0.2, 0.2],
+      [-0.18, 0.2, 0.24],
+      [0.0, 0.2, -0.48],
+      [-4.7, 0.2, -4.1],
+      [-7.8, 0.2, -0.1],
       [-16.1, 0.2, -2.8],
       [-23.5, 0.2, 4.0],
       [-30.5, 0.3, -1.4],
@@ -2024,10 +2060,10 @@ export const MAP_3D_LANDMARKS: Map3DLandmark[] = [
     driveTime: '12 mins drive',
     coords: [-11.1, 1.9, 96.1],
     routePoints: [
-      [0, 0.2, 0],
-      [2.8, 0.2, 2.15],
-      [-0.5, 0.2, 4.9],
-      [-2.4, 0.2, 7.9],
+      [-0.18, 0.2, 0.24],
+      [2.45, 0.2, 1.4],
+      [-1.45, 0.2, 5.15],
+      [-2.45, 0.2, 6.35],
       [19.5, 0.2, 24.0],
       [16.2, 0.3, 37.5],
       [13.8, 0.3, 51.5],
@@ -2048,10 +2084,10 @@ export const MAP_3D_LANDMARKS: Map3DLandmark[] = [
     driveTime: '22 mins',
     coords: [-102.2, 1.3, 136.7],
     routePoints: [
-      [0, 0.2, 0],
-      [2.8, 0.2, 2.15],
-      [-0.5, 0.2, 4.9],
-      [-2.4, 0.2, 7.9],
+      [-0.18, 0.2, 0.24],
+      [2.45, 0.2, 1.4],
+      [-1.45, 0.2, 5.15],
+      [-2.45, 0.2, 6.35],
       [19.5, 0.2, 24.0],
       [13.8, 0.2, 51.5],
       [-11.1, 0.2, 96.1],
@@ -2073,10 +2109,10 @@ export const MAP_3D_LANDMARKS: Map3DLandmark[] = [
     driveTime: '6 mins drive',
     coords: [24.5, 1.4, 33.5],
     routePoints: [
-      [0, 0.2, 0],
-      [2.8, 0.2, 2.15],
-      [-0.5, 0.2, 4.9],
-      [-2.4, 0.2, 7.9],
+      [-0.18, 0.2, 0.24],
+      [2.45, 0.2, 1.4],
+      [-1.45, 0.2, 5.15],
+      [-2.45, 0.2, 6.35],
       [19.5, 0.2, 24.0],
       [24.5, 0.3, 33.5],
     ],
@@ -2088,17 +2124,18 @@ export const MAP_3D_LANDMARKS: Map3DLandmark[] = [
   // ---- Parks, Coastal Beaches & Nature ----
   {
     id: 'pk-traffic-garden',
-    name: 'Kanakia Traffic Garden',
-    subtitle: 'Landscaped Radial Park Facing Salasar Ekaanta',
+    name: 'RTO Park (Kanakia Traffic Garden)',
+    subtitle: 'MBMC Traffic Theme & RTO Park Opposite Ekaanta',
     category: 'parks',
     uiCategoryLabel: 'IMMEDIATE PARKLAND',
-    distance: '55 m NE',
+    distance: '45 m NE',
     driveTime: '1 min walk',
-    coords: [0.68, 1.1, -1.05],
+    coords: [0.74, 1.25, -1.12],
     routePoints: [
-      [0, 0.2, 0],
-      [0.0, 0.2, 0.18],
-      [0.68, 0.2, -1.05],
+      [-0.18, 0.2, 0.24],
+      [-0.08, 0.2, -0.18],
+      [0.0, 0.2, -0.48],
+      [0.74, 0.25, -1.12],
     ],
     color: '#4ade80',
     pinPriority: 1,
@@ -2112,12 +2149,13 @@ export const MAP_3D_LANDMARKS: Map3DLandmark[] = [
     uiCategoryLabel: 'MUNICIPAL PARK',
     distance: '360 m NW',
     driveTime: '4 mins walk',
-    coords: [-5.8, 1.0, -4.1],
+    coords: [-5.95, 1.0, -4.1],
     routePoints: [
-      [0, 0.2, 0],
-      [-2.2, 0.2, -1.4],
-      [-4.5, 0.2, -3.1],
-      [-5.8, 0.25, -4.1],
+      [-0.18, 0.2, 0.24],
+      [0.0, 0.2, -0.48],
+      [-2.75, 0.2, -2.6],
+      [-4.7, 0.2, -4.1],
+      [-5.95, 0.25, -4.1],
     ],
     color: '#4ade80',
     pinPriority: 2,
@@ -2133,9 +2171,10 @@ export const MAP_3D_LANDMARKS: Map3DLandmark[] = [
     driveTime: '9 mins drive',
     coords: [-33.0, 1.2, -47.0],
     routePoints: [
-      [0, 0.2, 0],
-      [-4.5, 0.2, -3.1],
-      [-8.4, 0.2, 0.2],
+      [-0.18, 0.2, 0.24],
+      [0.0, 0.2, -0.48],
+      [-4.7, 0.2, -4.1],
+      [-7.8, 0.2, -0.1],
       [-16.1, 0.2, -2.8],
       [-23.5, 0.2, 4.0],
       [-30.5, 0.2, -1.4],
@@ -2156,10 +2195,10 @@ export const MAP_3D_LANDMARKS: Map3DLandmark[] = [
     driveTime: '18 mins drive',
     coords: [84.0, 11.5, 140.0],
     routePoints: [
-      [0, 0.2, 0],
-      [2.8, 0.2, 2.15],
-      [-0.5, 0.2, 4.9],
-      [-2.4, 0.2, 7.9],
+      [-0.18, 0.2, 0.24],
+      [2.45, 0.2, 1.4],
+      [-1.45, 0.2, 5.15],
+      [-2.45, 0.2, 6.35],
       [19.5, 0.2, 24.0],
       [34.0, 0.2, 29.0],
       [50.0, 2.0, 75.0],
@@ -2179,9 +2218,9 @@ export const MAP_3D_LANDMARKS: Map3DLandmark[] = [
     driveTime: '25 mins via Ferry',
     coords: [-139.9, 4.4, 148.5],
     routePoints: [
-      [0, 0.2, 0],
-      [2.8, 0.2, 2.15],
-      [-2.4, 0.2, 7.9],
+      [-0.18, 0.2, 0.24],
+      [2.45, 0.2, 1.4],
+      [-2.45, 0.2, 6.35],
       [-11.1, 0.2, 96.1],
       [-66.8, 0.2, 141.1],
       [-102.2, 0.2, 136.7],
@@ -2202,13 +2241,15 @@ export const MAP_3D_LANDMARKS: Map3DLandmark[] = [
     uiCategoryLabel: 'INTERNATIONAL SCHOOL',
     distance: '420 m SE',
     driveTime: '2 mins drive',
-    coords: [4.6, 1.4, 5.4],
+    coords: [4.55, 1.4, 5.25],
     routePoints: [
-      [0, 0.2, 0],
-      [0.0, 0.2, 0.18],
-      [2.8, 0.2, 2.15],
-      [5.2, 0.2, 3.8],
-      [4.6, 0.4, 5.4],
+      [-0.18, 0.2, 0.24],
+      [0.0, 0.2, -0.48],
+      [2.45, 0.2, 1.4],
+      [3.95, 0.2, -0.15],
+      [5.3, 0.2, 0.85],
+      [5.05, 0.2, 4.1],
+      [4.55, 0.4, 5.25],
     ],
     color: '#60a5fa',
     pinPriority: 1,
@@ -2222,15 +2263,16 @@ export const MAP_3D_LANDMARKS: Map3DLandmark[] = [
     uiCategoryLabel: 'COLLEGE CAMPUS',
     distance: '640 m NE',
     driveTime: '3 mins drive',
-    coords: [9.2, 1.4, -8.8],
+    coords: [8.6, 1.4, -9.4],
     routePoints: [
-      [0, 0.2, 0],
-      [0.0, 0.2, 0.18],
-      [2.8, 0.2, 2.15],
-      [3.6, 0.2, 0.4],
-      [6.7, 0.2, -3.8],
-      [9.0, 0.2, -6.8],
-      [9.2, 0.4, -8.8],
+      [-0.18, 0.2, 0.24],
+      [0.0, 0.2, -0.48],
+      [2.45, 0.2, 1.4],
+      [3.95, 0.2, -0.15],
+      [5.4, 0.2, -2.25],
+      [7.45, 0.2, -4.6],
+      [10.0, 0.2, -7.8],
+      [8.6, 0.4, -9.4],
     ],
     color: '#60a5fa',
     pinPriority: 2,
@@ -2246,10 +2288,10 @@ export const MAP_3D_LANDMARKS: Map3DLandmark[] = [
     driveTime: '5 mins drive',
     coords: [-3.0, 1.4, 27.6],
     routePoints: [
-      [0, 0.2, 0],
-      [2.8, 0.2, 2.15],
-      [-0.5, 0.2, 4.9],
-      [-4.6, 0.2, 9.6],
+      [-0.18, 0.2, 0.24],
+      [2.45, 0.2, 1.4],
+      [-1.45, 0.2, 5.15],
+      [-4.8, 0.2, 9.2],
       [-10.5, 0.2, 14.6],
       [-2.5, 0.4, 26.5],
     ],
@@ -2265,15 +2307,15 @@ export const MAP_3D_LANDMARKS: Map3DLandmark[] = [
     uiCategoryLabel: 'MULTISPECIALITY HOSPITAL',
     distance: '360 m NE',
     driveTime: '2 mins drive',
-    coords: [5.9, 1.6, -4.2],
+    coords: [5.25, 1.6, -4.15],
     routePoints: [
-      [0, 0.2, 0],
-      [0.0, 0.2, 0.18],
-      [2.8, 0.2, 2.15],
-      [3.6, 0.2, 0.4],
-      [5.0, 0.2, -1.5],
-      [6.7, 0.2, -2.3],
-      [5.9, 0.4, -4.2],
+      [-0.18, 0.2, 0.24],
+      [0.0, 0.2, -0.48],
+      [2.45, 0.2, 1.4],
+      [3.95, 0.2, -0.15],
+      [5.4, 0.2, -2.25],
+      [6.4, 0.2, -3.4],
+      [5.25, 0.4, -4.15],
     ],
     color: '#f87171',
     pinPriority: 1,
@@ -2287,15 +2329,15 @@ export const MAP_3D_LANDMARKS: Map3DLandmark[] = [
     uiCategoryLabel: 'SUPER SPECIALITY CARE',
     distance: '1.6 km SW',
     driveTime: '6 mins drive',
-    coords: [-22.5, 1.8, 24.5],
+    coords: [-22.5, 1.8, 22.8],
     routePoints: [
-      [0, 0.2, 0],
-      [2.8, 0.2, 2.15],
-      [-0.5, 0.2, 4.9],
-      [-4.6, 0.2, 9.6],
+      [-0.18, 0.2, 0.24],
+      [2.45, 0.2, 1.4],
+      [-1.45, 0.2, 5.15],
+      [-4.8, 0.2, 9.2],
       [-12.0, 0.2, 17.5],
       [-21.5, 0.4, 26.5],
-      [-22.5, 0.5, 24.5],
+      [-22.5, 0.5, 22.8],
     ],
     color: '#f87171',
     pinPriority: 1,
@@ -2311,10 +2353,10 @@ export const MAP_3D_LANDMARKS: Map3DLandmark[] = [
     driveTime: '8 mins drive',
     coords: [-4.5, 1.8, 55.6],
     routePoints: [
-      [0, 0.2, 0],
-      [2.8, 0.2, 2.15],
-      [-0.5, 0.2, 4.9],
-      [-2.4, 0.2, 7.9],
+      [-0.18, 0.2, 0.24],
+      [2.45, 0.2, 1.4],
+      [-1.45, 0.2, 5.15],
+      [-2.45, 0.2, 6.35],
       [19.5, 0.2, 24.0],
       [16.2, 0.2, 37.5],
       [13.8, 0.3, 51.5],
@@ -2332,14 +2374,14 @@ export const MAP_3D_LANDMARKS: Map3DLandmark[] = [
     uiCategoryLabel: 'ENTERTAINMENT & RETAIL',
     distance: '280 m SW',
     driveTime: '2 mins walk',
-    coords: [-2.6, 1.6, 4.9],
+    coords: [-3.15, 1.6, 4.95],
     routePoints: [
-      [0, 0.2, 0],
-      [0.0, 0.2, 0.18],
-      [2.8, 0.2, 2.15],
-      [0.7, 0.2, 3.7],
-      [-0.5, 0.2, 4.9],
-      [-2.6, 0.4, 4.9],
+      [-0.18, 0.2, 0.24],
+      [0.0, 0.2, -0.48],
+      [2.45, 0.2, 1.4],
+      [0.65, 0.2, 3.15],
+      [-1.45, 0.2, 5.15],
+      [-3.15, 0.4, 4.95],
     ],
     color: '#f59e0b',
     pinPriority: 1,
@@ -2353,16 +2395,17 @@ export const MAP_3D_LANDMARKS: Map3DLandmark[] = [
     uiCategoryLabel: 'REGIONAL MALL',
     distance: '2.35 km West',
     driveTime: '7 mins drive',
-    coords: [-46.8, 1.6, -1.5],
+    coords: [-47.0, 1.6, -3.6],
     routePoints: [
-      [0, 0.2, 0],
-      [-4.5, 0.2, -3.1],
-      [-8.4, 0.2, 0.2],
+      [-0.18, 0.2, 0.24],
+      [0.0, 0.2, -0.48],
+      [-4.7, 0.2, -4.1],
+      [-7.8, 0.2, -0.1],
       [-16.1, 0.2, -2.8],
       [-23.5, 0.2, 4.0],
       [-30.5, 0.3, -1.4],
       [-43.5, 0.4, -1.0],
-      [-46.8, 0.4, -1.5],
+      [-47.0, 0.4, -3.6],
     ],
     color: '#f59e0b',
     pinPriority: 1,
@@ -2378,10 +2421,10 @@ export const MAP_3D_LANDMARKS: Map3DLandmark[] = [
     driveTime: '11 mins drive',
     coords: [1.2, 1.6, 86.0],
     routePoints: [
-      [0, 0.2, 0],
-      [2.8, 0.2, 1.65],
-      [-0.8, 0.2, 5.2],
-      [-2.4, 0.2, 7.9],
+      [-0.18, 0.2, 0.24],
+      [2.45, 0.2, 1.4],
+      [-1.45, 0.2, 5.15],
+      [-2.45, 0.2, 6.35],
       [19.5, 0.2, 24.0],
       [18.9, 0.2, 52.3],
       [1.2, 0.4, 86.0],
