@@ -1304,7 +1304,7 @@ export const Neighborhood3DMap: React.FC<Neighborhood3DMapProps> = ({
     };
 
     const getBridgeAwareHeight = (x: number, z: number, baseOffset: number) => {
-      if (x > 61 && x < 72 && z > 3 && z < 23) return 0.65;
+      if (x > 50 && x < 60 && z > -2 && z < 17) return 0.65;
       return Math.max(baseOffset, getTerrainElevation(x, z) + baseOffset);
     };
 
@@ -1369,7 +1369,7 @@ export const Neighborhood3DMap: React.FC<Neighborhood3DMapProps> = ({
 
       if (road.kind === 'rail') {
         const railHeightFn = (rx: number, rz: number) => {
-          const onSouthBridge = rx > -48 && rx < -42 && rz > -73 && rz < -54;
+          const onSouthBridge = rx > -48 && rx < -41 && rz > -73 && rz < -45;
           const onNorthBridge = rx > -52 && rx < -44 && rz > -106 && rz < -86;
           if (onSouthBridge || onNorthBridge) return 0.58;
           return Math.max(0.09, getTerrainElevation(rx, rz) + 0.09);
