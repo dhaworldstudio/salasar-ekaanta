@@ -799,6 +799,24 @@ a {
   color: #161920;
 }
 
+.rera-compact.is-sunset {
+  background: rgba(16, 19, 28, 0.52);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  color: #fdf8ee;
+}
+
+.rera-compact.is-sunset:hover {
+  background: rgba(16, 19, 28, 0.72);
+}
+
+.rera-compact.is-sunset .rera-compact__launch {
+  color: #e2c07d;
+}
+
+.rera-compact.is-sunset .rera-compact__num {
+  color: #fdf8ee;
+}
+
 .rera-compact__qr {
   width: 24px;
   height: 24px;

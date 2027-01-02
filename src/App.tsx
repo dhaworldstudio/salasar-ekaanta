@@ -285,7 +285,7 @@ export function App() {
           href={projectData.project.reraPortalUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="rera-compact"
+          className={`rera-compact ${lighting === 'golden' ? 'is-sunset' : ''}`}
           title={projectData.project.reraDisclaimer}
         >
           <div className="rera-compact__text">
