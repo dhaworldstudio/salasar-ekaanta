@@ -99,11 +99,11 @@ export const TowerElevationStage: React.FC<TowerElevationStageProps> = ({
           <linearGradient id="topSkyScrim" x1="0" y1="0" x2="0" y2="1">
             <stop
               offset="0%"
-              stopColor={lighting === 'golden' ? 'rgba(14, 12, 20, 0.42)' : 'rgba(255, 255, 255, 0.26)'}
+              stopColor={lighting === 'golden' ? 'rgba(14, 12, 20, 0.42)' : 'rgba(244, 248, 255, 0.48)'}
             />
             <stop
               offset="100%"
-              stopColor={lighting === 'golden' ? 'rgba(14, 12, 20, 0)' : 'rgba(255, 255, 255, 0)'}
+              stopColor={lighting === 'golden' ? 'rgba(14, 12, 20, 0)' : 'rgba(244, 248, 255, 0)'}
             />
           </linearGradient>
         </defs>
@@ -244,7 +244,7 @@ export const TowerMiniHighlightSvg: React.FC<TowerMiniHighlightSvgProps> = ({
 
   return (
     <svg
-      viewBox="700 40 1160 1380"
+      viewBox="790 100 940 1240"
       preserveAspectRatio="xMidYMid slice"
       style={{ width: '100%', height: '100%', display: 'block', background: '#c9d9eb' }}
       aria-label="Key Elevation Highlight Locator"
